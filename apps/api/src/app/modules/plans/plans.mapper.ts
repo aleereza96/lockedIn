@@ -16,9 +16,7 @@ export class PlanUserMapper extends AbstractMapper<
 	unknown,
 	PlanResponseUserDto
 > {
-	public toDto(
-		entity: Plan & { sessionCount: number; totalFocusSecs: number }
-	): PlanResponseUserDto {
+	public toDto(entity: Plan): PlanResponseUserDto {
 		return plainToInstance(PlanResponseUserDto, {
 			id: String(entity.id),
 			name: entity.name,
@@ -35,9 +33,7 @@ export class PlanAdminMapper extends AbstractMapper<
 	UpdatePlanAdminDto,
 	PlanResponseAdminDto
 > {
-	public toDto(
-		entity: Plan & { sessionCount: number; totalFocusSecs: number }
-	): PlanResponseAdminDto {
+	public toDto: (entity: Plan) => PlanResponseAdminDto = (entity: Plan) => {
 		return plainToInstance(PlanResponseAdminDto, {
 			id: String(entity.id),
 			name: entity.name,

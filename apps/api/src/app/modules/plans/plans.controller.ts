@@ -77,7 +77,7 @@ export class PlanAdminController {
 	@ApiBody({ type: CreatePlanAdminDto })
 	@ApiGlobalResponse(PlanResponseAdminDto)
 	@UsePipes(new ValidationPipe())
-	public async xcreate(
+	public async create(
 		@Body() createPlanDto: CreatePlanAdminDto
 	): Promise<PlanResponseAdminDto> {
 		return await this.plansService.createByAdmin(createPlanDto)

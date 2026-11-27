@@ -11,10 +11,10 @@ export class Role extends AbstractEntity {
 	@Column({ nullable: true })
 	description: string
 
-	@ManyToMany(() => User)
+	@ManyToMany(() => User, (user) => user.roles)
 	users: User[]
 
-	@ManyToMany(() => Permission)
+	@ManyToMany(() => Permission, (permission) => permission.roles)
 	@JoinTable({ name: 'REL_SYSTEM_ROLE_PERMISSION' })
 	permissions: Permission[]
 }

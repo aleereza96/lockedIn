@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common'
+import { Injectable, UnauthorizedException } from '@nestjs/common'
 import { UsersService } from '../../users/users.service'
 import { TokenService } from './token.service'
 import { RegisterDto } from '../dto/register.dto'
@@ -16,21 +16,26 @@ export class AuthService {
 		private readonly userMapper: UserMapper
 	) {}
 
-	public async validateUser(username: string, password: string): Promise<any> {
-		const user = await this.userService.findUserByUsername(username)
-		if (!user) {
-			return null
-		}
-		const matchedPassword = await this.userService.matchPassword(
-			password,
-			user.password
+	async validateUser(
+		identifier: string,
+		password: string
+	): Promise<User | null> {
+		const user = await this.userService.findUserByUsername(identifier)
+		if (
+			!user ||
+			!(await this.userService.matchPassword(password, user.password))
 		)
-		if (matchedPassword) {
-			const { password, ...result } = user
-			return result
-		}
-
-		return null
+			return null
+		delete (user as Partial<User>).password
+		return user
+	}
+	async authenticate(
+		identifier: string,
+		password: string
+	): Promise<AuthResponseDto> {
+		const user = await this.validateUser(identifier, password)
+		if (!user) throw new UnauthorizedException('Invalid credentials')
+		return this.login(user)
 	}
 
 	public async register(registerDto: RegisterDto): Promise<AuthResponseDto> {
@@ -54,9 +59,15 @@ export class AuthService {
 	public async login(user: User): Promise<AuthResponseDto> {
 		const payload: JwtPayload = { id: `${user.id}`, username: user.username }
 		const token = await this.tokenService.generateAuthToken(payload)
-		const permissions = user.roles.flatMap((role) =>
-			role.permissions.map((permission) => permission.slug)
-		)
+		const permissions = [
+			...new Set(
+				(user.roles ?? []).flatMap((role) =>
+					role.permissions
+						.filter((permission) => permission.active)
+						.map((permission) => permission.slug)
+				)
+			)
+		]
 		const authorizedUser = this.userMapper.toDto(user)
 
 		return {

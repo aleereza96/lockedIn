@@ -5,39 +5,41 @@ import {
 	HttpException
 } from '@nestjs/common'
 import { Request, Response } from 'express'
-import { ConfigService } from '@nestjs/config'
 import { LoggerService } from '../logger/logger.service'
-
-@Catch(HttpException)
+@Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
-	private env: string
-	constructor(
-		private readonly loggerService: LoggerService,
-		private readonly configService: ConfigService
-	) {
-		this.env = this.configService.get<string>('app.env')
-	}
-
-	catch(exception: HttpException, host: ArgumentsHost) {
+	constructor(private readonly logger: LoggerService) {}
+	catch(exception: unknown, host: ArgumentsHost) {
 		const ctx = host.switchToHttp()
 		const request = ctx.getRequest<Request>()
 		const response = ctx.getResponse<Response>()
-
-		const status = exception.getStatus()
-		let message: string
-		if (status === 500) {
-			message = 'Internal server error'
-		} else {
-			message = exception.message || 'An error occurred'
-		}
-		this.loggerService.logRequestError(exception, request.body)
-
+		const status =
+			exception instanceof HttpException ? exception.getStatus() : 500
+		const details =
+			exception instanceof HttpException ? exception.getResponse() : null
+		const message =
+			status === 500
+				? 'Internal server error'
+				: typeof details === 'string'
+					? details
+					: ((details as { message?: unknown })?.message ?? 'An error occurred')
+		// Never record request bodies, headers, query strings, or credentials.
+		if (status >= 500)
+			this.logger.error(
+				`HTTP ${status} ${request.method} ${request.path}`,
+				undefined,
+				'HTTP'
+			)
+		else
+			this.logger.warn(
+				`HTTP ${status} ${request.method} ${request.path}`,
+				'HTTP'
+			)
 		response.status(status).json({
 			statusCode: status,
 			message,
 			timestamp: new Date().toISOString(),
-			path: request.url,
-			...(this.env === 'development' && { type: exception.name })
+			path: request.path
 		})
 	}
 }

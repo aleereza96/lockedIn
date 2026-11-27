@@ -1,3 +1,4 @@
+import { Entity } from 'typeorm'
 import {
 	Column,
 	JoinColumn,
@@ -15,6 +16,7 @@ import { Topic } from '../../topics/entities/topic.entity'
 import { Session } from '../../sessions/entities/session.entity'
 import { DumpItem } from '../../dumps/entities/dump.entity'
 
+@Entity('users')
 export class User extends AbstractEntity {
 	@Column({ unique: true })
 	username: string
@@ -25,11 +27,14 @@ export class User extends AbstractEntity {
 	@Column({ select: false })
 	password: string
 
-	@OneToOne(() => Profile, (profile) => profile.user)
+	@OneToOne(() => Profile, (profile) => profile.user, {
+		onDelete: 'SET NULL',
+		nullable: true
+	})
 	@JoinColumn({ name: 'profileId' })
 	profile: Profile
-	@Column()
-	profileId: number
+	@Column({ type: 'int', nullable: true })
+	profileId: number | null
 
 	@ManyToMany(() => Role, (role) => role.users)
 	@JoinTable({
@@ -37,12 +42,16 @@ export class User extends AbstractEntity {
 	})
 	roles: Role[]
 
-	@ManyToOne(() => Plan, (plan) => plan.users, { eager: true })
+	@ManyToOne(() => Plan, (plan) => plan.users, {
+		eager: true,
+		nullable: true,
+		onDelete: 'SET NULL'
+	})
 	@JoinColumn({ name: 'planId' })
 	plan: Plan
 
-	@Column()
-	planId: number
+	@Column({ type: 'int', nullable: true })
+	planId: number | null
 
 	@Column({
 		name: 'avg_session_secs',

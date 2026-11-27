@@ -1,5 +1,5 @@
+import { NotImplementedException } from '@nestjs/common'
 import { Injectable } from '@nestjs/common'
-import { InjectRepository } from '@nestjs/typeorm'
 import { DumpsRepository } from './dumps.repository'
 import { DumpsAdminMapper, DumpsUserMapper } from './dumps.mapper'
 import {
@@ -17,7 +17,6 @@ import { PaginationResponseDto } from '../../common/interfaces/pagination-respon
 @Injectable()
 export class DumpsService {
 	constructor(
-		@InjectRepository(DumpsRepository)
 		private readonly userRepository: DumpsRepository,
 		private readonly userDumpMapper: DumpsUserMapper,
 		private readonly adminDumpMapper: DumpsAdminMapper
@@ -26,29 +25,45 @@ export class DumpsService {
 	public async createSessionDump(
 		user: User,
 		createSessionDumpDto: CreateDumpItemDto
-	): Promise<SessionDumpResponseDto> {}
+	): Promise<SessionDumpResponseDto> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
 	public async findAllUserDumps(
 		user: User,
 		pagination: DumpsPaginationRequest
-	): Promise<PaginationResponseDto<SessionDumpResponseDto>> {}
+	): Promise<PaginationResponseDto<SessionDumpResponseDto>> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
 	public async findBySessionId(
 		user: User,
 		id: number
-	): Promise<SessionDumpResponseDto> {}
+	): Promise<SessionDumpResponseDto> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
-	public async emptyTrash(user: User): Promise<void> {}
+	public async emptyTrash(user: User): Promise<void> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
 	public async create(
 		createDumpDto: CreateDumpItemAdminDto
-	): Promise<DumpItemResponseDto> {}
+	): Promise<DumpItemResponseDto> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
 	public async findAll(
 		pagination: DumpsPaginationRequest
-	): Promise<PaginationResponseDto<DumpItemResponseDto>> {}
+	): Promise<PaginationResponseDto<DumpItemResponseDto>> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
-	public async findOne(id: number): Promise<DumpItemResponseDto> {}
+	public async findOne(id: number): Promise<DumpItemResponseDto> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
-	public async remove(id: number): Promise<void> {}
+	public async remove(id: number): Promise<void> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 }

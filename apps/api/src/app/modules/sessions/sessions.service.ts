@@ -1,5 +1,5 @@
+import { NotImplementedException } from '@nestjs/common'
 import { Injectable } from '@nestjs/common'
-import { InjectRepository } from '@nestjs/typeorm'
 import { User } from '../users/entities/user.entity'
 import { SessionsRepository } from './sessions.repository'
 import {
@@ -13,34 +13,49 @@ import { SessionAdminResponseDto } from './dto/admin-session.dto'
 
 @Injectable()
 export class SessionsService {
-	constructor(
-		@InjectRepository(SessionsRepository)
-		private readonly userRepository: SessionsRepository
-	) {}
+	constructor(private readonly userRepository: SessionsRepository) {}
 
 	public async start(
 		user: User,
 		startSessionDto: StartSessionDto
-	): Promise<SessionResponseDto> {}
+	): Promise<SessionResponseDto> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
 	public async stop(
 		user: User,
 		endSessionDto: EndSessionDto
-	): Promise<SessionResponseDto> {}
+	): Promise<SessionResponseDto> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
-	public async pause(user: User): Promise<SessionResponseDto> {}
+	public async pause(user: User): Promise<SessionResponseDto> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
-	public async resume(user: User): Promise<SessionResponseDto> {}
+	public async resume(user: User): Promise<SessionResponseDto> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
-	public async getActiveSession(user: User): Promise<SessionResponseDto> {}
+	public async getActiveSession(user: User): Promise<SessionResponseDto> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
 	public async findAll(
 		pagination: PaginationRequest
-	): Promise<PaginationResponseDto<SessionAdminResponseDto>> {}
+	): Promise<PaginationResponseDto<SessionAdminResponseDto>> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
-	public async findOne(id: number): Promise<SessionAdminResponseDto> {}
+	public async findOne(id: number): Promise<SessionAdminResponseDto> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
-	public async pauseById(id: number): Promise<SessionAdminResponseDto> {}
+	public async pauseById(id: number): Promise<SessionAdminResponseDto> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
-	public async remove(id: number): Promise<void> {}
+	public async remove(id: number): Promise<void> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 }

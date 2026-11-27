@@ -1,3 +1,4 @@
+import { EntityIdPipe } from '../../common/pipes/entity-id.pipe'
 import {
 	Controller,
 	Get,
@@ -25,7 +26,7 @@ import {
 	UpdateTopicAdminDto
 } from './dto/admin-topic.dto'
 import { ApiGlobalResponse } from '../../common/decorators/api-global-response.decorators'
-import { ValidationPipe } from '../../common/pipes/validation.pipe'
+import { ValidationPipe } from '@nestjs/common'
 import { ApiPaginatedResponse } from '../../common/decorators/api-paginated-response.decorator'
 import { PaginationParams } from '../../common/decorators/pagination-param.decorator'
 import { type PaginationRequest } from '../../common/interfaces/pagination.interface'
@@ -46,7 +47,13 @@ export class TopicsController {
 	@ApiOperation({ summary: 'Create a new topic' })
 	@ApiBody({ type: CreateTopicDto })
 	@ApiGlobalResponse(TopicResponseDto)
-	@UsePipes(new ValidationPipe())
+	@UsePipes(
+		new ValidationPipe({
+			transform: true,
+			whitelist: true,
+			forbidNonWhitelisted: true
+		})
+	)
 	create(
 		@Request() req: Request & { user: User },
 		@Body() createTopicDto: CreateTopicDto
@@ -76,7 +83,7 @@ export class TopicsController {
 	@ApiParam({ name: 'id', type: 'number', description: 'Topic ID' })
 	findOne(
 		@Request() req: Request & { user: User },
-		@Param('id') id: string
+		@Param('id', EntityIdPipe) id: number
 	): Promise<TopicResponseDto> {
 		return this.topicsService.findOneByUser(req.user, +id)
 	}
@@ -86,10 +93,16 @@ export class TopicsController {
 	@ApiGlobalResponse(TopicResponseDto)
 	@ApiBody({ type: UpdateTopicDto, description: 'New Topic Data' })
 	@ApiParam({ name: 'id', type: 'number', description: 'Topic ID' })
-	@UsePipes(new ValidationPipe())
+	@UsePipes(
+		new ValidationPipe({
+			transform: true,
+			whitelist: true,
+			forbidNonWhitelisted: true
+		})
+	)
 	update(
 		@Request() req: Request & { user: User },
-		@Param('id') id: string,
+		@Param('id', EntityIdPipe) id: number,
 		@Body() updateTopicDto: UpdateTopicDto
 	): Promise<TopicResponseDto> {
 		return this.topicsService.updateByUser(req.user, +id, updateTopicDto)
@@ -98,7 +111,10 @@ export class TopicsController {
 	@Delete(':id')
 	@ApiOperation({ summary: 'Delete Topic by ID' })
 	@ApiParam({ name: 'id', type: 'number', description: 'Topic ID' })
-	remove(@Request() req: Request & { user: User }, @Param('id') id: string) {
+	remove(
+		@Request() req: Request & { user: User },
+		@Param('id', EntityIdPipe) id: number
+	) {
 		return this.topicsService.removeByUser(req.user, +id)
 	}
 }
@@ -113,7 +129,13 @@ export class TopicsAdminController {
 	@ApiOperation({ summary: 'Create a new topic by admin' })
 	@ApiBody({ type: CreateTopicAdminDto })
 	@ApiGlobalResponse(TopicResponseAdminDto)
-	@UsePipes(new ValidationPipe())
+	@UsePipes(
+		new ValidationPipe({
+			transform: true,
+			whitelist: true,
+			forbidNonWhitelisted: true
+		})
+	)
 	create(
 		@Body() createTopicDto: CreateTopicAdminDto
 	): Promise<TopicResponseAdminDto> {
@@ -141,7 +163,9 @@ export class TopicsAdminController {
 	@ApiOperation({ description: 'Get topic by id' })
 	@ApiGlobalResponse(TopicResponseAdminDto)
 	@ApiParam({ name: 'id', type: 'number', description: 'Topic ID' })
-	findOne(@Param('id') id: string): Promise<TopicResponseAdminDto> {
+	findOne(
+		@Param('id', EntityIdPipe) id: number
+	): Promise<TopicResponseAdminDto> {
 		return this.topicsService.findOneByAdmin(+id)
 	}
 
@@ -151,9 +175,15 @@ export class TopicsAdminController {
 	@ApiGlobalResponse(TopicResponseAdminDto)
 	@ApiBody({ type: UpdateTopicAdminDto, description: 'New Topic Data' })
 	@ApiParam({ name: 'id', type: 'number', description: 'Topic ID' })
-	@UsePipes(new ValidationPipe())
+	@UsePipes(
+		new ValidationPipe({
+			transform: true,
+			whitelist: true,
+			forbidNonWhitelisted: true
+		})
+	)
 	update(
-		@Param('id') id: string,
+		@Param('id', EntityIdPipe) id: number,
 		@Body() updateTopicDto: UpdateTopicAdminDto
 	): Promise<TopicResponseAdminDto> {
 		return this.topicsService.updateByAdmin(+id, updateTopicDto)
@@ -163,7 +193,7 @@ export class TopicsAdminController {
 	@Permissions('admin.topics.delete')
 	@ApiOperation({ summary: 'Delete Topic by ID' })
 	@ApiParam({ name: 'id', type: 'number', description: 'Topic ID' })
-	remove(@Param('id') id: string): Promise<void> {
+	remove(@Param('id', EntityIdPipe) id: number): Promise<void> {
 		return this.topicsService.removeByAdmin(+id)
 	}
 }

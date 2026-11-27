@@ -16,9 +16,6 @@ export class Permission extends AbstractEntity {
 	active: boolean
 
 	@ManyToMany(() => Role, (role) => role.permissions)
-	@JoinTable({
-		name: 'REL_PERMISSION_ROLE'
-	})
 	roles: Role[]
 
 	constructor(permission?: Partial<Permission>) {

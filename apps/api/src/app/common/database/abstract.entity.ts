@@ -12,7 +12,7 @@ export abstract class AbstractEntity implements AbstractEntityInterface {
 	@CreateDateColumn({
 		name: 'created_at',
 		type: 'timestamp with time zone',
-		default: 'now()',
+		default: () => 'now()',
 		update: false,
 		nullable: false
 	})
@@ -21,7 +21,7 @@ export abstract class AbstractEntity implements AbstractEntityInterface {
 	@UpdateDateColumn({
 		name: 'updated_at',
 		type: 'timestamp with time zone',
-		default: 'now()',
+		default: () => 'now()',
 		onUpdate: 'now()',
 		nullable: false
 	})

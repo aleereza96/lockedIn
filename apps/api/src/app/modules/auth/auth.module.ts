@@ -1,3 +1,6 @@
+import { APP_GUARD } from '@nestjs/core'
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard'
+import { PermissionsGuard } from '../permissions/guards/permissions.guard'
 import { Module } from '@nestjs/common'
 import { AuthService } from './services/auth.service'
 import { AuthController } from './auth.controller'
@@ -25,7 +28,14 @@ import { TokenService } from './services/token.service'
 		})
 	],
 	controllers: [AuthController],
-	providers: [AuthService, LocalStrategy, JwtStrategy, TokenService],
+	providers: [
+		AuthService,
+		LocalStrategy,
+		JwtStrategy,
+		TokenService,
+		{ provide: APP_GUARD, useClass: JwtAuthGuard },
+		{ provide: APP_GUARD, useClass: PermissionsGuard }
+	],
 	exports: [AuthService, LocalStrategy, JwtStrategy]
 })
 export class AuthModule {}

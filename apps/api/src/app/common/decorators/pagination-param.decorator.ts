@@ -26,15 +26,13 @@ export const PaginationParams = createParamDecorator(
 			? String(sortOrder).toUpperCase()
 			: defaultSortOrder
 
-		const order = { [sortBy || defaultSortBy]: cleanSortOrder }
-
 		return {
-			...data,
 			page: numericPage,
 			limit: numericLimit,
-			order,
+			sortBy: sortBy || defaultSortBy,
+			sortOrder: cleanSortOrder,
 			joins,
-			...params
+			params
 		}
 	}
 )

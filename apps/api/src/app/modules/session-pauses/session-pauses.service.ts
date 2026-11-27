@@ -1,29 +1,34 @@
+import { NotImplementedException } from '@nestjs/common'
 import { Injectable } from '@nestjs/common'
 import {
 	CreateSessionPauseDto,
 	SessionPauseResponseDto,
 	UpdateSessionPauseDto
 } from './dto/session-pause.dto'
-import { InjectRepository } from '@nestjs/typeorm'
 import { SessionPausesRepository } from './session-pauses.repository'
 import { SessionPauseMapper } from './session-pauses.mapper'
 
 @Injectable()
 export class SessionPausesService {
 	constructor(
-		@InjectRepository(SessionPausesRepository)
 		private readonly sessionPauseRepository: SessionPausesRepository,
 		private readonly sessionPauseMapper: SessionPauseMapper
 	) {}
 
 	async create(
 		createSessionPauseDto: CreateSessionPauseDto
-	): Promise<SessionPauseResponseDto> {}
+	): Promise<SessionPauseResponseDto> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
-	async findOne(id: number): Promise<SessionPauseResponseDto> {}
+	async findOne(id: number): Promise<SessionPauseResponseDto> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
 	async update(
 		id: number,
 		updateSessionPauseDto: UpdateSessionPauseDto
-	): Promise<SessionPauseResponseDto> {}
+	): Promise<SessionPauseResponseDto> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 }

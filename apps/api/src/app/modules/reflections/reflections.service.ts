@@ -1,5 +1,5 @@
+import { NotImplementedException } from '@nestjs/common'
 import { Injectable } from '@nestjs/common'
-import { InjectRepository } from '@nestjs/typeorm'
 import { ReflectionsRepository } from './reflections.repository'
 import { ReflectionAdminMapper } from './reflections.mapper'
 import { type PaginationRequest } from '../../common/interfaces/pagination.interface'
@@ -12,21 +12,28 @@ import {
 @Injectable()
 export class ReflectionsService {
 	constructor(
-		@InjectRepository(ReflectionsRepository)
 		private readonly userRepository: ReflectionsRepository,
 		private readonly adminMapper: ReflectionAdminMapper
 	) {}
 
 	async findAll(
 		pagination: PaginationRequest
-	): Promise<PaginationResponseDto<ReflectionAdminResponseDto>> {}
+	): Promise<PaginationResponseDto<ReflectionAdminResponseDto>> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
-	async findOne(id: number): Promise<ReflectionAdminResponseDto> {}
+	async findOne(id: number): Promise<ReflectionAdminResponseDto> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
 	async update(
 		id: number,
 		updateReflectionDto: UpdateReflectionAdminDto
-	): Promise<ReflectionAdminResponseDto> {}
+	): Promise<ReflectionAdminResponseDto> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 
-	async remove(id: number): Promise<void> {}
+	async remove(id: number): Promise<void> {
+		throw new NotImplementedException('This feature is not implemented yet')
+	}
 }

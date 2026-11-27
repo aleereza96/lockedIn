@@ -10,13 +10,12 @@ export class Profile extends AbstractEntity {
 	@Column()
 	lastName: string
 
+	@Column({ nullable: true })
+	email: string
+
 	@Column()
 	avatar: string
 
 	@OneToOne(() => User, (user) => user.profile)
-	@JoinColumn({ name: 'userId' })
 	user: User
-
-	@Column()
-	userId: number
 }

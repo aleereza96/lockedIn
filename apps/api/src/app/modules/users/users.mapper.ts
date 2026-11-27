@@ -16,19 +16,34 @@ export class UserMapper extends AbstractMapper<
 	public toDto(entity: User): UserResponseDto {
 		return plainToInstance(UserResponseDto, {
 			id: String(entity.id),
-			username: entity.username
+			username: entity.username,
+			email: entity.email,
+			plan: entity.plan
+				? {
+						id: entity.plan.id,
+						name: entity.plan.name,
+						displayName: entity.plan.displayName,
+						description: entity.plan.description,
+						defaultSessionSecs: entity.plan.defaultSessionSecs,
+						escalationEnabled: entity.plan.escalationEnabled
+					}
+				: null,
+			avgSessionSecs: entity.avgSessionSecs,
+			totalSessions: entity.totalSessions
 		})
 	}
 
 	public toCreateEntity(dto: CreateUserDto): User {
 		return plainToInstance(User, {
-			username: dto.username,
+			username: dto.username.trim().toLowerCase(),
+			email: dto.email.trim().toLowerCase(),
 			password: dto.password
 		})
 	}
 
 	public toUpdateEntity(entity: User, dto: UpdateUserDto): User {
-		if (dto.username !== undefined) entity.username = dto.username
+		if (dto.username !== undefined)
+			entity.username = dto.username.trim().toLowerCase()
 		return entity
 	}
 }

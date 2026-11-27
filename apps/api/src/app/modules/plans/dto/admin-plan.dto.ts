@@ -1,5 +1,15 @@
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger'
-import { IsNotEmpty, IsString, IsNumber, IsBoolean } from 'class-validator'
+import {
+	IsNotEmpty,
+	IsString,
+	IsInt,
+	IsBoolean,
+	IsOptional,
+	ValidateIf,
+	Min,
+	Max,
+	MaxLength
+} from 'class-validator'
 
 export class CreatePlanAdminDto {
 	@ApiProperty({
@@ -8,6 +18,7 @@ export class CreatePlanAdminDto {
 		description: 'Name of the plan'
 	})
 	@IsString()
+	@MaxLength(500)
 	@IsNotEmpty()
 	name: string
 
@@ -17,6 +28,7 @@ export class CreatePlanAdminDto {
 		description: 'Display name of the plan'
 	})
 	@IsString()
+	@MaxLength(500)
 	@IsNotEmpty()
 	displayName: string
 
@@ -26,6 +38,7 @@ export class CreatePlanAdminDto {
 		description: 'Description of the plan'
 	})
 	@IsString()
+	@MaxLength(500)
 	@IsNotEmpty()
 	description: string
 
@@ -34,45 +47,55 @@ export class CreatePlanAdminDto {
 		description:
 			'Starting session length in seconds. null means user sets their own.'
 	})
-	@IsNumber()
-	@IsNotEmpty()
-	defaultSessionSecs: number
+	@IsOptional()
+	@IsInt()
+	@Min(1)
+	@Max(2147483647)
+	defaultSessionSecs: number | null
 
 	@ApiPropertyOptional({
 		type: Boolean,
 		description: ''
 	})
+	@ValidateIf((_object, value) => value !== undefined)
 	@IsBoolean()
-	@IsNotEmpty()
 	escalationEnabled: boolean
 
 	@ApiPropertyOptional({
 		type: Number,
 		description: 'Minimum sessions logged before suggestions start showing.'
 	})
-	@IsNumber()
-	@IsNotEmpty()
-	escalationMinSessions: number
+	@IsOptional()
+	@IsInt()
+	@Min(1)
+	@Max(2147483647)
+	escalationMinSessions: number | null
 
 	@ApiPropertyOptional({
 		type: Number,
 		description:
 			'How much longer to suggest each time, as a percentage of current average.'
 	})
-	@IsNumber()
-	@IsNotEmpty()
-	escalationStepPercent: number
+	@IsOptional()
+	@IsInt()
+	@Min(1)
+	@Max(2147483647)
+	escalationStepPercent: number | null
 
 	@ApiPropertyOptional({
 		type: Number,
 		description: 'Stop suggesting beyond this duration. null means no ceiling.'
 	})
-	@IsNumber()
-	@IsNotEmpty()
-	escalationCeilingSecs: number
+	@IsOptional()
+	@IsInt()
+	@Min(1)
+	@Max(2147483647)
+	escalationCeilingSecs: number | null
 }
 
-export class UpdatePlanAdminDto extends PartialType(CreatePlanAdminDto) {}
+export class UpdatePlanAdminDto extends PartialType(CreatePlanAdminDto, {
+	skipNullProperties: false
+}) {}
 
 export class PlanResponseAdminDto {
 	@ApiProperty({ type: Number, description: 'ID of the plan' })
@@ -92,7 +115,7 @@ export class PlanResponseAdminDto {
 		description:
 			'Starting session length in seconds. null means user sets their own.'
 	})
-	defaultSessionSecs: number
+	defaultSessionSecs: number | null
 
 	@ApiProperty({
 		type: Boolean,
@@ -104,20 +127,20 @@ export class PlanResponseAdminDto {
 		type: Number,
 		description: 'Minimum sessions logged before suggestions start showing.'
 	})
-	escalationMinSessions: number
+	escalationMinSessions: number | null
 
 	@ApiProperty({
 		type: Number,
 		description:
 			'How much longer to suggest each time, as a percentage of current average.'
 	})
-	escalationStepPercent: number
+	escalationStepPercent: number | null
 
 	@ApiProperty({
 		type: Number,
 		description: 'Stop suggesting beyond this duration. null means no ceiling.'
 	})
-	escalationCeilingSecs: number
+	escalationCeilingSecs: number | null
 
 	@ApiProperty({ type: String, description: 'Creation timestamp' })
 	createdAt: Date

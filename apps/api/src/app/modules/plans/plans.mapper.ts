@@ -18,10 +18,12 @@ export class PlanUserMapper extends AbstractMapper<
 > {
 	public toDto(entity: Plan): PlanResponseUserDto {
 		return plainToInstance(PlanResponseUserDto, {
-			id: String(entity.id),
+			id: entity.id,
 			name: entity.name,
 			displayName: entity.displayName,
-			description: entity.description
+			description: entity.description,
+			defaultSessionSecs: entity.defaultSessionSecs,
+			escalationEnabled: entity.escalationEnabled
 		})
 	}
 }
@@ -35,7 +37,7 @@ export class PlanAdminMapper extends AbstractMapper<
 > {
 	public toDto: (entity: Plan) => PlanResponseAdminDto = (entity: Plan) => {
 		return plainToInstance(PlanResponseAdminDto, {
-			id: String(entity.id),
+			id: entity.id,
 			name: entity.name,
 			displayName: entity.displayName,
 			description: entity.description,
@@ -54,11 +56,11 @@ export class PlanAdminMapper extends AbstractMapper<
 			name: dto.name,
 			displayName: dto.displayName,
 			description: dto.description,
-			defaultSessionSecs: dto.defaultSessionSecs,
-			escalationEnabled: dto.escalationEnabled,
-			escalationMinSessions: dto.escalationMinSessions,
-			escalationStepPercent: dto.escalationStepPercent,
-			escalationCeilingSecs: dto.escalationCeilingSecs
+			defaultSessionSecs: dto.defaultSessionSecs ?? null,
+			escalationEnabled: dto.escalationEnabled ?? false,
+			escalationMinSessions: dto.escalationMinSessions ?? null,
+			escalationStepPercent: dto.escalationStepPercent ?? null,
+			escalationCeilingSecs: dto.escalationCeilingSecs ?? null
 		})
 	}
 
@@ -75,7 +77,7 @@ export class PlanAdminMapper extends AbstractMapper<
 		if (dto.escalationStepPercent !== undefined)
 			entity.escalationStepPercent = dto.escalationStepPercent
 		if (dto.escalationCeilingSecs !== undefined)
-			entity.escalationCeilingSecs = dto.escalationCeilingSecs
+			entity.escalationCeilingSecs = dto.escalationCeilingSecs ?? null
 		return entity
 	}
 }

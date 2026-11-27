@@ -6,6 +6,7 @@ export class AuthMapper {
 	public static toCreateUserDto(dto: RegisterDto): CreateUserDto {
 		return plainToInstance(CreateUserDto, {
 			username: dto.username,
+			email: dto.email,
 			password: dto.password
 		})
 	}

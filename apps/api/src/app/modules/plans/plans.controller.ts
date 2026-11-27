@@ -7,7 +7,8 @@ import {
 	Delete,
 	UsePipes,
 	Put,
-	Request
+	Request,
+	ParseIntPipe
 } from '@nestjs/common'
 import { PlansService } from './plans.service'
 import {
@@ -20,7 +21,7 @@ import {
 import { AdminController } from '../../common/decorators/admin-controller.decorator'
 import { Permissions } from '../permissions/decorators/permissions.decorator'
 import { ApiGlobalResponse } from '../../common/decorators/api-global-response.decorators'
-import { ValidationPipe } from '../../common/pipes/validation.pipe'
+import { ValidationPipe } from '@nestjs/common'
 import { ApiPaginatedResponse } from '../../common/decorators/api-paginated-response.decorator'
 import { User } from '../users/entities/user.entity'
 import { type PaginationRequest } from '../../common/interfaces/pagination.interface'
@@ -44,7 +45,7 @@ export class PlanController {
 	@ApiParam({ name: 'id', type: 'number', description: 'Plan ID' })
 	public async create(
 		@Request() req: Request & { user: User },
-		@Param('id') id: string
+		@Param('id', ParseIntPipe) id: number
 	): Promise<PlanResponseUserDto> {
 		return await this.plansService.choosePlan(req.user, +id)
 	}
@@ -76,7 +77,13 @@ export class PlanAdminController {
 	@ApiOperation({ summary: 'Create a new plan by admin' })
 	@ApiBody({ type: CreatePlanAdminDto })
 	@ApiGlobalResponse(PlanResponseAdminDto)
-	@UsePipes(new ValidationPipe())
+	@UsePipes(
+		new ValidationPipe({
+			transform: true,
+			whitelist: true,
+			forbidNonWhitelisted: true
+		})
+	)
 	public async create(
 		@Body() createPlanDto: CreatePlanAdminDto
 	): Promise<PlanResponseAdminDto> {
@@ -104,7 +111,9 @@ export class PlanAdminController {
 	@ApiOperation({ description: 'Get plan by id' })
 	@ApiGlobalResponse(PlanResponseAdminDto)
 	@ApiParam({ name: 'id', type: 'number', description: 'Plan ID' })
-	public async findOne(@Param('id') id: string): Promise<PlanResponseAdminDto> {
+	public async findOne(
+		@Param('id', ParseIntPipe) id: number
+	): Promise<PlanResponseAdminDto> {
 		return await this.plansService.findOneByAdmin(+id)
 	}
 
@@ -114,9 +123,15 @@ export class PlanAdminController {
 	@ApiGlobalResponse(PlanResponseAdminDto)
 	@ApiBody({ type: UpdatePlanAdminDto, description: 'New Plan Data' })
 	@ApiParam({ name: 'id', type: 'number', description: 'Plan ID' })
-	@UsePipes(new ValidationPipe())
+	@UsePipes(
+		new ValidationPipe({
+			transform: true,
+			whitelist: true,
+			forbidNonWhitelisted: true
+		})
+	)
 	public async update(
-		@Param('id') id: string,
+		@Param('id', ParseIntPipe) id: number,
 		@Body() updatePlanDto: UpdatePlanAdminDto
 	): Promise<PlanResponseAdminDto> {
 		return await this.plansService.updateByAdmin(+id, updatePlanDto)
@@ -126,7 +141,7 @@ export class PlanAdminController {
 	@Permissions('admin.plans.delete')
 	@ApiOperation({ summary: 'Delete Plan by ID' })
 	@ApiParam({ name: 'id', type: 'number', description: 'Plan ID' })
-	public async remove(@Param('id') id: string): Promise<void> {
+	public async remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
 		return await this.plansService.removeByAdmin(+id)
 	}
 }

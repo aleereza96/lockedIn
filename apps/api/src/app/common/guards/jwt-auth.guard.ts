@@ -1,3 +1,4 @@
+import { isObservable, lastValueFrom } from 'rxjs'
 import { Reflector } from '@nestjs/core'
 import {
 	Injectable,
@@ -18,7 +19,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 		super()
 	}
 
-	canActivate(context: ExecutionContext) {
+	async canActivate(context: ExecutionContext) {
 		const request = context.switchToHttp().getRequest()
 		const accessToken = ExtractJwt.fromAuthHeaderAsBearerToken()(
 			context.switchToHttp().getRequest()
@@ -41,7 +42,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 		}
 
 		const username = payload.username
-		const isBlacklisted =  this.tokenService.isBlacklisted(
+		const isBlacklisted = await this.tokenService.isBlacklisted(
 			accessToken,
 			username
 		)
@@ -50,7 +51,8 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 		}
 
 		request.accessToken = accessToken
-		return super.canActivate(context)
+		const result = super.canActivate(context)
+		return isObservable(result) ? lastValueFrom(result) : result
 	}
 
 	handleRequest(error, user) {

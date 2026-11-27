@@ -1,7 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { CreateProfileDto } from './dto/create-profile.dto'
 import { UpdateProfileDto } from './dto/update-profile.dto'
-import { InjectRepository } from '@nestjs/typeorm'
 import { ProfileRepository } from './profile.repository'
 import { ProfileMapper } from './profile.mapper'
 import { ProfileResponseDto } from './dto/profile-response.dto'
@@ -9,7 +8,6 @@ import { ProfileResponseDto } from './dto/profile-response.dto'
 @Injectable()
 export class ProfileService {
 	constructor(
-		@InjectRepository(ProfileRepository)
 		private readonly profileRepository: ProfileRepository,
 		private readonly mapper: ProfileMapper
 	) {}

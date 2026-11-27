@@ -37,7 +37,13 @@ export class UsersController {
 	@ApiOperation({ summary: 'Create a new user' })
 	@ApiBody({ type: CreateUserDto })
 	@ApiGlobalResponse(UserResponseDto)
-	@UsePipes(new ValidationPipe())
+	@UsePipes(
+		new ValidationPipe({
+			transform: true,
+			whitelist: true,
+			forbidNonWhitelisted: true
+		})
+	)
 	create(@Body() createUserDto: CreateUserDto): Promise<UserResponseDto> {
 		return this.userService.create(createUserDto)
 	}
@@ -73,7 +79,13 @@ export class UsersController {
 	@ApiGlobalResponse(UserResponseDto)
 	@ApiBody({ type: UpdateUserDto, description: 'New User Data' })
 	@ApiParam({ name: 'id', type: 'number', description: 'User ID' })
-	@UsePipes(new ValidationPipe())
+	@UsePipes(
+		new ValidationPipe({
+			transform: true,
+			whitelist: true,
+			forbidNonWhitelisted: true
+		})
+	)
 	update(
 		@Param('id') id: string,
 		@Body() updateUserDto: UpdateUserDto

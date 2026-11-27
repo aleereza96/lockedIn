@@ -1,7 +1,9 @@
+import { Entity } from 'typeorm'
 import { Column, ManyToOne, JoinColumn } from 'typeorm'
 import { AbstractEntity } from '../../../common/database/abstract.entity'
 import { Session } from '../../sessions/entities/session.entity'
 
+@Entity('session_pauses')
 export class SessionPause extends AbstractEntity {
 	@ManyToOne(() => Session, (session) => session.pauses, {
 		onDelete: 'CASCADE'

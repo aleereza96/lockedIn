@@ -1,3 +1,4 @@
+import { Entity } from 'typeorm'
 import { Column, ManyToOne, OneToMany, OneToOne, JoinColumn } from 'typeorm'
 import { AbstractEntity } from '../../../common/database/abstract.entity'
 import { FocusRating, SessionStatus } from '../sessions.types'
@@ -7,6 +8,7 @@ import { Topic } from '../../topics/entities/topic.entity'
 import { SessionPause } from '../../session-pauses/entities/session-pause.entity'
 import { Reflection } from '../../reflections/entities/reflection.entity'
 
+@Entity('sessions')
 export class Session extends AbstractEntity {
 	@ManyToOne(() => User, (user) => user.sessions, { onDelete: 'CASCADE' })
 	@JoinColumn({ name: 'userId' })

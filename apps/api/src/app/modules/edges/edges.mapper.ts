@@ -13,8 +13,7 @@ export class EdgeMapper extends AbstractMapper<
 > {
 	public toDto(entity: Edge): EdgeResponseDto {
 		return plainToInstance(EdgeResponseDto, {
-			id: String(entity.id),
-			userId: entity.userId,
+			id: entity.id,
 			fromTopicId: entity.fromTopicId,
 			toTopicId: entity.toTopicId,
 			createdAt: entity.createdAt,
@@ -22,7 +21,7 @@ export class EdgeMapper extends AbstractMapper<
 		})
 	}
 
-	public toCreateEntity(dto: CreateEdgeDto): Edge {
+	public toCreateEntity(dto: CreateEdgeDto & { userId: number }): Edge {
 		return plainToInstance(Edge, {
 			userId: dto.userId,
 			fromTopicId: dto.fromTopicId,
@@ -31,7 +30,6 @@ export class EdgeMapper extends AbstractMapper<
 	}
 
 	public toUpdateEntity(entity: Edge, dto: UpdateEdgeDto): Edge {
-		if (dto.userId !== undefined) entity.userId = dto.userId
 		if (dto.fromTopicId !== undefined) entity.fromTopicId = dto.fromTopicId
 		if (dto.toTopicId !== undefined) entity.toTopicId = dto.toTopicId
 		return entity

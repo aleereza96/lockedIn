@@ -20,24 +20,23 @@ export class TopicUserMapper extends AbstractMapper<
 	UpdateTopicDto,
 	TopicResponseDto
 > {
-	public toDto(
-		entity: Topic & { sessionCount: number; totalFocusSecs: number }
-	): TopicResponseDto {
+	public toDto(entity: Topic): TopicResponseDto {
 		return plainToInstance(TopicResponseDto, {
-			id: String(entity.id),
+			id: entity.id,
 			label: entity.label,
 			color: entity.color,
 			parentId: entity.parentId,
 			sessionCount: entity.sessionCount,
-			totalFocusSecs: entity.totalFocusSecs
+			totalFocusSecs: entity.totalFocusSecs,
+			createdAt: entity.createdAt
 		})
 	}
 
 	public toCreateEntity(dto: CreateTopicDto & { userId: number }): Topic {
 		return plainToInstance(Topic, {
 			label: dto.label,
-			color: dto.color,
-			parentId: dto.parentId,
+			color: dto.color ?? null,
+			parentId: dto.parentId ?? null,
 			userId: dto.userId
 		})
 	}
@@ -57,11 +56,9 @@ export class TopicAdminMapper extends AbstractMapper<
 	UpdateTopicAdminDto,
 	TopicResponseAdminDto
 > {
-	public toDto(
-		entity: Topic & { sessionCount: number; totalFocusSecs: number }
-	): TopicResponseAdminDto {
+	public toDto(entity: Topic): TopicResponseAdminDto {
 		return plainToInstance(TopicResponseAdminDto, {
-			id: String(entity.id),
+			id: entity.id,
 			label: entity.label,
 			color: entity.color,
 			parentId: entity.parentId,
@@ -76,8 +73,8 @@ export class TopicAdminMapper extends AbstractMapper<
 	public toCreateEntity(dto: CreateTopicAdminDto): Topic {
 		return plainToInstance(Topic, {
 			label: dto.label,
-			color: dto.color,
-			parentId: dto.parentId,
+			color: dto.color ?? null,
+			parentId: dto.parentId ?? null,
 			userId: dto.userId
 		})
 	}
@@ -86,7 +83,6 @@ export class TopicAdminMapper extends AbstractMapper<
 		if (dto.label !== undefined) entity.label = dto.label
 		if (dto.color !== undefined) entity.color = dto.color
 		if (dto.parentId !== undefined) entity.parentId = dto.parentId
-		if (dto.userId !== undefined) entity.userId = dto.userId
 		return entity
 	}
 }

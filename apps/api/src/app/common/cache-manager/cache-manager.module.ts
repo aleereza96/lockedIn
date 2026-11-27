@@ -1,21 +1,23 @@
 import { Module } from '@nestjs/common'
 import { CacheModule } from '@nestjs/cache-manager'
-import { redisStore } from 'cache-manager-redis-yet'
-import { ConfigModule, ConfigService } from '@nestjs/config'
-
+import { createKeyv } from '@keyv/redis'
+import { ConfigService } from '@nestjs/config'
 @Module({
 	imports: [
 		CacheModule.registerAsync({
 			isGlobal: true,
-			imports: [ConfigModule],
 			inject: [ConfigService],
-			useFactory: async (configService: ConfigService) => ({
-				store: await redisStore({
-					url: configService.get<string>('cache.redisUrl')
-				}),
-				ttl: configService.get<number>('cache.ttl')
+			useFactory: (config: ConfigService) => ({
+				stores: [
+					createKeyv(config.getOrThrow<string>('cache.redisUrl'), {
+						throwOnConnectError: true,
+						throwOnErrors: true
+					})
+				],
+				ttl: config.getOrThrow<number>('cache.ttl')
 			})
 		})
-	]
+	],
+	exports: [CacheModule]
 })
 export class CacheManagerModule {}

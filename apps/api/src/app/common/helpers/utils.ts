@@ -8,7 +8,7 @@ export function EqualsProperty(
 	property: string,
 	validationOptions?: ValidationOptions
 ) {
-	return function (object: unknown, propertyName: string) {
+	return function (object: object, propertyName: string) {
 		registerDecorator({
 			name: 'equalsProperty',
 			target: object.constructor,

@@ -1,7 +1,9 @@
+import { Entity } from 'typeorm'
 import { Column, OneToMany } from 'typeorm'
 import { AbstractEntity } from '../../../common/database/abstract.entity'
 import { User } from '../../users/entities/user.entity'
 
+@Entity('plans')
 export class Plan extends AbstractEntity {
 	@Column({ unique: true })
 	name: string
@@ -19,7 +21,7 @@ export class Plan extends AbstractEntity {
 		comment:
 			'Starting session length in seconds. null means user sets their own.'
 	})
-	defaultSessionSecs: number
+	defaultSessionSecs: number | null
 
 	@Column({
 		name: 'escalation_enabled',
@@ -34,7 +36,7 @@ export class Plan extends AbstractEntity {
 		nullable: true,
 		comment: 'Minimum sessions logged before suggestions start showing.'
 	})
-	escalationMinSessions: number
+	escalationMinSessions: number | null
 
 	@Column({
 		name: 'escalation_step_percent',
@@ -43,7 +45,7 @@ export class Plan extends AbstractEntity {
 		comment:
 			'How much longer to suggest each time, as a percentage of current average.'
 	})
-	escalationStepPercent: number
+	escalationStepPercent: number | null
 
 	@Column({
 		name: 'escalation_ceiling_secs',
@@ -51,7 +53,7 @@ export class Plan extends AbstractEntity {
 		nullable: true,
 		comment: 'Stop suggesting beyond this duration. null means no ceiling.'
 	})
-	escalationCeilingSecs: number
+	escalationCeilingSecs: number | null
 
 	@OneToMany(() => User, (user) => user.plan)
 	users: User[]

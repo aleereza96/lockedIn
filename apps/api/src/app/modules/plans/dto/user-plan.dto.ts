@@ -12,4 +12,6 @@ export class PlanResponseUserDto {
 
 	@ApiProperty({ type: String, description: 'Description of the plan' })
 	description: string
+	@ApiProperty({ nullable: true }) defaultSessionSecs: number | null
+	@ApiProperty() escalationEnabled: boolean
 }

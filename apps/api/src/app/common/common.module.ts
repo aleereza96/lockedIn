@@ -1,14 +1,15 @@
-import { Module } from '@nestjs/common'
+import { Global, Module } from '@nestjs/common'
 import { DatabaseModule } from './database/database.module'
 import { ConfigModule } from '@nestjs/config'
 import config from './config'
+import { validateEnvironment } from './config/validate'
 import { LoggerService } from './logger/logger.service'
-import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core'
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core'
 import { HttpExceptionFilter } from './filters/http-exception.filter'
 import { CacheManagerModule } from './cache-manager/cache-manager.module'
 import { ResponseInterceptor } from './interceptors/response.interceptor'
-import { JwtAuthGuard } from './guards/jwt-auth.guard'
 
+@Global()
 @Module({
 	imports: [
 		ConfigModule.forRoot({
@@ -16,7 +17,8 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard'
 			isGlobal: true,
 			cache: true,
 			expandVariables: true,
-			load: config
+			load: config,
+			validate: validateEnvironment
 		}),
 		DatabaseModule,
 		CacheManagerModule
@@ -28,14 +30,10 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard'
 			useClass: HttpExceptionFilter
 		},
 		{
-			provide: APP_GUARD,
-			useClass: JwtAuthGuard
-		},
-		{
 			provide: APP_INTERCEPTOR,
 			useClass: ResponseInterceptor
 		}
 	],
-	exports: [DatabaseModule, CacheManagerModule]
+	exports: [LoggerService]
 })
 export class CommonModule {}

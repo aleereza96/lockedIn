@@ -1,79 +1,41 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
+import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger'
+import { Transform } from 'class-transformer'
 import {
 	IsNotEmpty,
 	IsString,
 	IsOptional,
 	IsHexColor,
-	IsNumber
+	IsInt,
+	Min,
+	Max,
+	MaxLength
 } from 'class-validator'
-
 export class CreateTopicDto {
-	@ApiProperty({
-		type: String,
-		required: true,
-		description: 'Label of the topic — shown on the graph node'
-	})
+	@ApiProperty()
+	@Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
 	@IsString()
 	@IsNotEmpty()
+	@MaxLength(200)
 	label: string
-
-	@ApiPropertyOptional({
-		type: String,
-		description: 'Hex color for the topic cluster (e.g. #7C6FE8)'
-	})
+	@ApiPropertyOptional({ nullable: true }) @IsOptional() @IsHexColor() color?:
+		string | null
+	@ApiPropertyOptional({ type: Number, nullable: true })
 	@IsOptional()
-	@IsHexColor()
-	color?: string
-
-	@ApiPropertyOptional({
-		type: Number,
-		description: 'ID of the parent topic for hierarchy (e.g. Physics → Waves)'
-	})
-	@IsOptional()
-	@IsNumber()
-	parentId?: number
+	@IsInt()
+	@Min(1)
+	@Max(2147483647)
+	parentId?: number | null
 }
-
-export class UpdateTopicDto {
-	@ApiPropertyOptional({ type: String, description: 'Updated label' })
-	@IsOptional()
-	@IsString()
-	@IsNotEmpty()
-	label?: string
-
-	@ApiPropertyOptional({ type: String, description: 'Updated hex color' })
-	@IsOptional()
-	@IsHexColor()
-	color?: string
-
-	@ApiPropertyOptional({ type: Number, description: 'Updated parent topic ID' })
-	@IsOptional()
-	@IsNumber()
-	parentId?: number
-}
-
+export class UpdateTopicDto extends PartialType(CreateTopicDto, {
+	skipNullProperties: false
+}) {}
 export class TopicResponseDto {
-	@ApiProperty({ type: Number, description: 'ID of the topic' })
-	id: number
-
-	@ApiProperty({ type: String, description: 'Label of the topic' })
-	label: string
-
-	@ApiPropertyOptional({ type: String, description: 'Hex color' })
-	color: string
-
-	@ApiPropertyOptional({ type: Number, description: 'Parent topic ID' })
-	parentId: number
-
-	@ApiProperty({ type: Number, description: 'Total number of sessions logged' })
+	@ApiProperty() id: number
+	@ApiProperty() label: string
+	@ApiProperty({ type: String, nullable: true }) color: string | null
+	@ApiProperty({ type: Number, nullable: true }) parentId: number | null
+	@ApiProperty({ description: 'Completed and saved sessions only' })
 	sessionCount: number
-
-	@ApiProperty({
-		type: Number,
-		description: 'Total focus time in seconds across all sessions'
-	})
-	totalFocusSecs: number
-
-	@ApiProperty({ type: String, description: 'Creation timestamp' })
-	createdAt: Date
+	@ApiProperty() totalFocusSecs: number
+	@ApiProperty() createdAt: Date
 }

@@ -1,108 +1,121 @@
-import { Injectable, NotFoundException } from '@nestjs/common'
+import {
+	ConflictException,
+	Injectable,
+	NotFoundException
+} from '@nestjs/common'
+import { DataSource, QueryFailedError } from 'typeorm'
 import { CreateUserDto } from './dto/create-user.dto'
 import { UpdateUserDto } from './dto/update-user.dto'
-import { InjectRepository } from '@nestjs/typeorm'
 import { UsersRepository } from './users.repository'
 import { UserResponseDto } from './dto/user-response.dto'
 import { UserMapper } from './users.mapper'
 import { HashHelper } from '../../common/helpers/hash.helper'
 import { PaginationRequest } from '../../common/interfaces/pagination.interface'
 import { Pagination } from '../../common/helpers/pagination.helper'
-import { CreateProfileDto } from '../profile/dto/create-profile.dto'
-import { ProfileService } from '../profile/profile.service'
 import { User } from './entities/user.entity'
-import { FindOptionsRelations, FindOptionsSelect } from 'typeorm'
-
+import { Profile } from '../profile/profile.entity'
 @Injectable()
 export class UsersService {
 	constructor(
-		@InjectRepository(UsersRepository)
 		private readonly userRepository: UsersRepository,
-		private readonly profileService: ProfileService,
+		private readonly dataSource: DataSource,
 		private readonly mapper: UserMapper
 	) {}
-
-	public async create(createUserDto: CreateUserDto): Promise<UserResponseDto> {
-		let user = this.mapper.toCreateEntity(createUserDto)
-		user.password = await HashHelper.encrypt(user.password)
-		const profile = await this.createNewProfile()
-		user.profileId = +profile.id
-		user = await this.userRepository.save(user)
-		return this.mapper.toDto(user)
+	async create(dto: CreateUserDto): Promise<UserResponseDto> {
+		const entity = this.mapper.toCreateEntity(dto)
+		entity.password = await HashHelper.encrypt(entity.password)
+		try {
+			return await this.dataSource.transaction(async (manager) => {
+				const profile = await manager.save(
+					Profile,
+					manager.create(Profile, {
+						firstName: '',
+						lastName: '',
+						avatar: '',
+						email: entity.email
+					})
+				)
+				const user = await manager.save(
+					User,
+					manager.create(User, {
+						...entity,
+						profileId: profile.id,
+						planId: null,
+						avgSessionSecs: 0,
+						totalSessions: 0
+					})
+				)
+				return this.mapper.toDto(user)
+			})
+		} catch (error) {
+			this.rethrowConflict(error)
+		}
 	}
-
-	public async findAll(pagination: PaginationRequest) {
+	async findAll(pagination: PaginationRequest) {
 		const [users, count] =
 			await this.userRepository.findAllUsersAndCount(pagination)
-		const responseDtos = users.map(this.mapper.toDto)
-		return Pagination.of(pagination, count, responseDtos)
+		return Pagination.of(
+			pagination,
+			count,
+			users.map((user) => this.mapper.toDto(user))
+		)
 	}
-
-	public async findOne(id: number): Promise<UserResponseDto> {
-		const userEntity = await this.userRepository.findOne({ where: { id } })
-		if (!userEntity) {
-			throw new NotFoundException('User Not Found!')
-		}
-
-		return this.mapper.toDto(userEntity)
-	}
-
-	public async findUserByUsername(username: string): Promise<User> {
-		const user = await this.userRepository.findOne({
-			where: { username },
-			select: [
-				'id',
-				'password',
-				'profile',
-				'roles',
-				'username'
-			] as FindOptionsSelect<User>,
-			relations: [
-				'roles',
-				'roles.permissions',
-				'profile'
-			] as FindOptionsRelations<User>
-		})
-		if (!user) {
-			throw new NotFoundException('User Not Found!')
-		}
-		return user
-	}
-
-	public async update(
-		id: number,
-		updateUserDto: UpdateUserDto
-	): Promise<UserResponseDto> {
-		let user = await this.userRepository.findOne({ where: { id } })
-		if (!user) {
-			throw new NotFoundException('User Not Found!')
-		}
-		user = this.mapper.toUpdateEntity(user, updateUserDto)
-		user = await this.userRepository.save(user)
+	async findOne(id: number): Promise<UserResponseDto> {
+		const user = await this.findEntityById(id)
+		if (!user) throw new NotFoundException('User Not Found!')
 		return this.mapper.toDto(user)
 	}
-
-	public async remove(id: number) {
-		const user = await this.userRepository.findOne({ where: { id } })
-		if (!user) {
-			throw new NotFoundException('User Not Found!')
-		}
-		const profileId = +user.profileId
-		await this.profileService.remove(profileId)
-		return await this.userRepository.delete(user)
+	findEntityById(id: number): Promise<User | null> {
+		return this.userRepository.findOne({
+			where: { id },
+			relations: { roles: { permissions: true }, profile: true }
+		})
 	}
-
-	public async matchPassword(password: string, userPassword: string) {
-		return await HashHelper.compare(password, userPassword)
+	findUserByUsername(identifier: string): Promise<User | null> {
+		const normalized = identifier.trim().toLowerCase()
+		return this.userRepository
+			.createQueryBuilder('user')
+			.addSelect('user.password')
+			.leftJoinAndSelect('user.roles', 'role')
+			.leftJoinAndSelect('role.permissions', 'permission')
+			.leftJoinAndSelect('user.plan', 'plan')
+			.where('user.username = :identifier OR user.email = :identifier', {
+				identifier: normalized
+			})
+			.getOne()
 	}
-
-	private async createNewProfile() {
-		const newProfileDto: CreateProfileDto = {
-			firstName: '',
-			lastName: '',
-			email: '',
-			avatar: ''
+	async update(id: number, dto: UpdateUserDto): Promise<UserResponseDto> {
+		const user = await this.findEntityById(id)
+		if (!user) throw new NotFoundException('User Not Found!')
+		try {
+			return this.mapper.toDto(
+				await this.userRepository.save(this.mapper.toUpdateEntity(user, dto))
+			)
+		} catch (error) {
+			this.rethrowConflict(error)
 		}
-		return await this.profileService.create(newProfileDto)
+	}
+	async remove(id: number): Promise<void> {
+		await this.dataSource.transaction(async (manager) => {
+			const user = await manager.findOne(User, {
+				where: { id },
+				loadEagerRelations: false,
+				lock: { mode: 'pessimistic_write' }
+			})
+			if (!user) throw new NotFoundException('User Not Found!')
+			await manager.delete(User, id)
+			if (user.profileId !== null) await manager.delete(Profile, user.profileId)
+		})
+	}
+	matchPassword(password: string, hash: string) {
+		return HashHelper.compare(password, hash)
+	}
+	private rethrowConflict(error: unknown): never {
+		if (
+			error instanceof QueryFailedError &&
+			(error.driverError as { code?: string }).code === '23505'
+		)
+			throw new ConflictException('Username or email is already registered')
+		throw error
 	}
 }

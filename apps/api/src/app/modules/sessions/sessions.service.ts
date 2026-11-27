@@ -41,7 +41,7 @@ export class SessionsService {
 				relations: { pauses: true }
 			})
 			if (active) {
-				await this.expire(manager, active, at)
+				await this.expireWithinTransaction(manager, active, at)
 				if (active.status === SessionStatus.ACTIVE)
 					throw new ConflictException('A session is already active')
 			}
@@ -146,7 +146,7 @@ export class SessionsService {
 			})
 			if (!session) return null
 			const at = this.clock.now()
-			await this.expire(manager, session, at)
+			await this.expireWithinTransaction(manager, session, at)
 			return session.status === SessionStatus.ACTIVE
 				? sessionSnapshot(session, at)
 				: null
@@ -213,7 +213,9 @@ export class SessionsService {
 				where: { userId, status: SessionStatus.ACTIVE },
 				relations: { pauses: true }
 			})
-			return session ? this.expire(manager, session, this.clock.now()) : false
+			return session
+				? this.expireWithinTransaction(manager, session, this.clock.now())
+				: false
 		})
 	}
 	private async action(
@@ -233,7 +235,7 @@ export class SessionsService {
 			})
 			if (!session) throw new NotFoundException('Session Not Found!')
 			const at = this.clock.now()
-			await this.expire(manager, session, at)
+			await this.expireWithinTransaction(manager, session, at)
 			await operation(manager, session, at)
 			return sessionSnapshot(session, at)
 		})
@@ -243,7 +245,7 @@ export class SessionsService {
 		if (!session) throw new NotFoundException('Session Not Found!')
 		return session
 	}
-	private async expire(
+	async expireWithinTransaction(
 		manager: EntityManager,
 		session: Session,
 		at: Date

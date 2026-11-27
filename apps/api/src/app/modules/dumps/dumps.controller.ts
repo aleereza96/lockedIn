@@ -1,137 +1,125 @@
 import {
-	Controller,
-	Get,
-	Post,
 	Body,
-	Param,
+	Controller,
 	Delete,
+	Get,
+	Param,
+	Post,
+	Put,
+	Request,
 	UsePipes,
-	Request
+	ValidationPipe
 } from '@nestjs/common'
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger'
 import { DumpsService } from './dumps.service'
 import {
 	CreateDumpItemDto,
-	CreateDumpItemAdminDto
+	CreateDumpItemAdminDto,
+	UpdateDumpItemAdminDto
 } from './dto/create-dump.dto'
 import {
 	DumpItemResponseDto,
 	SessionDumpResponseDto
 } from './dto/dump-response.dto'
-import {
-	ApiBody,
-	ApiOperation,
-	ApiParam,
-	ApiQuery,
-	ApiTags
-} from '@nestjs/swagger'
 import { AdminController } from '../../common/decorators/admin-controller.decorator'
 import { ApiGlobalResponse } from '../../common/decorators/api-global-response.decorators'
-import { ValidationPipe } from '../../common/pipes/validation.pipe'
-import { Permissions } from '../permissions/decorators/permissions.decorator'
-import { User } from '../users/entities/user.entity'
 import { ApiPaginatedResponse } from '../../common/decorators/api-paginated-response.decorator'
 import { PaginationParams } from '../../common/decorators/pagination-param.decorator'
-import { PaginationResponseDto } from '../../common/interfaces/pagination-response.interface'
+import { EntityIdPipe } from '../../common/pipes/entity-id.pipe'
+import { Permissions } from '../permissions/decorators/permissions.decorator'
+import { User } from '../users/entities/user.entity'
 import type { DumpsPaginationRequest } from './dumps.types'
-
 @ApiTags('Dumps')
+@ApiBearerAuth()
 @Controller('dumps')
-export class DumpsController {
-	constructor(private readonly dumpsService: DumpsService) {}
-
-	@Post()
-	@ApiOperation({ summary: 'Creates a new dump' })
-	@ApiBody({ type: CreateDumpItemDto })
-	@ApiGlobalResponse(SessionDumpResponseDto)
-	@UsePipes(new ValidationPipe())
-	async create(
-		@Request() req: Request & { user: User },
-		@Body() createDumpDto: CreateDumpItemDto
-	): Promise<SessionDumpResponseDto> {
-		return await this.dumpsService.createSessionDump(req.user, createDumpDto)
-	}
-
-	@Get()
-	@ApiOperation({ summary: 'Retrieve paginated dumps list of the user' })
-	@ApiPaginatedResponse(SessionDumpResponseDto)
-	@ApiQuery({
-		name: 'keyword',
-		type: 'string',
-		required: false,
-		example: 'trash-1'
+@UsePipes(
+	new ValidationPipe({
+		transform: true,
+		whitelist: true,
+		forbidNonWhitelisted: true
 	})
-	async findAll(
-		@Request() req: Request & { user: User },
-		@PaginationParams() pagination: DumpsPaginationRequest
-	): Promise<PaginationResponseDto<SessionDumpResponseDto>> {
-		return await this.dumpsService.findAllUserDumps(req.user, pagination)
-	}
-
-	@Get(':sessionId')
-	@ApiOperation({ description: 'Get dump by session id' })
+)
+export class DumpsController {
+	constructor(private readonly dumps: DumpsService) {}
+	@Post()
 	@ApiGlobalResponse(SessionDumpResponseDto)
-	@ApiParam({ name: 'id', type: 'number', description: 'Session ID' })
-	async findOne(
-		@Request() req: Request & { user: User },
-		@Param('sessionId') id: string
-	): Promise<SessionDumpResponseDto> {
-		return await this.dumpsService.findBySessionId(req.user, +id)
+	create(@Request() req: { user: User }, @Body() dto: CreateDumpItemDto) {
+		return this.dumps.createSessionDump(req.user, dto)
 	}
-
+	@Get()
+	@ApiPaginatedResponse(SessionDumpResponseDto)
+	findAll(
+		@Request() req: { user: User },
+		@PaginationParams() pagination: DumpsPaginationRequest
+	) {
+		return this.dumps.findAllUserDumps(req.user, pagination)
+	}
+	@Get(':sessionId')
+	@ApiGlobalResponse(SessionDumpResponseDto)
+	findOne(
+		@Request() req: { user: User },
+		@Param('sessionId', EntityIdPipe) id: number
+	) {
+		return this.dumps.findBySessionId(req.user, id)
+	}
 	@Delete('empty-trash')
-	@ApiOperation({ summary: 'Empty trash dumps ' })
-	async remove(@Request() req: Request & { user: User }): Promise<void> {
-		return await this.dumpsService.emptyTrash(req.user)
+	@ApiOperation({
+		summary:
+			'Acknowledge hidden trash; retained for analytics, never returned to users'
+	})
+	emptyTrash(@Request() req: { user: User }) {
+		return this.dumps.emptyTrash(req.user)
+	}
+	@Delete('items/:id')
+	removeSaved(
+		@Request() req: { user: User },
+		@Param('id', EntityIdPipe) id: number
+	) {
+		return this.dumps.removeSavedItem(req.user, id)
 	}
 }
-
 @ApiTags('Admin Dumps')
+@ApiBearerAuth()
 @AdminController('dumps')
+@UsePipes(
+	new ValidationPipe({
+		transform: true,
+		whitelist: true,
+		forbidNonWhitelisted: true
+	})
+)
 export class DumpsAdminController {
-	constructor(private readonly dumpsService: DumpsService) {}
-
+	constructor(private readonly dumps: DumpsService) {}
 	@Post()
 	@Permissions('admin.dumps.create')
-	@ApiOperation({ summary: 'Creates a new dump by admin' })
-	@ApiBody({ type: CreateDumpItemAdminDto })
 	@ApiGlobalResponse(DumpItemResponseDto)
-	@UsePipes(new ValidationPipe())
-	async create(
-		@Body() createDumpDto: CreateDumpItemAdminDto
-	): Promise<DumpItemResponseDto> {
-		return await this.dumpsService.create(createDumpDto)
+	create(@Body() dto: CreateDumpItemAdminDto) {
+		return this.dumps.create(dto)
 	}
-
 	@Get()
 	@Permissions('admin.dumps.read')
-	@ApiOperation({ summary: 'Retrieve paginated dumps list' })
 	@ApiPaginatedResponse(DumpItemResponseDto)
-	@ApiQuery({
-		name: 'keyword',
-		type: 'string',
-		required: false,
-		example: 'trash-1'
-	})
-	async findAll(
-		@PaginationParams() pagination: DumpsPaginationRequest
-	): Promise<PaginationResponseDto<DumpItemResponseDto>> {
-		return await this.dumpsService.findAll(pagination)
+	findAll(@PaginationParams() pagination: DumpsPaginationRequest) {
+		return this.dumps.findAll(pagination)
 	}
-
 	@Get(':id')
 	@Permissions('admin.dumps.read')
-	@ApiOperation({ description: 'Get dump by id' })
 	@ApiGlobalResponse(DumpItemResponseDto)
-	@ApiParam({ name: 'id', type: 'number', description: 'Dump ID' })
-	async findOne(@Param('id') id: string): Promise<DumpItemResponseDto> {
-		return await this.dumpsService.findOne(+id)
+	findOne(@Param('id', EntityIdPipe) id: number) {
+		return this.dumps.findOne(id)
 	}
-
+	@Put(':id')
+	@Permissions('admin.dumps.update')
+	@ApiGlobalResponse(DumpItemResponseDto)
+	update(
+		@Param('id', EntityIdPipe) id: number,
+		@Body() dto: UpdateDumpItemAdminDto
+	) {
+		return this.dumps.update(id, dto)
+	}
 	@Delete(':id')
 	@Permissions('admin.dumps.delete')
-	@ApiOperation({ summary: 'Delete Dump by ID' })
-	@ApiParam({ name: 'id', type: 'number', description: 'Dump ID' })
-	async remove(@Param('id') id: string) {
-		return await this.dumpsService.remove(+id)
+	remove(@Param('id', EntityIdPipe) id: number) {
+		return this.dumps.remove(id)
 	}
 }

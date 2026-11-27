@@ -44,7 +44,7 @@ The integration suite resolves the full Nest module graph using an injected test
 
 ## Current scope
 
-Backend foundation, accounts/plans, topic/edge management, and session lifecycle are implemented. Reflections are implemented. Dumps and escalation suggestions are subsequent work. Those unfinished services continue to return HTTP 501.
+Backend foundation, accounts/plans, topic/edge management, and session lifecycle are implemented. Reflections are implemented. Brain dumps are implemented; escalation suggestions are the remaining service batch. Those unfinished services continue to return HTTP 501.
 
 ## Accounts and plans
 
@@ -150,3 +150,11 @@ docker compose exec -e BOOTSTRAP_ADMIN_USERNAME=your_username api npm run bootst
 ```
 
 For host development, use `BOOTSTRAP_ADMIN_USERNAME=your_username npm run bootstrap:admin`. Provisioning is idempotent, creates no accounts, and preserves existing disabled permissions. It adds the application permission catalog to the administrator role and attaches the role to the named account. It is never run automatically at startup and has no public HTTP endpoint.
+
+## Brain dumps
+
+`POST /api/dumps` accepts `{ "sessionId": 1, "body": "Remember this later", "type": "save" }` or `type: "trash"`. Thoughts are trimmed and must be non-empty. Users can park thoughts only during an owned active session, including a non-expired pause. If the pause has timed out, the session is saved first and the write returns 409.
+
+Responses contain the session ID and only its saved items. Trash text is retained in the database but is never returned by user creation, list, search, or detail responses. `GET /api/dumps` returns paginated session groups containing saved thoughts; keyword searches filter saved thoughts, and `type=trash` yields no user-visible results. `GET /api/dumps/:sessionId` returns saved items for an owned session, including after it ends. `DELETE /api/dumps/items/:id` removes an owned saved item.
+
+`DELETE /api/dumps/empty-trash` acknowledges the existing action but deliberately retains the hidden trash signals. Admin `/api/admin/dumps` CRUD uses `admin.dumps.create/read/update/delete` grants; admins can inspect retained trash, but cannot assign an entry to an inconsistent owner/session. Owner, session and type remain immutable on admin edits.

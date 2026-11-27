@@ -1,70 +1,33 @@
 import { ApiProperty } from '@nestjs/swagger'
-import { IsNotEmpty, IsString, IsEnum, IsNumber } from 'class-validator'
+import { Transform } from 'class-transformer'
+import {
+	IsNotEmpty,
+	IsString,
+	IsEnum,
+	IsInt,
+	Min,
+	Max,
+	MaxLength
+} from 'class-validator'
 import { DumpType } from '../dumps.types'
-
 export class CreateDumpItemDto {
-	@ApiProperty({
-		type: Number,
-		required: true,
-		description: 'The Id of the session'
-	})
-	@IsNumber()
-	@IsNotEmpty()
-	sessionId: number
-
-	@ApiProperty({
-		type: String,
-		required: true,
-		description: 'The distracting thought the user wants to park'
-	})
+	@ApiProperty() @IsInt() @Min(1) @Max(2147483647) sessionId: number
+	@ApiProperty()
+	@Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
 	@IsString()
 	@IsNotEmpty()
+	@MaxLength(10000)
 	body: string
-
-	@ApiProperty({
-		enum: DumpType,
-		required: true,
-		description: 'trash — discard after session | save — review after session'
-	})
-	@IsEnum(DumpType)
-	@IsNotEmpty()
-	type: DumpType
+	@ApiProperty({ enum: DumpType }) @IsEnum(DumpType) type: DumpType
 }
-
-export class CreateDumpItemAdminDto {
-	@ApiProperty({
-		type: Number,
-		required: true,
-		description: 'The Id of the user'
-	})
-	@IsNumber()
-	@IsNotEmpty()
-	userId: number
-
-	@ApiProperty({
-		type: Number,
-		required: true,
-		description: 'The Id of the session'
-	})
-	@IsNumber()
-	@IsNotEmpty()
-	sessionId: number
-
-	@ApiProperty({
-		type: String,
-		required: true,
-		description: 'The distracting thought the user wants to park'
-	})
+export class CreateDumpItemAdminDto extends CreateDumpItemDto {
+	@ApiProperty() @IsInt() @Min(1) @Max(2147483647) userId: number
+}
+export class UpdateDumpItemAdminDto {
+	@ApiProperty()
+	@Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
 	@IsString()
 	@IsNotEmpty()
+	@MaxLength(10000)
 	body: string
-
-	@ApiProperty({
-		enum: DumpType,
-		required: true,
-		description: 'trash — discard after session | save — review after session'
-	})
-	@IsEnum(DumpType)
-	@IsNotEmpty()
-	type: DumpType
 }

@@ -20,6 +20,6 @@ import {
 		SessionClock,
 		SessionExpiryService
 	],
-	exports: [SessionsService, SessionsRepository]
+	exports: [SessionsService, SessionsRepository, SessionClock]
 })
 export class SessionsModule {}

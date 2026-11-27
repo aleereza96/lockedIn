@@ -1,33 +1,23 @@
 import { ApiProperty } from '@nestjs/swagger'
 import { DumpType } from '../dumps.types'
-
 export class DumpItemResponseDto {
-	@ApiProperty({ type: Number, description: 'ID of the dump item' })
-	id: number
-
-	@ApiProperty({ type: Number, description: 'Parent session ID' })
-	sessionId: number
-
-	@ApiProperty({ type: Number, description: 'Owner user ID' })
-	userId: number
-
-	@ApiProperty({ type: String, description: 'The parked thought' })
-	body: string
-
-	@ApiProperty({ enum: DumpType, description: 'trash or save' })
-	type: DumpType
-
-	@ApiProperty({ type: String, description: 'Creation timestamp' })
-	createdAt: Date
+	@ApiProperty() id: number
+	@ApiProperty() sessionId: number
+	@ApiProperty() userId: number
+	@ApiProperty() body: string
+	@ApiProperty({ enum: DumpType }) type: DumpType
+	@ApiProperty() createdAt: Date
+	@ApiProperty() updatedAt: Date
 }
-
+export class SavedDumpItemResponseDto {
+	@ApiProperty() id: number
+	@ApiProperty() sessionId: number
+	@ApiProperty() body: string
+	@ApiProperty({ enum: [DumpType.SAVE] }) type: DumpType.SAVE
+	@ApiProperty() createdAt: Date
+}
 export class SessionDumpResponseDto {
-	@ApiProperty({ type: String, description: 'The parked thought' })
-	body: string
-
-	@ApiProperty({ enum: DumpType, description: 'trash or save' })
-	type: DumpType
-
-	@ApiProperty({ type: String, description: 'Creation timestamp' })
-	createdAt: Date
+	@ApiProperty() sessionId: number
+	@ApiProperty({ type: [SavedDumpItemResponseDto] })
+	items: SavedDumpItemResponseDto[]
 }

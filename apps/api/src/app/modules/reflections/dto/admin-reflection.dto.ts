@@ -1,41 +1,27 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
-import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator'
-
-export class UpdateReflectionAdminDto {
-	@ApiProperty({
-		type: Number,
-		required: true,
-		description: 'ID of the user this topic belongs to'
+import { IsInt, Min, Max, ValidateIf } from 'class-validator'
+import {
+	UpdateReflectionDto,
+	ReflectionResponseDto
+} from './user-reflection.dto'
+export class UpdateReflectionAdminDto extends UpdateReflectionDto {
+	@ApiPropertyOptional({
+		description: 'Immutable; if supplied must match the existing owner'
 	})
-	@IsNumber()
-	@IsNotEmpty()
-	userId: number
-
-	@ApiPropertyOptional({ type: String, description: 'Updated label' })
-	@IsOptional()
-	@IsString()
-	@IsNotEmpty()
-	body?: string
-
-	@ApiPropertyOptional({ type: Number, description: 'Session ID' })
-	@IsOptional()
-	@IsNumber()
+	@ValidateIf((_object, value) => value !== undefined)
+	@IsInt()
+	@Min(1)
+	@Max(2147483647)
+	userId?: number
+	@ApiPropertyOptional({
+		description: 'Immutable; if supplied must match the existing session'
+	})
+	@ValidateIf((_object, value) => value !== undefined)
+	@IsInt()
+	@Min(1)
+	@Max(2147483647)
 	sessionId?: number
 }
-
-export class ReflectionAdminResponseDto {
-	@ApiProperty({ type: Number, description: 'ID of the reflection' })
-	id: number
-
-	@ApiProperty({ type: Number, description: 'Session ID' })
-	sessionId: number
-
-	@ApiProperty({ type: Number, description: 'Owner user ID' })
-	userId: number
-
-	@ApiProperty({ type: String, description: 'Reflection text body' })
-	body: string
-
-	@ApiProperty({ type: String, description: 'Creation timestamp' })
-	createdAt: Date
+export class ReflectionAdminResponseDto extends ReflectionResponseDto {
+	@ApiProperty() userId: number
 }

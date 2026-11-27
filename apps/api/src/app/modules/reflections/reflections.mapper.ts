@@ -1,36 +1,24 @@
 import { Injectable } from '@nestjs/common'
-import { AbstractMapper } from '../../common/interfaces/abstract-mapper.interface'
 import { Reflection } from './entities/reflection.entity'
-import {
-	ReflectionAdminResponseDto,
-	UpdateReflectionAdminDto
-} from './dto/admin-reflection.dto'
-import { plainToInstance } from 'class-transformer'
-
+import { ReflectionResponseDto } from './dto/user-reflection.dto'
+import { ReflectionAdminResponseDto } from './dto/admin-reflection.dto'
 @Injectable()
-export class ReflectionAdminMapper extends AbstractMapper<
-	Reflection,
-	any,
-	UpdateReflectionAdminDto,
-	ReflectionAdminResponseDto
-> {
-	public toDto(entity: Reflection): ReflectionAdminResponseDto {
-		return plainToInstance(ReflectionAdminResponseDto, {
-			id: String(entity.id),
-			body: entity.body,
+export class ReflectionUserMapper {
+	toDto(entity: Reflection): ReflectionResponseDto {
+		return {
+			id: entity.id,
 			sessionId: entity.sessionId,
-			userId: entity.userId,
-			createdAt: entity.createdAt
-		})
+			body: entity.body,
+			focusRating: entity.session?.focusRating ?? null,
+			createdAt: entity.createdAt,
+			updatedAt: entity.updatedAt
+		}
 	}
-
-	public toUpdateEntity(
-		entity: Reflection,
-		dto: UpdateReflectionAdminDto
-	): Reflection {
-		if (dto.body !== undefined) entity.body = dto.body
-		if (dto.sessionId !== undefined) entity.sessionId = dto.sessionId
-		if (dto.userId !== undefined) entity.userId = dto.userId
-		return entity
+}
+@Injectable()
+export class ReflectionAdminMapper {
+	constructor(private readonly userMapper: ReflectionUserMapper) {}
+	toDto(entity: Reflection): ReflectionAdminResponseDto {
+		return { ...this.userMapper.toDto(entity), userId: entity.userId }
 	}
 }

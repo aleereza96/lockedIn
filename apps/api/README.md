@@ -44,7 +44,7 @@ The integration suite resolves the full Nest module graph using an injected test
 
 ## Current scope
 
-Backend foundation, accounts/plans, topic/edge management, and session lifecycle are implemented. Reflections, dumps and escalation suggestions are subsequent work. Those unfinished services continue to return HTTP 501.
+Backend foundation, accounts/plans, topic/edge management, and session lifecycle are implemented. Reflections are implemented. Dumps and escalation suggestions are subsequent work. Those unfinished services continue to return HTTP 501.
 
 ## Accounts and plans
 
@@ -124,3 +124,12 @@ Session finalization refreshes `totalSessions` from all completed/saved records 
 Existing admin routes now work: `GET /api/admin/sessions`, `GET /api/admin/sessions/:id`, `PUT /api/admin/sessions/:id` (pause), and `DELETE /api/admin/sessions/:id`. They retain their existing `admin.session.read/update/delete` permission names. Deleting a session also deletes its pause, reflection and dump rows through existing foreign keys.
 
 Lifecycle tests use an injected clock instead of waiting or accepting client timestamps. They cover fractional pauses, retries, stale IDs, timeout boundaries and recovery, worker sweeps, isolation, history, counters, and the rolling-average window.
+
+
+## Reflections
+
+`POST /api/reflections` accepts `{ "sessionId": 1, "body": "What I understood in my own words...", "focusRating": 2 }` after an owned session has completed or been saved. The trimmed body must exceed ten characters. Focus rating is optional (`0`, `1`, `2`, or `null`) and is stored transactionally on the session.
+
+There is one reflection per session. An identical POST retry returns the original record; changing an existing reflection uses `PUT /api/reflections/:id` instead. Read with `GET /api/reflections`, `GET /api/reflections/:id`, or `GET /api/reflections/session/:sessionId`. User/session ownership is immutable, and other users' records return 404.
+
+Admin reflection list/detail/update/delete retain `admin.reflection.read/update/delete` permissions. Admin deletion removes the reflection while preserving the session and its previously collected focus rating.

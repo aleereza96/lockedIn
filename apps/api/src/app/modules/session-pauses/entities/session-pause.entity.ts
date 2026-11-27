@@ -1,9 +1,16 @@
-import { Entity } from 'typeorm'
+import { Entity, Index } from 'typeorm'
 import { Column, ManyToOne, JoinColumn } from 'typeorm'
 import { AbstractEntity } from '../../../common/database/abstract.entity'
 import { Session } from '../../sessions/entities/session.entity'
 
 @Entity('session_pauses')
+@Index('UQ_session_pauses_open', ['sessionId'], {
+	unique: true,
+	where: '"resumed_at" IS NULL AND "duration_secs" IS NULL'
+})
+@Index('IDX_session_pauses_expiry', ['pausedAt', 'sessionId'], {
+	where: '"resumed_at" IS NULL AND "duration_secs" IS NULL'
+})
 export class SessionPause extends AbstractEntity {
 	@ManyToOne(() => Session, (session) => session.pauses, {
 		onDelete: 'CASCADE'
@@ -22,7 +29,7 @@ export class SessionPause extends AbstractEntity {
 		type: 'timestamp with time zone',
 		nullable: true
 	})
-	resumedAt: Date
+	resumedAt: Date | null
 
 	@Column({
 		name: 'duration_secs',
@@ -30,5 +37,5 @@ export class SessionPause extends AbstractEntity {
 		nullable: true,
 		comment: 'Computed on resume or session close'
 	})
-	durationSecs: number
+	durationSecs: number | null
 }

@@ -1,140 +1,118 @@
 import {
-	Controller,
-	Get,
-	Post,
 	Body,
-	Param,
+	Controller,
 	Delete,
-	UsePipes,
-	ValidationPipe,
+	Get,
+	Param,
+	Post,
+	Put,
 	Request,
-	Put
+	UsePipes,
+	ValidationPipe
 } from '@nestjs/common'
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger'
 import { SessionsService } from './sessions.service'
 import { AdminController } from '../../common/decorators/admin-controller.decorator'
 import { Permissions } from '../permissions/decorators/permissions.decorator'
-import {
-	ApiBody,
-	ApiOperation,
-	ApiParam,
-	ApiQuery,
-	ApiTags
-} from '@nestjs/swagger'
 import { ApiGlobalResponse } from '../../common/decorators/api-global-response.decorators'
 import { ApiPaginatedResponse } from '../../common/decorators/api-paginated-response.decorator'
-import { type PaginationRequest } from '../../common/interfaces/pagination.interface'
-import { PaginationResponseDto } from '../../common/interfaces/pagination-response.interface'
+import { EntityIdPipe } from '../../common/pipes/entity-id.pipe'
 import { PaginationParams } from '../../common/decorators/pagination-param.decorator'
+import type { PaginationRequest } from '../../common/interfaces/pagination.interface'
 import {
 	EndSessionDto,
 	SessionResponseDto,
-	StartSessionDto
+	StartSessionDto,
+	SessionActionDto,
+	UpdateSessionNotesDto
 } from './dto/user-session.dto'
-import { User } from '../users/entities/user.entity'
 import { SessionAdminResponseDto } from './dto/admin-session.dto'
-
+import { User } from '../users/entities/user.entity'
 @ApiTags('Sessions')
+@ApiBearerAuth()
 @Controller('sessions')
-export class SessionsController {
-	constructor(private readonly sessionsService: SessionsService) {}
-	@Post('start')
-	@ApiOperation({ summary: 'Starts a new session' })
-	@ApiBody({ type: StartSessionDto })
-	@ApiGlobalResponse(SessionResponseDto)
-	@UsePipes(new ValidationPipe())
-	async start(
-		@Request() req: Request & { user: User },
-		@Body() startSessionDto: StartSessionDto
-	): Promise<SessionResponseDto> {
-		return await this.sessionsService.start(req.user, startSessionDto)
-	}
-
-	@Post('stop')
-	@ApiOperation({ summary: 'Stops a session' })
-	@ApiBody({ type: EndSessionDto })
-	@ApiGlobalResponse(SessionResponseDto)
-	@UsePipes(new ValidationPipe())
-	async stop(
-		@Request() req: Request & { user: User },
-		@Body() endSessionDto: EndSessionDto
-	): Promise<SessionResponseDto> {
-		return await this.sessionsService.stop(req.user, endSessionDto)
-	}
-
-	@Post('pause')
-	@ApiOperation({ summary: 'Pauses a session' })
-	@ApiGlobalResponse(SessionResponseDto)
-	async pause(
-		@Request() req: Request & { user: User }
-	): Promise<SessionResponseDto> {
-		return await this.sessionsService.pause(req.user)
-	}
-
-	@Post('resume')
-	@ApiOperation({ summary: 'resume the paused session' })
-	@ApiGlobalResponse(SessionResponseDto)
-	async resume(
-		@Request() req: Request & { user: User }
-	): Promise<SessionResponseDto> {
-		return await this.sessionsService.pause(req.user)
-	}
-
-	@Get('active-session')
-	@ApiOperation({
-		description: 'Get the active session if there is not any returns null'
+@UsePipes(
+	new ValidationPipe({
+		transform: true,
+		whitelist: true,
+		forbidNonWhitelisted: true
 	})
+)
+export class SessionsController {
+	constructor(private readonly sessions: SessionsService) {}
+	@Post('start')
 	@ApiGlobalResponse(SessionResponseDto)
-	async getActiveSession(
-		@Request() req: Request & { user: User }
-	): Promise<SessionResponseDto> {
-		return await this.sessionsService.getActiveSession(req.user)
+	start(@Request() req: { user: User }, @Body() dto: StartSessionDto) {
+		return this.sessions.start(req.user, dto)
+	}
+	@Post('stop')
+	@ApiGlobalResponse(SessionResponseDto)
+	stop(@Request() req: { user: User }, @Body() dto: EndSessionDto) {
+		return this.sessions.stop(req.user, dto)
+	}
+	@Post('pause')
+	@ApiGlobalResponse(SessionResponseDto)
+	pause(@Request() req: { user: User }, @Body() dto: SessionActionDto) {
+		return this.sessions.pause(req.user, dto.sessionId)
+	}
+	@Post('resume')
+	@ApiGlobalResponse(SessionResponseDto)
+	resume(@Request() req: { user: User }, @Body() dto: SessionActionDto) {
+		return this.sessions.resume(req.user, dto.sessionId)
+	}
+	@Put('notes')
+	@ApiGlobalResponse(SessionResponseDto)
+	notes(@Request() req: { user: User }, @Body() dto: UpdateSessionNotesDto) {
+		return this.sessions.updateNotes(req.user, dto)
+	}
+	@Get('active-session')
+	@ApiGlobalResponse(SessionResponseDto)
+	active(@Request() req: { user: User }) {
+		return this.sessions.getActiveSession(req.user)
+	}
+	@Get()
+	@ApiPaginatedResponse(SessionResponseDto)
+	findAll(
+		@Request() req: { user: User },
+		@PaginationParams() pagination: PaginationRequest
+	) {
+		return this.sessions.findAllByUser(req.user, pagination)
+	}
+	@Get(':id')
+	@ApiGlobalResponse(SessionResponseDto)
+	findOne(
+		@Request() req: { user: User },
+		@Param('id', EntityIdPipe) id: number
+	) {
+		return this.sessions.findOneByUser(req.user, id)
 	}
 }
-
 @ApiTags('Admin Sessions')
+@ApiBearerAuth()
 @AdminController('sessions')
 export class SessionsAdminController {
-	constructor(private readonly sessionsService: SessionsService) {}
-
+	constructor(private readonly sessions: SessionsService) {}
 	@Get()
 	@Permissions('admin.session.read')
-	@ApiOperation({ summary: 'Retrieve paginated dumps list' })
 	@ApiPaginatedResponse(SessionAdminResponseDto)
-	@ApiQuery({
-		name: 'keyword',
-		type: 'string',
-		required: false,
-		example: 'trash-1'
-	})
-	async findAll(
-		@PaginationParams() pagination: PaginationRequest
-	): Promise<PaginationResponseDto<SessionAdminResponseDto>> {
-		return await this.sessionsService.findAll(pagination)
+	findAll(@PaginationParams() pagination: PaginationRequest) {
+		return this.sessions.findAll(pagination)
 	}
-
 	@Get(':id')
 	@Permissions('admin.session.read')
-	@ApiOperation({ description: 'Get dump by id' })
 	@ApiGlobalResponse(SessionAdminResponseDto)
-	@ApiParam({ name: 'id', type: 'number', description: 'Dump ID' })
-	async findOne(@Param('id') id: string): Promise<SessionAdminResponseDto> {
-		return await this.sessionsService.findOne(+id)
+	findOne(@Param('id', EntityIdPipe) id: number) {
+		return this.sessions.findOne(id)
 	}
-
 	@Put(':id')
 	@Permissions('admin.session.update')
-	@ApiOperation({ summary: 'Pauses a session by admin' })
 	@ApiGlobalResponse(SessionAdminResponseDto)
-	@UsePipes(new ValidationPipe())
-	async create(@Param('id') id: string): Promise<SessionAdminResponseDto> {
-		return await this.sessionsService.pauseById(+id)
+	pause(@Param('id', EntityIdPipe) id: number) {
+		return this.sessions.pauseById(id)
 	}
-
 	@Delete(':id')
 	@Permissions('admin.session.delete')
-	@ApiOperation({ summary: 'Delete Dump by ID' })
-	@ApiParam({ name: 'id', type: 'number', description: 'Dump ID' })
-	async remove(@Param('id') id: string) {
-		return await this.sessionsService.remove(+id)
+	remove(@Param('id', EntityIdPipe) id: number) {
+		return this.sessions.remove(id)
 	}
 }

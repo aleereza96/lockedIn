@@ -3,39 +3,39 @@ import { DataSource } from 'typeorm'
 import { AbstractRepository } from '../../common/database/abstract.repository'
 import { Session } from './entities/session.entity'
 import { PaginationRequest } from '../../common/interfaces/pagination.interface'
-
+import { queryPagination } from '../../common/helpers/query-pagination'
 @Injectable()
 export class SessionsRepository extends AbstractRepository<Session> {
 	constructor(private dataSource: DataSource) {
 		super(Session, dataSource)
 	}
-
-	public async findAllSessionsAndCount(
-		pagination: PaginationRequest
-	): Promise<[dumpItems: Session[], count: number]> {
-		const { page, limit, sortBy, sortOrder, joins } = pagination
-		const keyword = pagination.params?.keyword
-
-		const queryBuilder = this.createQueryBuilder('session')
+	async findAllSessionsAndCount(
+		input: PaginationRequest,
+		userId?: number
+	): Promise<[Session[], number]> {
+		const { page, limit, sortBy, sortOrder, keyword } = queryPagination(input, [
+			'id',
+			'startedAt',
+			'endedAt',
+			'durationSecs',
+			'netFocusSecs',
+			'createdAt'
+		])
+		const query = this.createQueryBuilder('session')
+			.leftJoinAndSelect('session.pauses', 'pause')
+			.innerJoin('session.topic', 'topic')
 			.orderBy(`session.${sortBy}`, sortOrder)
+		if (sortBy !== 'id') query.addOrderBy('session.id', sortOrder)
+		if (userId !== undefined)
+			query.where('session.userId = :userId', { userId })
+		if (keyword)
+			query.andWhere(
+				'(topic.label ILIKE :keyword OR session.notes ILIKE :keyword)',
+				{ keyword: `%${keyword}%` }
+			)
+		return query
 			.skip((page - 1) * limit)
 			.take(limit)
-
-		if (joins && joins.length) {
-			const joinArray = joins.split(',')
-			if (joinArray.length > 0) {
-				joinArray.forEach((join) => {
-					queryBuilder.leftJoinAndSelect(`session.${join}`, join)
-				})
-			}
-		}
-
-		if (keyword) {
-			queryBuilder.where('session.body LIKE :keyword', {
-				keyword: `%${keyword}%`
-			})
-		}
-
-		return queryBuilder.getManyAndCount()
+			.getManyAndCount()
 	}
 }

@@ -1,3 +1,4 @@
+import { refreshSessionStatistics } from '../../common/database/session-statistics'
 import {
 	BadRequestException,
 	ConflictException,
@@ -133,6 +134,7 @@ export class TopicsService {
 			await lockGraph(manager, ownerId)
 			await this.requireTopic(manager, id, ownerId)
 			await manager.delete(Topic, { id, userId: ownerId })
+			await refreshSessionStatistics(manager, ownerId)
 		})
 	}
 	private async requireTopic(

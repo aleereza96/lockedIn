@@ -1,34 +1,45 @@
-import { NotImplementedException } from '@nestjs/common'
 import { Injectable } from '@nestjs/common'
-import {
-	CreateSessionPauseDto,
-	SessionPauseResponseDto,
-	UpdateSessionPauseDto
-} from './dto/session-pause.dto'
-import { SessionPausesRepository } from './session-pauses.repository'
-import { SessionPauseMapper } from './session-pauses.mapper'
-
+import { EntityManager } from 'typeorm'
+import { Session } from '../sessions/entities/session.entity'
+import { SessionPause } from './entities/session-pause.entity'
+// Lifecycle primitives only: no standalone endpoint can rewrite pause timestamps.
 @Injectable()
 export class SessionPausesService {
-	constructor(
-		private readonly sessionPauseRepository: SessionPausesRepository,
-		private readonly sessionPauseMapper: SessionPauseMapper
-	) {}
-
-	async create(
-		createSessionPauseDto: CreateSessionPauseDto
-	): Promise<SessionPauseResponseDto> {
-		throw new NotImplementedException('This feature is not implemented yet')
+	open(session: Session): SessionPause | undefined {
+		return session.pauses.find(
+			(pause) => pause.resumedAt === null && pause.durationSecs === null
+		)
 	}
-
-	async findOne(id: number): Promise<SessionPauseResponseDto> {
-		throw new NotImplementedException('This feature is not implemented yet')
+	async pause(
+		manager: EntityManager,
+		session: Session,
+		at: Date
+	): Promise<void> {
+		if (this.open(session)) return
+		const pause = await manager.save(
+			SessionPause,
+			manager.create(SessionPause, {
+				sessionId: session.id,
+				pausedAt: at,
+				resumedAt: null,
+				durationSecs: null
+			})
+		)
+		session.pauses.push(pause)
 	}
-
-	async update(
-		id: number,
-		updateSessionPauseDto: UpdateSessionPauseDto
-	): Promise<SessionPauseResponseDto> {
-		throw new NotImplementedException('This feature is not implemented yet')
+	async close(
+		manager: EntityManager,
+		session: Session,
+		at: Date,
+		resumed: boolean
+	): Promise<void> {
+		const pause = this.open(session)
+		if (!pause) return
+		pause.durationSecs = Math.max(
+			0,
+			Math.floor((at.getTime() - pause.pausedAt.getTime()) / 1000)
+		)
+		pause.resumedAt = resumed ? at : null
+		await manager.save(SessionPause, pause)
 	}
 }

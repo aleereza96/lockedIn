@@ -1,4 +1,4 @@
-import { Entity } from 'typeorm'
+import { Entity, Index } from 'typeorm'
 import { Column, ManyToOne, OneToMany, OneToOne, JoinColumn } from 'typeorm'
 import { AbstractEntity } from '../../../common/database/abstract.entity'
 import { FocusRating, SessionStatus } from '../sessions.types'
@@ -9,6 +9,11 @@ import { SessionPause } from '../../session-pauses/entities/session-pause.entity
 import { Reflection } from '../../reflections/entities/reflection.entity'
 
 @Entity('sessions')
+@Index('UQ_sessions_active_owner', ['userId'], {
+	unique: true,
+	where: `"status" = 'active'`
+})
+@Index('IDX_sessions_owner_history', ['userId', 'status', 'endedAt'])
 export class Session extends AbstractEntity {
 	@ManyToOne(() => User, (user) => user.sessions, { onDelete: 'CASCADE' })
 	@JoinColumn({ name: 'userId' })
@@ -32,7 +37,7 @@ export class Session extends AbstractEntity {
 		type: 'timestamp with time zone',
 		nullable: true
 	})
-	endedAt: Date
+	endedAt: Date | null
 
 	@Column({ name: 'duration_secs', type: 'int', default: 0 })
 	durationSecs: number
@@ -54,10 +59,10 @@ export class Session extends AbstractEntity {
 		type: 'timestamp with time zone',
 		nullable: true
 	})
-	autoClosedAt: Date
+	autoClosedAt: Date | null
 
 	@Column({ type: 'text', nullable: true })
-	notes: string
+	notes: string | null
 
 	@Column({
 		name: 'focus_rating',
@@ -65,7 +70,7 @@ export class Session extends AbstractEntity {
 		nullable: true,
 		comment: '0 = struggled, 1 = okay, 2 = deep focus'
 	})
-	focusRating: FocusRating
+	focusRating: FocusRating | null
 
 	@OneToMany(() => SessionPause, (pause) => pause.session)
 	pauses: SessionPause[]

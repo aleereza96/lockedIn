@@ -44,7 +44,7 @@ The integration suite resolves the full Nest module graph using an injected test
 
 ## Current scope
 
-Backend foundation, accounts/plans, and topic/edge management are implemented. Session lifecycle, reflections, dumps and progression are subsequent work. Those unfinished services continue to return HTTP 501.
+Backend foundation, accounts/plans, topic/edge management, and session lifecycle are implemented. Reflections, dumps and escalation suggestions are subsequent work. Those unfinished services continue to return HTTP 501.
 
 ## Accounts and plans
 
@@ -70,7 +70,7 @@ Username and email are normalized to lowercase and trimmed. Passwords require th
 
 `/api/admin/plans` provides create/list/detail/update/delete operations, gated by active `admin.plans.*` permissions. Invalid escalation configurations return 400, duplicate names return 409, and deleting an assigned plan returns 409. User management remains under `/api/admin/users` with its existing permissions. New accounts have no admin grants.
 
-`npm run seed:plans` is idempotent and never overwrites existing plans. Run it explicitly after migrations; the compiled deployment command is `npm run seed:plans:prod`. The Growth default is 10 minutes with escalation eligible after 3 sessions at a 25% increment; business has no default duration and escalation disabled. Escalation calculation and session accounting are future work.
+`npm run seed:plans` is idempotent and never overwrites existing plans. Run it explicitly after migrations; the compiled deployment command is `npm run seed:plans:prod`. The Growth default is 10 minutes with escalation eligible after 3 sessions at a 25% increment; business has no default duration and escalation disabled. Escalation suggestions are future work; session accounting is implemented below.
 
 The account API integration tests exercise actual TypeORM repositories against embedded PostgreSQL and use an isolated memory cache for revocation. They cover registration rollback, credential failures, permissions, plan selection and CRUD, account deletion and token revocation. Production Redis connectivity remains a separate environment check.
 
@@ -97,3 +97,30 @@ Connections use directed `fromTopicId` and `toTopicId` pairs:
 Both endpoints must be owned by the current user. Missing or inaccessible topics and edges return the same 404 response. Self-connections return 400 and duplicate ordered pairs return 409. Reverse-direction connections are allowed; unlike topic parents, ordinary connections may form cycles. Database uniqueness/check constraints also reject duplicate pairs and self-connections outside the service.
 
 Graph writes acquire a shared per-owner transaction lock so concurrent parent changes cannot create hierarchy cycles. The same lock coordinates edge edits and topic deletion. Run `docker compose run --rm liquibase update` from the repository root to apply the new edge constraints before using these endpoints. The edge changeset preserves data and fails if existing duplicate/self-connections violate the constraints; it does not silently delete them.
+
+## Sessions and pauses
+
+Run the new `003-session-lifecycle.sql` Liquibase changeset before using the updated API. It adds a unique active-session index per owner, one open-pause index per session, and indexes for timeout processing and history. Existing conflicting records cause migration failure rather than being silently rewritten.
+
+Choose a plan and create a topic first. All lifecycle timestamps and final statuses are server-owned. The earlier placeholder request fields `startedAt`, `endedAt` and `status` are no longer accepted. Start with:
+
+```json
+{ "topicId": 1, "targetSecs": 1500 }
+```
+
+- `POST /api/sessions/start`: starts one active session per account. `targetSecs` is optional for plans with a default duration: the current rolling average is used, falling back to the plan duration. Plans with no default require an explicit target. Targets must be integer seconds from 1 to 86400. A second active session returns 409; missing or inaccessible topics return 404.
+- `POST /api/sessions/pause` and `/resume`: send `{ "sessionId": 1 }`. Repeating pause while already paused, or resume while already running, is harmless. An explicit ID ensures delayed requests cannot affect a newer session. Each pause is stored individually.
+- `PUT /api/sessions/notes`: send `{ "sessionId": 1, "notes": "Working notes" }`. Notes persist mid-session; an empty string clears them. Updates to ended sessions return 409.
+- `POST /api/sessions/stop`: send `{ "sessionId": 1, "notes": "Optional final notes" }`. Manually ended sessions are `completed`, including sessions ended early. Repeating stop returns the original record and does not overwrite notes or count the session twice. Sessions already auto-closed remain `saved`.
+- `GET /api/sessions/active-session`: returns a live snapshot or `null`. It recovers state across page changes and API restarts. A paused session remains `active` with `isPaused: true`.
+- `GET /api/sessions` and `/api/sessions/:id`: retrieve the current user's history or a specific session, with pause details. History supports pagination and keyword search over topic labels and notes. Missing and other users' sessions both return 404.
+
+`durationSecs` is wall-clock elapsed time including pauses. `netFocusSecs` subtracts pause intervals before rounding down to seconds. `hitGoal` uses net focus time. Active snapshots compute live totals; finalized totals are persisted. When a session ends while paused, its last pause keeps `resumedAt: null` and stores its finalized duration.
+
+A worker checks up to 100 expired paused sessions every minute. A pause lasting 30 minutes causes automatic closure with `status: saved`; unpaused sessions do not expire. `endedAt` is exactly the pause deadline, while `autoClosedAt` records when closure was processed. A delayed worker never credits extra focus time. Active/detail reads and lifecycle actions also check expiration; a late resume returns 409 after committing the saved record. Processing recovers from persisted pause rows after restart and is safe across multiple API instances through owner row locks and database uniqueness constraints.
+
+Session finalization refreshes `totalSessions` from all completed/saved records and `avgSessionSecs` from the last five logged sessions' net focus seconds (rounded to the nearest second). Deleting sessions or cascading a topic deletion refreshes these values. With no history, the average resets to the selected plan default, or zero. Escalation suggestions and reflection submission are separate subsequent features.
+
+Existing admin routes now work: `GET /api/admin/sessions`, `GET /api/admin/sessions/:id`, `PUT /api/admin/sessions/:id` (pause), and `DELETE /api/admin/sessions/:id`. They retain their existing `admin.session.read/update/delete` permission names. Deleting a session also deletes its pause, reflection and dump rows through existing foreign keys.
+
+Lifecycle tests use an injected clock instead of waiting or accepting client timestamps. They cover fractional pauses, retries, stale IDs, timeout boundaries and recovery, worker sweeps, isolation, history, counters, and the rolling-average window.

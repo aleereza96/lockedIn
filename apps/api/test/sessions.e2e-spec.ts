@@ -82,7 +82,8 @@ describe('Session lifecycle API', () => {
 			.compile()
 		app = fixture.createNestApplication()
 		app.useLogger(false)
-		await app.init()
+		// Keep one test server alive across concurrent requests instead of reopening it per request.
+		await app.listen(0, '127.0.0.1')
 		for (const name of ['session_owner', 'session_other']) {
 			const account = await api()
 				.post('/auth/register')
@@ -308,7 +309,11 @@ describe('Session lifecycle API', () => {
 		await act('pause', { sessionId: activeId }).expect(201)
 		const deadline = new Date(now.getTime() + PAUSE_TIMEOUT_MS)
 		advance(PAUSE_TIMEOUT_MS + 60000)
-		await act('resume', { sessionId: activeId }).expect(409)
+		const lateResume = await act('resume', { sessionId: activeId })
+		expect({
+			status: lateResume.status,
+			message: lateResume.body.message
+		}).toMatchObject({ status: 409 })
 		const closed = (await read(activeId).expect(200)).body.payload
 		expect(closed).toMatchObject({
 			status: 'saved',
@@ -354,15 +359,13 @@ describe('Session lifecycle API', () => {
 			.get('/admin/sessions')
 			.auth(token, { type: 'bearer' })
 			.expect(403)
-		const permissions = await source
-			.getRepository(Permission)
-			.save(
-				['read', 'update', 'delete'].map((action) => ({
-					slug: `admin.session.${action}`,
-					description: action,
-					active: true
-				}))
-			)
+		const permissions = await source.getRepository(Permission).save(
+			['read', 'update', 'delete'].map((action) => ({
+				slug: `admin.session.${action}`,
+				description: action,
+				active: true
+			}))
+		)
 		const role = await source
 			.getRepository(Role)
 			.save({ name: 'session-admin', permissions })

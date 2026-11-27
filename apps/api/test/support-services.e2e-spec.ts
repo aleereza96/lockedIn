@@ -274,5 +274,15 @@ describe('Profiles, roles, permissions and admin provisioning', () => {
 			(await ctx.source.getRepository(User).findOneByOrFail({ id: other.id }))
 				.profileId
 		).toBeNull()
+		await ctx
+			.api()
+			.put('/profile/me')
+			.auth(other.token, { type: 'bearer' })
+			.send({ firstName: 'Restored' })
+			.expect(200)
+		expect(
+			(await ctx.source.getRepository(User).findOneByOrFail({ id: other.id }))
+				.profileId
+		).not.toBeNull()
 	})
 })

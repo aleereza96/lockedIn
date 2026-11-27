@@ -37,5 +37,8 @@ export class TopicResponseDto {
 	@ApiProperty({ description: 'Completed and saved sessions only' })
 	sessionCount: number
 	@ApiProperty() totalFocusSecs: number
+	@ApiProperty({ type: Date, nullable: true }) lastStudiedAt: Date | null
+	@ApiProperty({ type: String, nullable: true }) latestReflectionSnippet:
+		string | null
 	@ApiProperty() createdAt: Date
 }

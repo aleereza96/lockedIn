@@ -1,3 +1,4 @@
+import { Reflection } from '../reflections/entities/reflection.entity'
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { DataSource, EntityManager } from 'typeorm'
 import { AbstractRepository } from '../../common/database/abstract.repository'
@@ -18,6 +19,7 @@ export async function summarizeTopics(
 		.select('session.topicId', 'topicId')
 		.addSelect('COUNT(*)', 'sessionCount')
 		.addSelect('COALESCE(SUM(session.netFocusSecs), 0)', 'totalFocusSecs')
+		.addSelect('MAX(session.endedAt)', 'lastStudiedAt')
 		.where('session.topicId IN (:...ids)', {
 			ids: topics.map((topic) => topic.id)
 		})
@@ -30,12 +32,41 @@ export async function summarizeTopics(
 			topicId: number
 			sessionCount: string
 			totalFocusSecs: string
+			lastStudiedAt: string | null
 		}>()
+	const reflections = await manager
+		.getRepository(Reflection)
+		.createQueryBuilder('reflection')
+		.innerJoin('reflection.session', 'session')
+		.innerJoin('session.topic', 'topic')
+		.select('session.topicId', 'topicId')
+		.addSelect('LEFT(reflection.body, 280)', 'snippet')
+		.distinctOn(['session.topicId'])
+		.where('session.topicId IN (:...ids)', {
+			ids: topics.map((topic) => topic.id)
+		})
+		.andWhere(
+			'reflection.userId = session.userId AND session.userId = topic.userId'
+		)
+		.andWhere('session.status IN (:...statuses)', {
+			statuses: [SessionStatus.COMPLETED, SessionStatus.SAVED]
+		})
+		.orderBy('session.topicId', 'ASC')
+		.addOrderBy('session.endedAt', 'DESC', 'NULLS LAST')
+		.addOrderBy('reflection.id', 'DESC')
+		.getRawMany<{ topicId: number; snippet: string }>()
+	const snippets = new Map(
+		reflections.map((row) => [Number(row.topicId), row.snippet])
+	)
 	const stats = new Map(rows.map((row) => [Number(row.topicId), row]))
 	return topics.map((topic) =>
 		Object.assign(topic, {
 			sessionCount: Number(stats.get(topic.id)?.sessionCount ?? 0),
-			totalFocusSecs: Number(stats.get(topic.id)?.totalFocusSecs ?? 0)
+			totalFocusSecs: Number(stats.get(topic.id)?.totalFocusSecs ?? 0),
+			lastStudiedAt: stats.get(topic.id)?.lastStudiedAt
+				? new Date(stats.get(topic.id)!.lastStudiedAt!)
+				: null,
+			latestReflectionSnippet: snippets.get(topic.id) ?? null
 		})
 	)
 }

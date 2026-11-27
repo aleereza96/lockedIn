@@ -10,6 +10,8 @@ export class Topic extends AbstractEntity {
 	// Computed by topic queries, never persisted as columns.
 	sessionCount = 0
 	totalFocusSecs = 0
+	lastStudiedAt: Date | null = null
+	latestReflectionSnippet: string | null = null
 	@Column()
 	label: string
 

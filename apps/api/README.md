@@ -23,7 +23,7 @@ Liquibase owns schema versioning in `database/changelog/` at the repository root
 
 From the root, use `docker compose run --rm liquibase validate`, `update-sql`, or `update`. Add new SQL changesets and ordered includes instead of modifying applied changesets. See the root README for safe adoption of an existing TypeORM-created database; the initial changeset does not automatically baseline existing tables.
 
-The schema contains 11 entity tables, two relation tables, enum types, foreign keys and edge constraints. `User.profileId` owns the optional profile relation; `User.planId` is optional until onboarding chooses a plan. Roles own the role/permission join table, and users own the user/role join table.
+The schema contains 12 entity tables, two relation tables, enum types, foreign keys and edge constraints. `User.profileId` owns the optional profile relation; `User.planId` is optional until onboarding chooses a plan. Roles own the role/permission join table, and users own the user/role join table.
 
 ## Logging and cache
 
@@ -135,7 +135,7 @@ Admin reflection list/detail/update/delete retain `admin.reflection.read/update/
 
 ## Profiles and administrative services
 
-`GET /api/profile/me` and `GET/PUT /api/profile/:id` operate only on the current account's profile. The profile contact email does not change the account login email. Admin profile overrides are under `/api/admin/profile/:id`, requiring `admin.profiles.read/update/delete` grants.
+`GET/PUT /api/profile/me` and `GET/PUT /api/profile/:id` operate only on the current account's profile. `PUT /api/profile/me` recreates an account-owned profile if an administrator previously removed it. The profile contact email does not change the account login email. Admin profile overrides are under `/api/admin/profile/:id`, requiring `admin.profiles.read/update/delete` grants.
 
 `/api/admin/permission` supports permission CRUD with `admin.permissions.create/read/update/delete`. Filters include `keyword` and `active=true|false`. Duplicate slugs return 409. Assigned permissions cannot be deleted until removed from roles.
 
@@ -168,3 +168,7 @@ Growth uses the plan's eligibility threshold, percentage step and optional ceili
 `GET /api/progression/settings` returns the effective enabled state and an optional per-user override. `PUT /api/progression/settings` accepts `{ "escalationEnabled": true }`, `false`, or `null` to restore the plan default. Business-plan users can opt in; defaults for a plan with unspecified escalation parameters are three sessions and 25%. Preferences persist in PostgreSQL and are deleted with the account.
 
 To accept a suggestion, pass `suggestedTargetSecs` to the existing session-start endpoint. To keep the current duration, pass that duration instead. No separate accept action is needed and repeated reads do not escalate targets automatically.
+
+## Learning summaries
+
+Topic list/detail responses now include `lastStudiedAt` and `latestReflectionSnippet` in addition to logged-session count and net focus time. The latest valid reflection is selected by study-session completion time, is limited to 280 characters, and never includes another owner's data. Empty topics return null summary fields. These values are derived from session/reflection records, so updating or deleting a reflection is reflected on the next graph query without a separate synchronization job.

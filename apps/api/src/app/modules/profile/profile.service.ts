@@ -70,6 +70,34 @@ export class ProfileService {
 		})
 	}
 
+	async saveForUser(
+		user: User,
+		dto: UpdateProfileDto
+	): Promise<ProfileResponseDto> {
+		return this.source.transaction(async (manager) => {
+			await lockGraph(manager, user.id)
+			const owner = await manager.findOneByOrFail(User, { id: user.id })
+			let profile =
+				owner.profileId === null
+					? null
+					: await manager.findOneBy(Profile, { id: owner.profileId })
+			if (!profile)
+				profile = manager.create(Profile, {
+					firstName: '',
+					lastName: '',
+					avatar: '',
+					email: owner.email
+				})
+			profile = await manager.save(
+				Profile,
+				this.mapper.toUpdateEntity(profile, dto)
+			)
+			if (owner.profileId !== profile.id)
+				await manager.update(User, owner.id, { profileId: profile.id })
+			return this.mapper.toDto(profile)
+		})
+	}
+
 	async findByUser(user: User, id?: number): Promise<ProfileResponseDto> {
 		const owner = await this.source
 			.getRepository(User)

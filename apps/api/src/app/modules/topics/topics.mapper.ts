@@ -28,6 +28,8 @@ export class TopicUserMapper extends AbstractMapper<
 			parentId: entity.parentId,
 			sessionCount: entity.sessionCount,
 			totalFocusSecs: entity.totalFocusSecs,
+			lastStudiedAt: entity.lastStudiedAt,
+			latestReflectionSnippet: entity.latestReflectionSnippet,
 			createdAt: entity.createdAt
 		})
 	}
@@ -65,6 +67,8 @@ export class TopicAdminMapper extends AbstractMapper<
 			userId: entity.userId,
 			sessionCount: entity.sessionCount,
 			totalFocusSecs: entity.totalFocusSecs,
+			lastStudiedAt: entity.lastStudiedAt,
+			latestReflectionSnippet: entity.latestReflectionSnippet,
 			createdAt: entity.createdAt,
 			updatedAt: entity.updatedAt
 		})

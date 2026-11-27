@@ -34,6 +34,12 @@ export class ProfileController {
 	me(@Request() req: { user: User }) {
 		return this.service.findByUser(req.user)
 	}
+	@Put('me')
+	@ApiGlobalResponse(ProfileResponseDto)
+	save(@Request() req: { user: User }, @Body() dto: UpdateProfileDto) {
+		return this.service.saveForUser(req.user, dto)
+	}
+
 	@Get(':id')
 	@ApiGlobalResponse(ProfileResponseDto)
 	findOne(

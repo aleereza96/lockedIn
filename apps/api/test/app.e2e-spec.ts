@@ -43,7 +43,7 @@ describe('Backend foundation', () => {
 			)
 			expect(docs.paths['/plans']).toBeDefined()
 			expect(docs.paths['/sessions/start']).toBeDefined()
-			expect(dataSource.entityMetadatas).toHaveLength(13)
+			expect(dataSource.entityMetadatas).toHaveLength(14)
 		} finally {
 			await app.close()
 		}

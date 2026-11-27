@@ -44,7 +44,7 @@ The integration suite resolves the full Nest module graph using an injected test
 
 ## Current scope
 
-Backend foundation, accounts/plans, topic/edge management, and session lifecycle are implemented. Reflections are implemented. Brain dumps are implemented; escalation suggestions are the remaining service batch. Those unfinished services continue to return HTTP 501.
+Backend foundation, accounts/plans, topic/edge management, and session lifecycle are implemented. Reflections, brain dumps and progression suggestions are implemented. All currently scoped backend services are complete. Those unfinished services continue to return HTTP 501.
 
 ## Accounts and plans
 
@@ -70,7 +70,7 @@ Username and email are normalized to lowercase and trimmed. Passwords require th
 
 `/api/admin/plans` provides create/list/detail/update/delete operations, gated by active `admin.plans.*` permissions. Invalid escalation configurations return 400, duplicate names return 409, and deleting an assigned plan returns 409. User management remains under `/api/admin/users` with its existing permissions. New accounts have no admin grants.
 
-`npm run seed:plans` is idempotent and never overwrites existing plans. Run it explicitly after migrations; the compiled deployment command is `npm run seed:plans:prod`. The Growth default is 10 minutes with escalation eligible after 3 sessions at a 25% increment; business has no default duration and escalation disabled. Escalation suggestions are future work; session accounting is implemented below.
+`npm run seed:plans` is idempotent and never overwrites existing plans. Run it explicitly after migrations; the compiled deployment command is `npm run seed:plans:prod`. The Growth default is 10 minutes with escalation eligible after 3 sessions at a 25% increment; business has no default duration and escalation disabled. Escalation suggestions and session accounting are implemented below.
 
 The account API integration tests exercise actual TypeORM repositories against embedded PostgreSQL and use an isolated memory cache for revocation. They cover registration rollback, credential failures, permissions, plan selection and CRUD, account deletion and token revocation. Production Redis connectivity remains a separate environment check.
 
@@ -119,7 +119,7 @@ Choose a plan and create a topic first. All lifecycle timestamps and final statu
 
 A worker checks up to 100 expired paused sessions every minute. A pause lasting 30 minutes causes automatic closure with `status: saved`; unpaused sessions do not expire. `endedAt` is exactly the pause deadline, while `autoClosedAt` records when closure was processed. A delayed worker never credits extra focus time. Active/detail reads and lifecycle actions also check expiration; a late resume returns 409 after committing the saved record. Processing recovers from persisted pause rows after restart and is safe across multiple API instances through owner row locks and database uniqueness constraints.
 
-Session finalization refreshes `totalSessions` from all completed/saved records and `avgSessionSecs` from the last five logged sessions' net focus seconds (rounded to the nearest second). Deleting sessions or cascading a topic deletion refreshes these values. With no history, the average resets to the selected plan default, or zero. Escalation suggestions and reflection submission are separate subsequent features.
+Session finalization refreshes `totalSessions` from all completed/saved records and `avgSessionSecs` from the last five logged sessions' net focus seconds (rounded to the nearest second). Deleting sessions or cascading a topic deletion refreshes these values. With no history, the average resets to the selected plan default, or zero. Escalation suggestions and reflection submission are separate services described below.
 
 Existing admin routes now work: `GET /api/admin/sessions`, `GET /api/admin/sessions/:id`, `PUT /api/admin/sessions/:id` (pause), and `DELETE /api/admin/sessions/:id`. They retain their existing `admin.session.read/update/delete` permission names. Deleting a session also deletes its pause, reflection and dump rows through existing foreign keys.
 
@@ -158,3 +158,13 @@ For host development, use `BOOTSTRAP_ADMIN_USERNAME=your_username npm run bootst
 Responses contain the session ID and only its saved items. Trash text is retained in the database but is never returned by user creation, list, search, or detail responses. `GET /api/dumps` returns paginated session groups containing saved thoughts; keyword searches filter saved thoughts, and `type=trash` yields no user-visible results. `GET /api/dumps/:sessionId` returns saved items for an owned session, including after it ends. `DELETE /api/dumps/items/:id` removes an owned saved item.
 
 `DELETE /api/dumps/empty-trash` acknowledges the existing action but deliberately retains the hidden trash signals. Admin `/api/admin/dumps` CRUD uses `admin.dumps.create/read/update/delete` grants; admins can inspect retained trash, but cannot assign an entry to an inconsistent owner/session. Owner, session and type remain immutable on admin edits.
+
+## Progression suggestions
+
+Apply Liquibase changeset `004-progression-settings.sql`. `GET /api/progression/suggestion` returns `{ eligible, suggestedTargetSecs, currentAverageSecs, currentTargetSecs, reason }`. Suggestions are computed before a session starts; they do not change the user's plan, target, average, or session history.
+
+Growth uses the plan's eligibility threshold, percentage step and optional ceiling (seeded defaults: three logged sessions and 25%). Recommendations use the last five completed/saved sessions. If those sessions are shorter than their recent targets, the service stays quiet. A suggested duration must exceed both the average and recent targets, and never exceed the plan ceiling or the API's 24-hour target limit. Active sessions and insufficient history suppress suggestions.
+
+`GET /api/progression/settings` returns the effective enabled state and an optional per-user override. `PUT /api/progression/settings` accepts `{ "escalationEnabled": true }`, `false`, or `null` to restore the plan default. Business-plan users can opt in; defaults for a plan with unspecified escalation parameters are three sessions and 25%. Preferences persist in PostgreSQL and are deleted with the account.
+
+To accept a suggestion, pass `suggestedTargetSecs` to the existing session-start endpoint. To keep the current duration, pass that duration instead. No separate accept action is needed and repeated reads do not escalate targets automatically.

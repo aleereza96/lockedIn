@@ -1,3 +1,4 @@
+import { ProgressionSettings } from '../../modules/progression/progression-settings.entity'
 import { User } from '../../modules/users/entities/user.entity'
 import { Profile } from '../../modules/profile/profile.entity'
 import { Role } from '../../modules/roles/role.entity'
@@ -10,6 +11,7 @@ import { SessionPause } from '../../modules/session-pauses/entities/session-paus
 import { Reflection } from '../../modules/reflections/entities/reflection.entity'
 import { DumpItem } from '../../modules/dumps/entities/dump.entity'
 export const entities = [
+	ProgressionSettings,
 	User,
 	Profile,
 	Role,

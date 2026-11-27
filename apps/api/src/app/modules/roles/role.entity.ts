@@ -8,8 +8,8 @@ export class Role extends AbstractEntity {
 	@Column()
 	name: string
 
-	@Column({ nullable: true })
-	description: string
+	@Column({ type: 'varchar', nullable: true })
+	description: string | null
 
 	@ManyToMany(() => User, (user) => user.roles)
 	users: User[]

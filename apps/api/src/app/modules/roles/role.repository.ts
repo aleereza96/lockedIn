@@ -1,46 +1,35 @@
 import { Injectable } from '@nestjs/common'
-import { DataSource, FindOptionsRelations } from 'typeorm'
+import { DataSource } from 'typeorm'
 import { Role } from './role.entity'
 import { AbstractRepository } from '../../common/database/abstract.repository'
 import { PaginationRequest } from '../../common/interfaces/pagination.interface'
-
+import { queryPagination } from '../../common/helpers/query-pagination'
 @Injectable()
 export class RoleRepository extends AbstractRepository<Role> {
 	constructor(private dataSource: DataSource) {
 		super(Role, dataSource)
 	}
-
-	public async findAllRolesAndCount(
-		pagination: PaginationRequest
-	): Promise<[roles: Role[], count: number]> {
-		const { page, limit, sortBy, sortOrder, joins } = pagination
-		const keyword = pagination.params?.keyword ?? undefined
-
-		const queryBuilder = this.createQueryBuilder('role')
+	async findAllRolesAndCount(
+		input: PaginationRequest
+	): Promise<[Role[], number]> {
+		const { page, limit, sortBy, sortOrder, keyword } = queryPagination(input, [
+			'id',
+			'name',
+			'createdAt',
+			'updatedAt'
+		])
+		const query = this.createQueryBuilder('role')
+			.leftJoinAndSelect('role.permissions', 'permission')
 			.orderBy(`role.${sortBy}`, sortOrder)
+		if (sortBy !== 'id') query.addOrderBy('role.id', sortOrder)
+		if (keyword)
+			query.where('role.name ILIKE :keyword', { keyword: `%${keyword}%` })
+		return query
 			.skip((page - 1) * limit)
 			.take(limit)
-
-		if (joins && joins.length) {
-			const joinArray = joins.split(',')
-			if (joinArray.length > 0) {
-				joinArray.forEach((join) => {
-					queryBuilder.leftJoinAndSelect(`role.${join}`, join)
-				})
-			}
-		}
-
-		if (keyword) {
-			queryBuilder.where('role.name LIKE :keyword', {
-				keyword: `%${keyword}%`
-			})
-		}
-
-		return queryBuilder.getManyAndCount()
+			.getManyAndCount()
 	}
-
-	public async findOneRole(id: number) {
-		const relations = ['permissions'] as FindOptionsRelations<Role>
-		return await this.findOne({ where: { id }, relations })
+	findOneRole(id: number) {
+		return this.findOne({ where: { id }, relations: { permissions: true } })
 	}
 }

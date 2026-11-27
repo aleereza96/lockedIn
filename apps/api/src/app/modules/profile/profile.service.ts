@@ -1,3 +1,7 @@
+import { DataSource } from 'typeorm'
+import { User } from '../users/entities/user.entity'
+import { Profile } from './profile.entity'
+import { lockGraph } from '../../common/database/graph-write'
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { CreateProfileDto } from './dto/create-profile.dto'
 import { UpdateProfileDto } from './dto/update-profile.dto'
@@ -9,7 +13,8 @@ import { ProfileResponseDto } from './dto/profile-response.dto'
 export class ProfileService {
 	constructor(
 		private readonly profileRepository: ProfileRepository,
-		private readonly mapper: ProfileMapper
+		private readonly mapper: ProfileMapper,
+		private readonly source: DataSource
 	) {}
 
 	public async create(
@@ -32,24 +37,62 @@ export class ProfileService {
 		return this.mapper.toDto(profileEntity)
 	}
 
-	public async update(
+	async update(id: number, dto: UpdateProfileDto): Promise<ProfileResponseDto> {
+		return this.mutate(id, async (manager, profile) =>
+			this.mapper.toDto(
+				await manager.save(Profile, this.mapper.toUpdateEntity(profile, dto))
+			)
+		)
+	}
+	async remove(id: number): Promise<void> {
+		await this.mutate(id, async (manager, profile) => {
+			await manager.delete(Profile, profile.id)
+		})
+	}
+	private async mutate<T>(
 		id: number,
-		updateProfileDto: UpdateProfileDto
-	): Promise<ProfileResponseDto> {
-		let profile = await this.profileRepository.findOne({ where: { id } })
-		if (!profile) {
-			throw new NotFoundException('Profile Not Found!')
-		}
-		profile = this.mapper.toUpdateEntity(profile, updateProfileDto)
-		profile = await this.profileRepository.save(profile)
-		return this.mapper.toDto(profile)
+		operation: (
+			manager: import('typeorm').EntityManager,
+			profile: Profile
+		) => Promise<T>
+	): Promise<T> {
+		const owner = await this.source
+			.getRepository(User)
+			.findOneBy({ profileId: id })
+		return this.source.transaction(async (manager) => {
+			if (owner) await lockGraph(manager, owner.id)
+			const profile = await manager.findOne(Profile, {
+				where: { id },
+				lock: { mode: 'pessimistic_write' }
+			})
+			if (!profile) throw new NotFoundException('Profile Not Found!')
+			return operation(manager, profile)
+		})
 	}
 
-	public async remove(id: number) {
-		const profile = await this.profileRepository.findOne({ where: { id } })
-		if (!profile) {
+	async findByUser(user: User, id?: number): Promise<ProfileResponseDto> {
+		const owner = await this.source
+			.getRepository(User)
+			.findOneBy({ id: user.id })
+		if (!owner?.profileId || (id !== undefined && id !== owner.profileId))
 			throw new NotFoundException('Profile Not Found!')
-		}
-		return await this.profileRepository.delete(profile)
+		return this.findOne(owner.profileId)
+	}
+	async updateByUser(
+		user: User,
+		id: number,
+		dto: UpdateProfileDto
+	): Promise<ProfileResponseDto> {
+		return this.source.transaction(async (manager) => {
+			await lockGraph(manager, user.id)
+			const owner = await manager.findOneByOrFail(User, { id: user.id })
+			if (owner.profileId !== id)
+				throw new NotFoundException('Profile Not Found!')
+			const profile = await manager.findOneBy(Profile, { id })
+			if (!profile) throw new NotFoundException('Profile Not Found!')
+			return this.mapper.toDto(
+				await manager.save(Profile, this.mapper.toUpdateEntity(profile, dto))
+			)
+		})
 	}
 }

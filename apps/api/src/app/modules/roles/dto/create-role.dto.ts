@@ -1,31 +1,41 @@
-import { ApiProperty } from '@nestjs/swagger'
-import { IsArray, IsNotEmpty, IsOptional, IsString } from 'class-validator'
-
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
+import { Transform } from 'class-transformer'
+import {
+	IsArray,
+	ArrayUnique,
+	IsInt,
+	Min,
+	Max,
+	IsNotEmpty,
+	IsString,
+	MaxLength,
+	ValidateIf
+} from 'class-validator'
 export class CreateRoleDto {
-	@ApiProperty({
-		type: String,
-		required: true,
-		description: 'name of the role'
-	})
+	@ApiProperty()
+	@Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
 	@IsString()
 	@IsNotEmpty()
+	@MaxLength(100)
 	name: string
-
-	@ApiProperty({
-		type: String,
-		required: true,
-		description: 'description of the role'
-	})
+	@ApiPropertyOptional()
+	@ValidateIf((_object, value) => value !== undefined)
 	@IsString()
-	@IsOptional()
+	@MaxLength(1000)
 	description?: string
-
-	@ApiProperty({
-		type: Array,
-		required: true,
-		description: 'permissions of the role'
-	})
+	@ApiPropertyOptional({ type: [Number] })
+	@ValidateIf((_object, value) => value !== undefined)
+	@Transform(({ value }) =>
+		Array.isArray(value)
+			? value.map((id) =>
+					typeof id === 'string' && /^[1-9]\d*$/.test(id) ? Number(id) : id
+				)
+			: value
+	)
 	@IsArray()
-	@IsOptional()
-	permissions?: string[]
+	@ArrayUnique()
+	@IsInt({ each: true })
+	@Min(1, { each: true })
+	@Max(2147483647, { each: true })
+	permissions?: number[]
 }

@@ -8,6 +8,7 @@ import {
 	UsePipes,
 	ValidationPipe
 } from '@nestjs/common'
+import { EntityIdPipe } from '../../common/pipes/entity-id.pipe'
 import { RoleService } from './role.service'
 import { CreateRoleDto } from './dto/create-role.dto'
 import { UpdateRoleDto } from './dto/update-role.dto'
@@ -37,7 +38,13 @@ export class RoleController {
 	@ApiOperation({ summary: 'Create a new role' })
 	@ApiBody({ type: CreateRoleDto })
 	@ApiGlobalResponse(RoleResponseDto)
-	@UsePipes(new ValidationPipe())
+	@UsePipes(
+		new ValidationPipe({
+			transform: true,
+			whitelist: true,
+			forbidNonWhitelisted: true
+		})
+	)
 	create(@Body() createRoleDto: CreateRoleDto): Promise<RoleResponseDto> {
 		return this.roleService.create(createRoleDto)
 	}
@@ -63,7 +70,7 @@ export class RoleController {
 	@ApiOperation({ description: 'Get role by id' })
 	@ApiGlobalResponse(RoleResponseDto)
 	@ApiParam({ name: 'id', type: 'number', description: 'Role ID' })
-	findOne(@Param('id') id: string): Promise<RoleResponseDto> {
+	findOne(@Param('id', EntityIdPipe) id: number): Promise<RoleResponseDto> {
 		return this.roleService.findOne(+id)
 	}
 
@@ -73,9 +80,15 @@ export class RoleController {
 	@ApiGlobalResponse(RoleResponseDto)
 	@ApiBody({ type: UpdateRoleDto, description: 'New Role Data' })
 	@ApiParam({ name: 'id', type: 'number', description: 'Role ID' })
-	@UsePipes(new ValidationPipe())
+	@UsePipes(
+		new ValidationPipe({
+			transform: true,
+			whitelist: true,
+			forbidNonWhitelisted: true
+		})
+	)
 	update(
-		@Param('id') id: string,
+		@Param('id', EntityIdPipe) id: number,
 		@Body() updateRoleDto: UpdateRoleDto
 	): Promise<RoleResponseDto> {
 		return this.roleService.update(+id, updateRoleDto)
@@ -85,7 +98,23 @@ export class RoleController {
 	@Permissions('admin.roles.delete')
 	@ApiOperation({ summary: 'Delete Role by ID' })
 	@ApiParam({ name: 'id', type: 'number', description: 'Role ID' })
-	remove(@Param('id') id: string) {
+	remove(@Param('id', EntityIdPipe) id: number) {
 		return this.roleService.remove(+id)
+	}
+	@Put(':id/users/:userId')
+	@Permissions('admin.roles.assign')
+	assign(
+		@Param('id', EntityIdPipe) id: number,
+		@Param('userId', EntityIdPipe) userId: number
+	) {
+		return this.roleService.assignUser(id, userId)
+	}
+	@Delete(':id/users/:userId')
+	@Permissions('admin.roles.assign')
+	revoke(
+		@Param('id', EntityIdPipe) id: number,
+		@Param('userId', EntityIdPipe) userId: number
+	) {
+		return this.roleService.revokeUser(id, userId)
 	}
 }

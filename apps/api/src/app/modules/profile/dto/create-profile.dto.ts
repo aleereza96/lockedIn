@@ -1,32 +1,26 @@
-import { ApiProperty } from '@nestjs/swagger'
-import { IsEmail, IsString } from 'class-validator'
-
+import { ApiPropertyOptional } from '@nestjs/swagger'
+import { IsEmail, IsString, MaxLength, ValidateIf } from 'class-validator'
 export class CreateProfileDto {
-	@ApiProperty({
-		type: String,
-		description: 'First name of the profile'
-	})
+	@ApiPropertyOptional()
+	@ValidateIf((_object, value) => value !== undefined)
 	@IsString()
+	@MaxLength(100)
 	firstName?: string
-
-	@ApiProperty({
-		type: String,
-		description: 'Last name of the profile'
-	})
+	@ApiPropertyOptional()
+	@ValidateIf((_object, value) => value !== undefined)
 	@IsString()
+	@MaxLength(100)
 	lastName?: string
-
-	@ApiProperty({
-		type: String,
-		description: 'Email of the profile'
+	@ApiPropertyOptional({
+		description: 'Profile contact email; does not change account login email'
 	})
+	@ValidateIf((_object, value) => value !== undefined)
 	@IsEmail()
+	@MaxLength(254)
 	email?: string
-
-	@ApiProperty({
-		type: String,
-		description: 'avatar of the profile'
-	})
+	@ApiPropertyOptional()
+	@ValidateIf((_object, value) => value !== undefined)
 	@IsString()
+	@MaxLength(2048)
 	avatar?: string
 }

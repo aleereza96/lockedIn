@@ -1,41 +1,83 @@
 import {
-	Controller,
-	Get,
 	Body,
+	Controller,
+	Delete,
+	Get,
 	Param,
 	Put,
+	Request,
 	UsePipes,
 	ValidationPipe
 } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
 import { ProfileService } from './profile.service'
 import { UpdateProfileDto } from './dto/update-profile.dto'
 import { ProfileResponseDto } from './dto/profile-response.dto'
-import { ApiBody, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger'
 import { ApiGlobalResponse } from '../../common/decorators/api-global-response.decorators'
-
+import { AdminController } from '../../common/decorators/admin-controller.decorator'
+import { EntityIdPipe } from '../../common/pipes/entity-id.pipe'
+import { Permissions } from '../permissions/decorators/permissions.decorator'
+import { User } from '../users/entities/user.entity'
 @ApiTags('Profile')
 @Controller('profile')
+@UsePipes(
+	new ValidationPipe({
+		transform: true,
+		whitelist: true,
+		forbidNonWhitelisted: true
+	})
+)
 export class ProfileController {
-	constructor(private readonly profileService: ProfileService) {}
-
-	@Get(':id')
-	@ApiOperation({ description: 'Get profile by id' })
+	constructor(private readonly service: ProfileService) {}
+	@Get('me')
 	@ApiGlobalResponse(ProfileResponseDto)
-	@ApiParam({ name: 'id', type: 'number', description: 'Profile ID' })
-	findOne(@Param('id') id: string): Promise<ProfileResponseDto> {
-		return this.profileService.findOne(+id)
+	me(@Request() req: { user: User }) {
+		return this.service.findByUser(req.user)
 	}
-
-	@Put(':id')
-	@ApiOperation({ description: 'Update profile by id' })
+	@Get(':id')
 	@ApiGlobalResponse(ProfileResponseDto)
-	@ApiBody({ type: UpdateProfileDto, description: 'New Profile Data' })
-	@ApiParam({ name: 'id', type: 'number', description: 'Profile ID' })
-	@UsePipes(new ValidationPipe())
+	findOne(
+		@Request() req: { user: User },
+		@Param('id', EntityIdPipe) id: number
+	) {
+		return this.service.findByUser(req.user, id)
+	}
+	@Put(':id')
+	@ApiGlobalResponse(ProfileResponseDto)
 	update(
-		@Param('id') id: string,
-		@Body() updateProfileDto: UpdateProfileDto
-	): Promise<ProfileResponseDto> {
-		return this.profileService.update(+id, updateProfileDto)
+		@Request() req: { user: User },
+		@Param('id', EntityIdPipe) id: number,
+		@Body() dto: UpdateProfileDto
+	) {
+		return this.service.updateByUser(req.user, id, dto)
+	}
+}
+@ApiTags('Admin Profiles')
+@AdminController('profile')
+@UsePipes(
+	new ValidationPipe({
+		transform: true,
+		whitelist: true,
+		forbidNonWhitelisted: true
+	})
+)
+export class ProfileAdminController {
+	constructor(private readonly service: ProfileService) {}
+	@Get(':id')
+	@Permissions('admin.profiles.read')
+	@ApiGlobalResponse(ProfileResponseDto)
+	findOne(@Param('id', EntityIdPipe) id: number) {
+		return this.service.findOne(id)
+	}
+	@Put(':id')
+	@Permissions('admin.profiles.update')
+	@ApiGlobalResponse(ProfileResponseDto)
+	update(@Param('id', EntityIdPipe) id: number, @Body() dto: UpdateProfileDto) {
+		return this.service.update(id, dto)
+	}
+	@Delete(':id')
+	@Permissions('admin.profiles.delete')
+	remove(@Param('id', EntityIdPipe) id: number) {
+		return this.service.remove(id)
 	}
 }

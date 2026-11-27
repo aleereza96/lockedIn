@@ -20,7 +20,9 @@
 		"test:e2e": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config ./test/jest-e2e.json",
 		"typecheck": "tsc --noEmit",
 		"seed:plans": "ts-node src/app/common/database/seed.ts",
-		"seed:plans:prod": "node dist/app/common/database/seed.js"
+		"seed:plans:prod": "node dist/app/common/database/seed.js",
+		"bootstrap:admin": "ts-node src/app/common/database/bootstrap-admin.ts",
+		"bootstrap:admin:prod": "node dist/app/common/database/bootstrap-admin.js"
 	},
 	"dependencies": {
 		"@keyv/redis": "^5.1.4",

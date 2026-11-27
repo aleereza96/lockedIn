@@ -125,11 +125,28 @@ Existing admin routes now work: `GET /api/admin/sessions`, `GET /api/admin/sessi
 
 Lifecycle tests use an injected clock instead of waiting or accepting client timestamps. They cover fractional pauses, retries, stale IDs, timeout boundaries and recovery, worker sweeps, isolation, history, counters, and the rolling-average window.
 
-
 ## Reflections
 
-`POST /api/reflections` accepts `{ "sessionId": 1, "body": "What I understood in my own words...", "focusRating": 2 }` after an owned session has completed or been saved. The trimmed body must exceed ten characters. Focus rating is optional (`0`, `1`, `2`, or `null`) and is stored transactionally on the session.
+`POST /api/reflections` accepts `{ "sessionId": 1, "body": "What I understood in my own words...", "focusRating": 2 }` after an owned session has completed or been saved. The trimmed body must exceed ten characters. Focus rating is optional (`0`, `1`, or `2`; omitted leaves the existing value unchanged) and is stored transactionally on the session.
 
 There is one reflection per session. An identical POST retry returns the original record; changing an existing reflection uses `PUT /api/reflections/:id` instead. Read with `GET /api/reflections`, `GET /api/reflections/:id`, or `GET /api/reflections/session/:sessionId`. User/session ownership is immutable, and other users' records return 404.
 
 Admin reflection list/detail/update/delete retain `admin.reflection.read/update/delete` permissions. Admin deletion removes the reflection while preserving the session and its previously collected focus rating.
+
+## Profiles and administrative services
+
+`GET /api/profile/me` and `GET/PUT /api/profile/:id` operate only on the current account's profile. The profile contact email does not change the account login email. Admin profile overrides are under `/api/admin/profile/:id`, requiring `admin.profiles.read/update/delete` grants.
+
+`/api/admin/permission` supports permission CRUD with `admin.permissions.create/read/update/delete`. Filters include `keyword` and `active=true|false`. Duplicate slugs return 409. Assigned permissions cannot be deleted until removed from roles.
+
+`/api/admin/role` supports role CRUD using `admin.roles.*`. Permission references must exist, be positive IDs, and have no duplicates. Role responses include their permissions. `PUT` or `DELETE /api/admin/role/:id/users/:userId` assigns or revokes a role idempotently, requiring `admin.roles.assign`. Assigned roles cannot be deleted until detached from users. Active grants are checked from the database on every protected request.
+
+### Provision the first administrator
+
+Register an account normally, then explicitly promote that existing account through the operator-only command:
+
+```sh
+docker compose exec -e BOOTSTRAP_ADMIN_USERNAME=your_username api npm run bootstrap:admin:prod
+```
+
+For host development, use `BOOTSTRAP_ADMIN_USERNAME=your_username npm run bootstrap:admin`. Provisioning is idempotent, creates no accounts, and preserves existing disabled permissions. It adds the application permission catalog to the administrator role and attaches the role to the named account. It is never run automatically at startup and has no public HTTP endpoint.

@@ -25,10 +25,10 @@ export class ProfileMapper extends AbstractMapper<
 
 	public toCreateEntity(dto: CreateProfileDto): Profile {
 		return plainToInstance(Profile, {
-			firstName: dto.firstName,
-			lastName: dto.lastName,
-			email: dto.email,
-			avatar: dto.avatar
+			firstName: dto.firstName ?? '',
+			lastName: dto.lastName ?? '',
+			email: dto.email ?? null,
+			avatar: dto.avatar ?? ''
 		})
 	}
 

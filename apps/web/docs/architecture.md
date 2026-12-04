@@ -1,6 +1,6 @@
 # Frontend architecture
 
-Authentication, plan onboarding, topic management, the map and the session workspace use this architecture. Session notes, brain dumps and reflections are connected to the backend through feature composables. Global middleware restores identity once, protects application routes and requires a server-backed plan selection before entry. It does not start a focus session automatically.
+Authentication, plan onboarding, topic management, the map, session workspace, history, settings and progress overview use this architecture. Session notes, brain dumps and reflections are connected to the backend through feature composables. Global middleware restores identity once, protects application routes and requires a server-backed plan selection before entry. It does not start a focus session automatically.
 
 ## Dependency direction
 
@@ -68,7 +68,7 @@ Run `npm run check` from `apps/web` for lint, strict type checking and focused u
 
 ## Next stage
 
-Authentication/onboarding, topic management and the map are implemented. The map has automatic layout, session-weighted nodes, zoom/pan, fit-to-map and keyboard/list selection, along with topic editing/deletion and parent/connection management. Session notes, dumps, reflections and session-start progression suggestions are implemented. Next plan settings and session history. Before wiring a screen, agree its loading/empty/error states, keyboard behavior, mobile layout, route contract and refresh recovery. Session routes identify a session; legacy topic-only routes redirect to topic selection. Profile collection is deferred to Settings; Business duration is entered at session start. Password recovery, email verification and backend login throttling remain separate backend/product work before public launch.
+Authentication/onboarding, topic management and the map are implemented. The map has automatic layout, session-weighted nodes, zoom/pan, fit-to-map and keyboard/list selection, along with topic editing/deletion and parent/connection management. Session notes, dumps, reflections and session-start progression suggestions are implemented. History, profile/progression settings and a progress overview are also implemented. Before wiring a screen, agree its loading/empty/error states, keyboard behavior, mobile layout, route contract and refresh recovery. Session routes identify a session; legacy topic-only routes redirect to topic selection. Profile details are editable in Settings; Business duration is entered at session start. Password recovery, email verification and backend authentication throttling are implemented; deployment requires mail configuration and a delivery smoke test.
 
 ## Topic graph
 
@@ -99,4 +99,11 @@ Notes autosave after 800ms; concurrent edits survive an earlier response. Drafts
 
 Brain dumps display only saved thoughts; trashed content remains hidden. An unsent dump stays in this tab, submission failures preserve it, and permanent removal of a saved thought requires confirmation. Music is optional and loads only after an explicit action, using validated HTTPS YouTube or SoundCloud URLs; the player survives child-route navigation. All styling uses Tailwind and all interface text uses i18n.
 
-Verification includes note-response races, account isolation, start-response recovery, route/target validation and music-source validation. An isolated real API/browser check covers start, note persistence through refresh, frozen paused time, saved/trashed dumps, resume, finish, reflection and updated map totals. History and recovery links for older ended sessions remain future screen work.
+Verification includes note-response races, account isolation, start-response recovery, route/target validation and music-source validation. An isolated real API/browser check covers start, note persistence through refresh, frozen paused time, saved/trashed dumps, resume, finish, reflection and updated map totals. History provides recovery links for older ended sessions, including those saved after an expired pause.
+
+
+## Remaining screens and launch configuration
+
+The follow-up screens are described in [session history](session-history.md), [settings](settings.md), [progress](progress.md), and [accessibility](accessibility.md). Main navigation exposes all three screens and a keyboard skip link. Target suggestions remain opt-in at session start. No graph coordinates or sensitive profile drafts are persisted locally.
+
+The four exact public account-recovery routes bypass the protected-route guard so email links work for signed-out and signed-in visitors. Action secrets arrive in fragments, are scrubbed from history and consumed only after explicit submission. The backend stores hashes, expires and consumes links once, limits authentication attempts across instances, and revokes prior JWTs after password reset. See the API README for migration005, mail-provider and trusted-ingress deployment requirements. Do not treat a passing local mail mock as proof of real email delivery.

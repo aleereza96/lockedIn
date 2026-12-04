@@ -43,7 +43,8 @@ export class AuthService {
 		const user = await this.userService.create(createUserDto)
 		const payload: JwtPayload = {
 			id: `${user.id}`,
-			username: user.username
+			username: user.username,
+			authVersion: 0
 		}
 
 		const token = await this.tokenService.generateAuthToken(payload)
@@ -57,7 +58,11 @@ export class AuthService {
 	}
 
 	public async login(user: User): Promise<AuthResponseDto> {
-		const payload: JwtPayload = { id: `${user.id}`, username: user.username }
+		const payload: JwtPayload = {
+			id: `${user.id}`,
+			username: user.username,
+			authVersion: user.authVersion
+		}
 		const token = await this.tokenService.generateAuthToken(payload)
 		const permissions = [
 			...new Set(

@@ -2,7 +2,7 @@ import { useAuth } from '../composables/auth/useAuth'
 import { afterAuthentication, safeReturnTo } from '../utils/auth/navigation'
 
 export default defineNuxtRouteMiddleware(async to => {
-  if (to.path === '/connection') return
+  if (to.path === '/connection' || ['/auth/forgot-password', '/auth/reset-password', '/auth/request-verification', '/auth/verify-email'].includes(to.path)) return
   const auth = useAuth()
   if (auth.pending.value) return false
   try { await auth.restore() }

@@ -5,7 +5,7 @@ export interface ApiEnvelope<T> { payload: T; timestamp: number }
 export interface Page<T> { content: T[]; count: number; totalPages: number; currentPage: number }
 export interface PaginationQuery { page?: number; limit?: number; keyword?: string; sortBy?: string; sortOrder?: 'ASC' | 'DESC' }
 export interface PlanDto { id: number; name: string; displayName: string; description: string; defaultSessionSecs: number | null; escalationEnabled: boolean }
-export interface UserDto { id: string; username: string; email: string; plan: PlanDto | null; avgSessionSecs: number; totalSessions: number }
+export interface UserDto { id: string; username: string; email: string; emailVerifiedAt?: ISODateString | null; plan: PlanDto | null; avgSessionSecs: number; totalSessions: number }
 /** Browser auth response intentionally excludes the upstream bearer token. */
 export interface AuthDto { user: UserDto; permissions: string[] }
 export interface LoginInput { username: string; password: string }

@@ -44,6 +44,7 @@ describe('Topics and edges API', () => {
 		const runner = source.createQueryRunner()
 		try {
 			await applyChangelog(runner, '001-initial-schema')
+			await applyChangelog(runner, '005-account-recovery')
 			await applyChangelog(runner, '002-edge-constraints')
 		} finally {
 			await runner.release()

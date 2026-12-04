@@ -48,6 +48,7 @@ describe('Accounts and plans API', () => {
 		const runner = source.createQueryRunner()
 		try {
 			await applyChangelog(runner, '001-initial-schema')
+			await applyChangelog(runner, '005-account-recovery')
 		} finally {
 			await runner.release()
 		}

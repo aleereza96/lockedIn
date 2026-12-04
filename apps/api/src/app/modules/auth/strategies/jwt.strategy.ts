@@ -19,11 +19,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 		})
 	}
 
-	async validate({ id }: JwtPayload): Promise<User> {
+	async validate({ id, authVersion }: JwtPayload): Promise<User> {
 		if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id)))
 			throw new UnauthorizedException('Access Denied')
 		const user = await this.userService.findEntityById(Number(id))
-		if (!user) {
+		if (!user || user.authVersion !== (authVersion ?? 0)) {
 			throw new UnauthorizedException('Access Denied')
 		}
 		return user

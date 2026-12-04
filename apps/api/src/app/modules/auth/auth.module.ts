@@ -10,6 +10,9 @@ import { JwtModule } from '@nestjs/jwt'
 import { ConfigModule, ConfigService } from '@nestjs/config'
 import { LocalStrategy } from './strategies/local.strategy'
 import { JwtStrategy } from './strategies/jwt.strategy'
+import { AccountRecoveryService } from './services/account-recovery.service'
+import { AuthMailService } from './services/auth-mail.service'
+import { AuthThrottleGuard } from './guards/auth-throttle.guard'
 import { TokenService } from './services/token.service'
 
 @Module({
@@ -30,6 +33,9 @@ import { TokenService } from './services/token.service'
 	controllers: [AuthController],
 	providers: [
 		AuthService,
+		AccountRecoveryService,
+		AuthMailService,
+		AuthThrottleGuard,
 		LocalStrategy,
 		JwtStrategy,
 		TokenService,

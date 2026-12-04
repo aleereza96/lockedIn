@@ -2,6 +2,8 @@
 
 Nuxt, Vue, Pinia, Tailwind and Nuxt i18n. Start with the [architecture guide](docs/architecture.md) for directory conventions, layer responsibilities, authentication and the screen migration plan.
 
+Use Node.js 22.23.5 from the root `.nvmrc` (or another version in package.json's supported engine range).
+
 ```sh
 npm ci
 npm run dev
@@ -19,6 +21,6 @@ Authentication and onboarding are connected: `/auth/login`, `/auth/register`, ac
 
 Topic management includes name/color editing, optional parent selection, directed connection creation/removal and permanent topic deletion with a typed-name confirmation. Dashed parent links organize topics; solid links represent independent directed connections. Removing a connection preserves topic history and parent links. Deleting a topic removes its sessions/reflections/dumps and connections, detaches surviving children, clears a deleted active-session snapshot and refreshes account totals. Failed writes preserve the form and do not optimistically remove data.
 
-New accounts select a way of working once; `user.plan` determines completion across devices. No `lockedin_onboarded` browser flag is used. Existing `/auth` links redirect to login. There are no password-recovery, email-verification or persistent “remember me” controls because their backend flows are not implemented.
+New accounts select a way of working once; `user.plan` determines completion across devices. No `lockedin_onboarded` browser flag is used. Existing `/auth` links redirect to login. Password recovery and email verification use explicit email-link flows; configure the API mail provider before deployment. There is no persistent “remember me” option.
 
-`npm run check` covers transport/cookie boundaries, authentication state and routing, onboarding failures/retries, translation syntax and concurrent request isolation. Browser verification uses an isolated embedded PostgreSQL API; no production data is needed. Deploy only after the separate dependency and authentication hardening work (including backend rate limiting and recovery) is complete.
+`npm run check` covers transport/cookie boundaries, authentication state and routing, onboarding failures/retries, translation syntax and concurrent request isolation. Browser verification uses an isolated embedded PostgreSQL API; no production data is needed. History, profile/progression settings and the progress overview are available from main navigation. Before deployment, apply the latest Liquibase changes, configure mail delivery and trusted ingress limits, and run a real delivery smoke test. See the API README for deployment requirements.

@@ -5,8 +5,16 @@ import {
 	UsePipes,
 	ValidationPipe,
 	Get,
-	Request
+	Request,
+	UseGuards
 } from '@nestjs/common'
+import { AccountRecoveryService } from './services/account-recovery.service'
+import { AuthThrottleGuard } from './guards/auth-throttle.guard'
+import {
+	RecoveryEmailDto,
+	ResetPasswordDto,
+	ActionTokenDto
+} from './dto/recovery.dto'
 import { AuthService } from './services/auth.service'
 
 import { RegisterDto } from './dto/register.dto'
@@ -21,10 +29,18 @@ import { Public } from '../../common/decorators/public.decorator'
 
 @ApiTags('Auth')
 @Controller('auth')
+@UsePipes(
+	new ValidationPipe({
+		transform: true,
+		whitelist: true,
+		forbidNonWhitelisted: true
+	})
+)
 export class AuthController {
 	constructor(
 		private readonly authService: AuthService,
-		private readonly users: UsersService
+		private readonly users: UsersService,
+		private readonly recovery: AccountRecoveryService
 	) {}
 	@Get('me')
 	@ApiGlobalResponse(UserResponseDto)
@@ -32,6 +48,7 @@ export class AuthController {
 		return this.users.findOne(req.user.id)
 	}
 
+	@UseGuards(AuthThrottleGuard)
 	@Post('login')
 	@ApiOperation({ summary: 'Log in an existing user' })
 	@ApiBody({ type: LoginDto })
@@ -48,6 +65,7 @@ export class AuthController {
 		return this.authService.authenticate(dto.username, dto.password)
 	}
 
+	@UseGuards(AuthThrottleGuard)
 	@Post('register')
 	@ApiOperation({ summary: 'Signing up new user' })
 	@ApiBody({ type: RegisterDto })
@@ -62,6 +80,34 @@ export class AuthController {
 	)
 	public async register(@Body() data: RegisterDto): Promise<AuthResponseDto> {
 		return this.authService.register(data)
+	}
+
+	@Public()
+	@UseGuards(AuthThrottleGuard)
+	@Post('forgot-password')
+	forgotPassword(@Body() dto: RecoveryEmailDto) {
+		return this.recovery.request(dto.email, 'reset')
+	}
+
+	@Public()
+	@UseGuards(AuthThrottleGuard)
+	@Post('reset-password')
+	resetPassword(@Body() dto: ResetPasswordDto) {
+		return this.recovery.consume(dto.token, 'reset', dto.password)
+	}
+
+	@Public()
+	@UseGuards(AuthThrottleGuard)
+	@Post('request-verification')
+	requestVerification(@Body() dto: RecoveryEmailDto) {
+		return this.recovery.request(dto.email, 'verify')
+	}
+
+	@Public()
+	@UseGuards(AuthThrottleGuard)
+	@Post('verify-email')
+	verifyEmail(@Body() dto: ActionTokenDto) {
+		return this.recovery.consume(dto.token, 'verify')
 	}
 
 	@Post('logout')

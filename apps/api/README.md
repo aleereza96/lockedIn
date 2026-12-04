@@ -1,6 +1,6 @@
 # lockedIn backend
 
-NestJS 11, TypeORM, PostgreSQL, Redis and Winston. Requires Node.js 22 or later.
+NestJS 11, TypeORM, PostgreSQL, Redis and Winston. Use Node.js 22.23.5 (`nvm use` from the repository root); containers pin the same version. The supported engine range is recorded in package.json.
 
 ## Local setup
 
@@ -172,3 +172,17 @@ To accept a suggestion, pass `suggestedTargetSecs` to the existing session-start
 ## Learning summaries
 
 Topic list/detail responses now include `lastStudiedAt` and `latestReflectionSnippet` in addition to logged-session count and net focus time. The latest valid reflection is selected by study-session completion time, is limited to 280 characters, and never includes another owner's data. Empty topics return null summary fields. These values are derived from session/reflection records, so updating or deleting a reflection is reflected on the next graph query without a separate synchronization job.
+
+## Account recovery and verification
+
+Liquibase change `005-account-recovery.sql` adds account authentication versions, identity-email verification timestamps, single-use action-token hashes and shared rate-limit buckets. Apply it before deploying this API. Existing users retain access and start unverified; verification is a visible account status, not a new login requirement. The profile contact email is independent from `users.email` and cannot verify/change the sign-in identity.
+
+Set `RESEND_API_KEY`, `AUTH_MAIL_FROM` (a sender on a verified Resend domain) and `AUTH_PUBLIC_WEB_URL` (the public HTTPS origin, without a path) in the deployment secret/environment configuration. Compose forwards them to the API. Local HTTP URLs are accepted only in development; production—including Compose—requires an HTTPS public origin. The integration uses [Resend's send-email API](https://resend.com/docs/api-reference/emails/send-email) with idempotency keys and an eight-second timeout. No mail SDK or credentials enter the browser. Missing configuration fails with 503 for known and unknown addresses alike; delivery failures are reported and their newly created token is invalidated. No live delivery is performed by automated tests.
+
+Public endpoints: `POST /auth/forgot-password {email}`, `POST /auth/reset-password {token,password,confirmPassword}`, `POST /auth/request-verification {email}` and `POST /auth/verify-email {token}`. Request responses do not disclose whether an address exists. Reset links expire after 30 minutes; verification links after 24 hours. Only SHA-256 hashes are stored, one active token per purpose/account, with atomic single-use consumption under an account lock. Mail links carry the secret in the URL fragment, and the web screen removes it from history on mount. Expired/invalid/wrong-purpose tokens all fail generically. Successful password reset increments `auth_version`, invalidating all earlier JWTs, and requires a fresh login. Verification never resets passwords or creates a login session. Registration does not automatically send mail; users can explicitly request verification from the sign-in screen.
+
+Authentication endpoints enforce shared PostgreSQL-backed 15-minute limits: ten login/registration attempts per normalized identifier, three mail requests per normalized identifier, and conservative network limits (600 login requests / 60 other auth requests). Keys use HMAC-SHA256 with the token secret, never plaintext emails or IP addresses. Successful attempts count too. Buckets reset on expiry and expired entries are removed. Limits fail closed on database failure and do not rely on process-local counters.
+
+The API deliberately does not trust `X-Forwarded-For`. Through Nuxt, the network limit sees the bridge's shared address, while account limits still isolate normalized usernames/emails. Configure stricter per-client limits at the trusted public ingress, and restrict direct API access to the bridge/internal network. Do not enable Express `trust proxy` globally or pass user-supplied forwarding headers without an explicit trusted-proxy deployment configuration. Public HTTPS, secret storage/rotation, Resend domain verification, backups and the real production delivery smoke test remain operator deployment tasks.
+
+Patched glob15 and minimatch11 are explicit dependency overrides while retaining the Nest11/TypeORM0.3 APIs. Their CommonJS `glob.sync`/`globSync` integrations are covered by the API build and real database tests. Reassess/remove the overrides when upstream releases adopt patched versions. A current npm audit reports no known API dependency vulnerabilities; this is a point-in-time check, not a substitute for ongoing updates.

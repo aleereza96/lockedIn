@@ -18,6 +18,7 @@ export class UserMapper extends AbstractMapper<
 			id: String(entity.id),
 			username: entity.username,
 			email: entity.email,
+			emailVerifiedAt: entity.emailVerifiedAt?.toISOString() ?? null,
 			plan: entity.plan
 				? {
 						id: entity.plan.id,

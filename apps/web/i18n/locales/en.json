@@ -24,7 +24,8 @@
     "conflict": "This action conflicts with the current state. Refresh and try again.",
     "unavailable": "We could not connect. Please try again.",
     "cancelled": "Request cancelled.",
-    "unexpected": "Something went wrong. Please try again."
+    "unexpected": "Something went wrong. Please try again.",
+    "throttled": "Too many attempts. Please wait 15 minutes before trying again."
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -312,7 +313,7 @@
     "sessionLinks": "Session {id}",
     "labelsFailed": "Some topic names could not be loaded. You can still open each session; refresh to try again.",
     "results": "Sessions",
-    "count": "{count} sessions",
+    "count": "Sessions: {count}",
     "empty": "Your history starts here",
     "emptyHint": "Start a session from your map. Your notes and reflections will be waiting here afterward.",
     "noResults": "No matching sessions",
@@ -389,5 +390,37 @@
       "unknown": "Start from a topic to choose your next session target."
     },
     "refresh": "Refresh progress"
+  },
+  "accountRecovery": {
+    "forgotLink": "Forgot password?",
+    "verifyLink": "Verify your email",
+    "newLink": "Request a new link",
+    "invalidLink": "This link is invalid or has expired. Request a new one.",
+    "titles": {
+      "forgot-password": "Reset your password",
+      "reset-password": "Choose a new password",
+      "request-verification": "Verify your email",
+      "verify-email": "Confirm your email"
+    },
+    "hints": {
+      "forgot-password": "Enter your account email. If it matches an account, we will email a reset link.",
+      "reset-password": "Choose a strong password. This signs out every existing session.",
+      "request-verification": "Enter your account email to request a verification link. Profile contact emails do not change your sign-in email.",
+      "verify-email": "Confirm below to verify the email associated with this link."
+    },
+    "actions": {
+      "forgot-password": "Send reset link",
+      "reset-password": "Save new password",
+      "request-verification": "Send verification link",
+      "verify-email": "Verify email"
+    },
+    "success": {
+      "forgot-password": "If that email matches an account, a reset link has been sent. Check your inbox and spam folder.",
+      "reset-password": "Your password has changed. Sign in with your new password.",
+      "request-verification": "If that email matches an unverified account, a verification link has been sent. Check your inbox and spam folder.",
+      "verify-email": "Your email is verified. You can return to the app."
+    },
+    "verifiedStatus": "Email verified",
+    "unverifiedStatus": "Email unverified \u00b7 verify now"
   }
 }

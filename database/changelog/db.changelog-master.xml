@@ -6,4 +6,5 @@
  <include file="002-edge-constraints.sql" relativeToChangelogFile="true"/>
  <include file="003-session-lifecycle.sql" relativeToChangelogFile="true"/>
  <include file="004-progression-settings.sql" relativeToChangelogFile="true"/>
+ <include file="005-account-recovery.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>

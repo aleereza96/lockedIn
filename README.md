@@ -73,3 +73,14 @@ npm run test:e2e -- --runInBand
 ```
 
 The SQL integration tests read the same canonical changeset files and exercise their schema and rollback statements using embedded PostgreSQL. They do not emulate Liquibase tracking, checksums, or locking; those require the Liquibase container against PostgreSQL.
+
+
+## Application screens and deployment preparation
+
+The web app includes authentication/onboarding, the automatic topic map, topic/connection management, active-session notes and brain dumps, reflections, paginated session history, profile/progression settings and a focus-progress overview. See [frontend architecture](apps/web/docs/architecture.md) for layer conventions and feature documentation.
+
+Host development uses Node 22.23.5 from `.nvmrc`; both application containers pin that release. Dependency lockfiles include patched Nuxt/Vue and audited transitive overrides. Development tools are disabled by default.
+
+Apply Liquibase change 005 before deploying account recovery. Configure `RESEND_API_KEY`, `AUTH_MAIL_FROM` and `AUTH_PUBLIC_WEB_URL` for password-reset and verification mail. Configure public HTTPS and per-client authentication limits at a trusted ingress; the internal API also enforces shared account/network limits. Existing accounts remain usable while unverified. See [API recovery and deployment notes](apps/api/README.md#account-recovery-and-verification).
+
+Local validation covers frontend lint/type checks and 468 tests, backend type/build checks and 14 unit / 67 integration tests, zero known dependency advisories in both applications, Compose configuration, and browser checks against an isolated PostgreSQL fixture with a test mailbox. It does not certify production mail delivery or replace applying Liquibase through its container on the deployment database. Real mail delivery, production secrets/domain/HTTPS and deployment backups remain operator-owned launch tasks.

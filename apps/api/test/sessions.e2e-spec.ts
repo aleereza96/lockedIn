@@ -63,7 +63,8 @@ describe('Session lifecycle API', () => {
 			for (const file of [
 				'001-initial-schema',
 				'002-edge-constraints',
-				'003-session-lifecycle'
+				'003-session-lifecycle',
+				'005-account-recovery'
 			])
 				await applyChangelog(runner, file)
 		} finally {

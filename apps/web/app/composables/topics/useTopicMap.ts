@@ -58,12 +58,6 @@ export function useTopicMap() {
     const id = Number(value)
     store.selectedId = store.items.some(topic => topic.id === id) ? id : null
   })
-  const nodes = computed(() => store.items.map((topic, index) => ({ ...topic, x: 120 + index % 4 * 180, y: 90 + Math.floor(index / 4) * 140 })))
-  const lines = computed(() => edges.value.flatMap(edge => {
-    const from = nodes.value.find(topic => topic.id === edge.fromTopicId), to = nodes.value.find(topic => topic.id === edge.toTopicId)
-    return from && to ? [{ id: edge.id, from, to }] : []
-  }))
-  return { topics: computed(() => store.items), selected: computed(() => store.items.find(topic => topic.id === store.selectedId)), nodes, lines,
-    height: computed(() => Math.max(400, Math.ceil(store.items.length / 4) * 140 + 70)),
+  return { topics: computed(() => store.items), selected: computed(() => store.items.find(topic => topic.id === store.selectedId)), connections: edges,
     loading, saving, error, createError, created, createOpen, load, select, create }
 }

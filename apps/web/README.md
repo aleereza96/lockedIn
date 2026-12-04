@@ -15,7 +15,7 @@ npm run build
 npm run preview
 ```
 
-Authentication and onboarding are connected: `/auth/login`, `/auth/register`, account-backed route guards, plan selection, sign-out and connection recovery. The map reads real topics/connections and supports first-topic creation. Session, dump and reflection screens remain prototypes pending their own feature work.
+Authentication and onboarding are connected: `/auth/login`, `/auth/register`, account-backed route guards, plan selection, sign-out and connection recovery. The map uses Vue Flow with automatic Dagre layout, reads real topics/connections and supports first-topic creation. Nodes grow with completed/saved session count; positions are calculated locally and never saved. Zoom, pan, fit-to-map, keyboard selection and a mobile-friendly topic list are available. Session, dump and reflection screens remain prototypes pending their own feature work.
 
 New accounts select a way of working once; `user.plan` determines completion across devices. No `lockedin_onboarded` browser flag is used. Existing `/auth` links redirect to login. There are no password-recovery, email-verification or persistent “remember me” controls because their backend flows are not implemented.
 

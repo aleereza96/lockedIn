@@ -112,6 +112,21 @@
     "lastStudied": "Last studied",
     "notStarted": "Not started yet",
     "sessionNext": "Choose one small goal for this topic. Build your focus one session at a time.",
-    "sidebarNote": "Start small. Keep showing up."
+    "sidebarNote": "Start small. Keep showing up.",
+    "graph": {
+      "topicLabel": "{topic}, {count} session | {topic}, {count} sessions",
+      "sessions": "session | sessions",
+      "loading": "Arranging your map…",
+      "controls": "Map controls",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fit": "Fit map",
+      "sizeHint": "More completed or saved sessions make a topic’s circle grow.",
+      "panHint": "Drag the background to explore. Use the zoom buttons or pinch to zoom.",
+      "list": "Browse topics as a list",
+      "keyboardHint": "Use Tab to focus a topic and Enter or Space to select it.",
+      "connectionHint": "A connection between topics.",
+      "connectionLabel": "{from} to {to}"
+    }
   }
 }

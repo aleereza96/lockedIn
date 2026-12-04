@@ -319,5 +319,41 @@
     "previous": "Previous",
     "next": "Next",
     "page": "Page {page} of {pages}"
+  },
+  "settings": {
+    "title": "Settings",
+    "intro": "Keep your profile and session preferences up to date.",
+    "saved": "Changes saved.",
+    "unsaved": "You have unsaved changes.",
+    "reset": "Reset changes",
+    "profile": {
+      "title": "Your profile",
+      "hint": "These optional details belong to your profile.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Contact email",
+      "emailHint": "This does not change your login email. Leave blank to keep the current contact email.",
+      "avatar": "Avatar URL",
+      "avatarHint": "Optional HTTPS image URL. Leave blank to remove the avatar. No image is loaded on this screen.",
+      "invalid": "Use names up to 100 characters, a valid contact email and an HTTPS avatar URL.",
+      "save": "Save profile"
+    },
+    "progression": {
+      "title": "Target progression",
+      "hint": "Allow suggestions for a longer session target as your recent focus grows. You still choose whether to accept each suggestion before starting; this does not change an active session.",
+      "preference": "Progression suggestions",
+      "default": "Use plan default",
+      "on": "Enabled",
+      "off": "Disabled",
+      "defaultHint": "Your plan default is {state}.",
+      "current": "Currently saved: {state}.",
+      "save": "Save preference"
+    },
+    "leave": {
+      "title": "Leave unsaved changes?",
+      "hint": "Your changes have not been saved. You can stay to save them or discard them and leave.",
+      "stay": "Stay here",
+      "discard": "Discard and leave"
+    }
   }
 }

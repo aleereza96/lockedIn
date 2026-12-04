@@ -13,6 +13,7 @@ const route = useRoute()
       <nav :aria-label="$t('navigation.main')" class="mt-4 flex flex-wrap gap-2 lg:block">
         <NuxtLink to="/map" :aria-current="route.path === '/map' ? 'page' : undefined" class="flex min-h-11 items-center rounded-md px-3 text-sm" :class="route.path === '/map' ? 'bg-accent-soft text-accent' : 'text-slate-300 hover:bg-surface-raise'">{{ $t('navigation.map') }}</NuxtLink>
         <NuxtLink to="/history" :aria-current="route.path === '/history' ? 'page' : undefined" class="flex min-h-11 items-center rounded-md px-3 text-sm" :class="route.path === '/history' ? 'bg-accent-soft text-accent' : 'text-slate-300 hover:bg-surface-raise'">{{ $t('navigation.history') }}</NuxtLink>
+        <NuxtLink to="/settings" :aria-current="route.path === '/settings' ? 'page' : undefined" class="flex min-h-11 items-center rounded-md px-3 text-sm" :class="route.path === '/settings' ? 'bg-accent-soft text-accent' : 'text-slate-300 hover:bg-surface-raise'">{{ $t('navigation.settings') }}</NuxtLink>
       </nav>
       <nav v-if="topics.items.length" :aria-label="$t('navigation.topics')" class="mt-8 hidden min-h-0 overflow-y-auto lg:block">
         <h2 class="mb-3 text-xs font-medium uppercase tracking-widest text-slate-400">{{ $t('navigation.topics') }}</h2>

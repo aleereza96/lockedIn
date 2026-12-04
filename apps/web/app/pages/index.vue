@@ -1,10 +1,5 @@
 <script setup lang="ts">
-// Redirect to map, or onboarding if first visit
-// Replace this condition with your actual auth/onboarding check
-const isOnboarded = useCookie('lockedin_onboarded')
-if (!isOnboarded.value) {
-  navigateTo('/onboarding')
-} else {
-  navigateTo('/map')
-}
+// The authentication middleware resolves the account's destination before render.
+definePageMeta({ layout: 'blank' })
 </script>
+<template><span class="sr-only">{{ $t('common.loading') }}</span></template>

@@ -1,5 +1,117 @@
 {
-  "common": { "save": "Save", "cancel": "Cancel", "retry": "Try again", "loading": "Loading…", "delete": "Delete", "close": "Close" },
-  "navigation": { "map": "Map", "settings": "Settings", "topics": "Topics" },
-  "errors": { "validation": "Check the information you entered.", "unauthenticated": "Please sign in again.", "forbidden": "You do not have access to this action.", "not-found": "This item could not be found.", "conflict": "This action conflicts with the current state. Refresh and try again.", "unavailable": "We could not connect. Please try again.", "cancelled": "Request cancelled.", "unexpected": "Something went wrong. Please try again." }
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "delete": "Delete",
+    "close": "Close"
+  },
+  "navigation": {
+    "map": "Map",
+    "settings": "Settings",
+    "topics": "Topics",
+    "main": "Main navigation"
+  },
+  "errors": {
+    "validation": "Check the information you entered.",
+    "unauthenticated": "Please sign in again.",
+    "forbidden": "You do not have access to this action.",
+    "not-found": "This item could not be found.",
+    "conflict": "This action conflicts with the current state. Refresh and try again.",
+    "unavailable": "We could not connect. Please try again.",
+    "cancelled": "Request cancelled.",
+    "unexpected": "Something went wrong. Please try again."
+  },
+  "auth": {
+    "loginTitle": "Welcome back",
+    "loginSubtitle": "Pick up where you left off. A little focus goes a long way.",
+    "registerTitle": "Make room for focus",
+    "registerSubtitle": "Create an account, choose how you want to work, and start with one topic.",
+    "username": "Username",
+    "identifier": "Username or email",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "usernameHint": "3–20 letters, numbers or underscores. Your username is stored in lowercase.",
+    "passwordHint": "Use at least 8 characters with an uppercase letter, a lowercase letter, a number, and a symbol such as ! or {'@'}.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "show": "Show",
+    "hide": "Hide",
+    "loginAction": "Sign in",
+    "registerAction": "Create account",
+    "submitting": "Please wait…",
+    "haveAccount": "Already have an account?",
+    "needAccount": "New to lockedIn?",
+    "invalidCredentials": "Username/email or password is incorrect.",
+    "registrationConflict": "We couldn’t create an account with those details. Try signing in or choose another username or email.",
+    "expired": "Your session has ended. Sign in again to continue.",
+    "logout": "Sign out",
+    "focusNote": "One topic. One session. A little progress at a time.",
+    "validation": {
+      "required": "This field is required.",
+      "username": "Use 3–20 letters, numbers or underscores.",
+      "email": "Enter a valid email address (up to 254 characters).",
+      "password": "Use at least 8 characters, including uppercase, lowercase, a number and a symbol such as ! or {'@'}.",
+      "passwordBytes": "This password is too long. Try a shorter password; emoji and some letters take more space.",
+      "confirmation": "The passwords must match."
+    }
+  },
+  "connection": {
+    "title": "We couldn’t connect",
+    "body": "We couldn’t check your account. Your sign-in details haven’t been changed. Check your connection and try again.",
+    "failed": "Still unable to connect. Please try again in a moment."
+  },
+  "onboarding": {
+    "eyebrow": "Make it your own",
+    "title": "How do you want to work?",
+    "subtitle": "Choose a way of working that fits you. You can change your preference later.",
+    "choose": "Choose your way of working",
+    "manualDuration": "Choose a duration when you start a session",
+    "startingDuration": "Start with {duration}",
+    "minutes": "{count} minute | {count} minutes",
+    "seconds": "{count} second | {count} seconds",
+    "progressionOn": "You’ll get suggestions to gradually extend your focus.",
+    "progressionOff": "You stay in control of your session length.",
+    "continue": "Continue to my map",
+    "saving": "Saving your choice…",
+    "later": "Next: add a topic you want to focus on.",
+    "noPlans": "No ways of working are available yet. Please try again later.",
+    "plans": {
+      "growth": {
+        "name": "Growth",
+        "description": "Start small. Build a steady focus habit and extend your sessions over time."
+      },
+      "business": {
+        "name": "Straight to business",
+        "description": "Set your own session length and work at your own pace."
+      }
+    }
+  },
+  "topics": {
+    "firstTitle": "Your first topic",
+    "createTitle": "Add a topic",
+    "label": "Topic name",
+    "hint": "Something you want to learn or work on, like “Wave equations” or “My portfolio”.",
+    "required": "Give your topic a name.",
+    "create": "Create topic",
+    "creating": "Creating…"
+  },
+  "map": {
+    "eyebrow": "A little progress, connected",
+    "title": "Your focus map",
+    "emptyTitle": "Your map starts here",
+    "emptyBody": "Add one topic you want to work on. You can add more and connect them as your work grows.",
+    "created": "Your topic is saved. Start with one small goal for your next focus session.",
+    "selectHint": "Select a topic to see your progress.",
+    "graphLabel": "Your topics and their connections",
+    "topicDetails": "Selected topic details",
+    "sessions": "Sessions",
+    "focusTime": "Focus time",
+    "lastStudied": "Last studied",
+    "notStarted": "Not started yet",
+    "sessionNext": "Choose one small goal for this topic. Build your focus one session at a time.",
+    "sidebarNote": "Start small. Keep showing up."
+  }
 }

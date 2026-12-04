@@ -20,7 +20,7 @@ export default defineEventHandler(async (event) => {
   const upstream = `${config.apiBase.replace(/\/$/, '')}${event.path}`
   if (method === 'POST' && (path === '/api/auth/login' || path === '/api/auth/register')) {
     try {
-      const response: unknown = await $fetch(upstream, { method: 'POST', body: await readBody(event), retry: 0 })
+      const response: unknown = await $fetch(upstream, { method: 'POST', body: await readBody(event), retry: 0, timeout: 10000 })
       if (!isRecord(response) || typeof response.timestamp !== 'number' || !isAuth(response.payload) || !isRecord(response.payload) || !isRecord(response.payload.token) || typeof response.payload.token.accessToken !== 'string') {
         throw createError({ statusCode: 502, statusMessage: 'Invalid authentication response' })
       }
@@ -39,7 +39,7 @@ export default defineEventHandler(async (event) => {
   if (token) headers.authorization = `Bearer ${token}`
   if (method === 'POST' && path === '/api/auth/logout') {
     try {
-      const response = await $fetch(upstream, { method: 'POST', headers, retry: 0 })
+      const response = await $fetch(upstream, { method: 'POST', headers, retry: 0, timeout: 10000 })
       deleteCookie(event, tokenCookie, cookieOptions)
       return response
     } catch (error: unknown) {
@@ -48,7 +48,7 @@ export default defineEventHandler(async (event) => {
         deleteCookie(event, tokenCookie, cookieOptions)
         return { payload: true, timestamp: Date.now() }
       }
-      throw error
+      throw createError({ statusCode: isRecord(error) && typeof error.statusCode === 'number' ? error.statusCode : 503, statusMessage: 'Sign out temporarily unavailable' })
     }
   }
   // Forward only the authorization we own, never client cookies or upstream
@@ -58,8 +58,9 @@ export default defineEventHandler(async (event) => {
     headers,
     body: ['GET', 'HEAD'].includes(method) ? undefined : await readRawBody(event),
     retry: 0,
+    timeout: 10000,
     ignoreResponseError: true,
-  })
+  }).catch(() => { throw createError({ statusCode: 503, statusMessage: 'API temporarily unavailable' }) })
   // Defense in depth: no alternate upstream route may return a bearer token.
   const data: unknown = response._data
   if (isRecord(data) && isRecord(data.payload) && 'token' in data.payload) {

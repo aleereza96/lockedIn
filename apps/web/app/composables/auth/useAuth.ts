@@ -4,31 +4,56 @@ import { useAuthStore } from '../../stores/auth.store'
 import { useTopicsStore } from '../../stores/topics.store'
 import { useSessionsStore } from '../../stores/sessions.store'
 import { usePreferencesStore } from '../../stores/preferences.store'
-import type { LoginInput, RegisterInput } from '../../types/api/contracts'
+import type { AuthDto, LoginInput, RegisterInput } from '../../types/api/contracts'
 import { ApiError } from '../../utils/api/errors'
+
 export function useAuth() {
-  const api = useAuthApi()
+  const api = useAuthApi(), runtime = useNuxtApp().$authRuntime
   const store = useAuthStore()
   const topics = useTopicsStore(), sessions = useSessionsStore(), preferences = usePreferencesStore()
   const expired = useState<boolean>('auth:expired', () => false)
   function clear() { store.reset(); topics.reset(); sessions.reset(); preferences.reset() }
-  async function login(input: LoginInput) {
-    clear(); expired.value = false
+  async function authenticate(request: () => Promise<AuthDto>) {
+    if (store.pending) return false
+    clear(); store.pending = true; expired.value = false
     const generation = store.generation
-    const result = await api.login(input)
-    if (generation === store.generation) store.setUser(result.user)
+    try {
+      const result = await request()
+      if (generation !== store.generation) return false
+      store.setUser(result.user)
+      return true
+    } finally { if (generation === store.generation) store.pending = false }
   }
-  async function register(input: RegisterInput) {
-    clear(); expired.value = false
+  async function restore(force = false) {
+    if (store.restored && !force) return
+    if (runtime.restoring) return runtime.restoring
     const generation = store.generation
-    const result = await api.register(input)
-    if (generation === store.generation) store.setUser(result.user)
+    const task = (async () => {
+      try {
+        const user = await api.me()
+        if (generation === store.generation) { store.setUser(user); expired.value = false }
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.kind !== 'unauthenticated') throw error
+        if (generation === store.generation) { clear(); store.setUser(null) }
+      }
+    })()
+    runtime.restoring = task
+    try { await task } finally { if (runtime.restoring === task) runtime.restoring = null }
   }
-  async function restore() {
+  async function logout() {
+    if (store.pending) return false
     const generation = store.generation
-    try { const user = await api.me(); if (generation === store.generation) store.setUser(user) }
-    catch (error) { if (error instanceof ApiError && error.kind === 'unauthenticated') { if (generation === store.generation) { clear(); store.setUser(null) } } else throw error }
+    store.pending = true
+    try {
+      await api.logout()
+      if (generation === store.generation) { clear(); store.setUser(null) }
+      expired.value = false
+      return true
+    } finally { if (generation === store.generation) store.pending = false }
   }
-  async function logout() { await api.logout(); clear(); expired.value = false }
-  return { user: computed(() => store.user), expired, login, register, restore, logout, clear }
+  return {
+    user: computed(() => store.user), pending: computed(() => store.pending), expired,
+    login: (input: LoginInput) => authenticate(() => api.login(input)),
+    register: (input: RegisterInput) => authenticate(() => api.register(input)), restore, logout, clear,
+  }
 }

@@ -15,4 +15,8 @@ npm run build
 npm run preview
 ```
 
-The current pages remain prototypes. The shared architecture is ready for connecting screens individually; sample data, large scoped styles and hardcoded page text are migrated with each screen.
+Authentication and onboarding are connected: `/auth/login`, `/auth/register`, account-backed route guards, plan selection, sign-out and connection recovery. The map reads real topics/connections and supports first-topic creation. Session, dump and reflection screens remain prototypes pending their own feature work.
+
+New accounts select a way of working once; `user.plan` determines completion across devices. No `lockedin_onboarded` browser flag is used. Existing `/auth` links redirect to login. There are no password-recovery, email-verification or persistent “remember me” controls because their backend flows are not implemented.
+
+`npm run check` covers transport/cookie boundaries, authentication state and routing, onboarding failures/retries, translation syntax and concurrent request isolation. Browser verification uses an isolated embedded PostgreSQL API; no production data is needed. Deploy only after the separate dependency and authentication hardening work (including backend rate limiting and recovery) is complete.

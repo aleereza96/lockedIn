@@ -5,6 +5,7 @@ import { useAuthStore } from '../stores/auth.store'
 import { useTopicsStore } from '../stores/topics.store'
 import { useSessionsStore } from '../stores/sessions.store'
 import { usePreferencesStore } from '../stores/preferences.store'
+import { createAuthRuntime } from '../utils/auth/runtime'
 
 export default defineNuxtPlugin(() => {
   // Created per Nuxt app/request: cookies and state never leak across SSR users.
@@ -21,12 +22,13 @@ export default defineNuxtPlugin(() => {
       } catch (error) {
         // An old account's late 401 must not expire a newer login.
         if (generation === auth.generation && normalizeApiError(error).kind === 'unauthenticated' && !['/auth/login', '/auth/register'].includes(path)) {
+          const previouslyAuthenticated = auth.authenticated
           auth.reset(); auth.setUser(null); topics.reset(); sessions.reset(); preferences.reset()
-          authExpired.value = true
+          if (previouslyAuthenticated) authExpired.value = true
         }
         throw error
       }
     },
   )
-  return { provide: { api, repositories: createRepositories(api) } }
+  return { provide: { api, repositories: createRepositories(api), authRuntime: createAuthRuntime() } }
 })

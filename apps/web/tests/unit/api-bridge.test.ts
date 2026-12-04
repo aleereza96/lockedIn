@@ -40,6 +40,10 @@ afterEach(() => vi.unstubAllGlobals())
 const user = { id: '1', username: 'student', email: 'student@example.test', plan: null, avgSessionSecs: 0, totalSessions: 0 }
 
 describe('server authentication bridge', () => {
+  it('normalizes connection failures without exposing upstream details', async () => {
+    upstreamFetch.raw.mockRejectedValue(new Error('upstream connection failed'))
+    await expect(handler(event('/api/auth/me'))).rejects.toMatchObject({ statusCode: 503, statusMessage: 'API temporarily unavailable' })
+  })
   it.each(['/api/auth/login', '/api/auth/register/'])('strips bearer credentials and sets a secure HttpOnly cookie for %s', async (path) => {
     upstreamFetch.mockResolvedValue({ payload: { user, permissions: ['topics.read'], token: { accessToken: 'server-secret' } }, timestamp: 5 })
     const request = event(path, 'POST', { headers: { origin: 'https://lockedin.test' }, body: { username: 'student', password: 'secret' } })

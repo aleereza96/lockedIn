@@ -1,0 +1,44 @@
+<script setup lang="ts">
+import { useAuthForm } from '../../composables/auth/useAuthForm'
+const props = defineProps<{ mode: 'login' | 'register' }>()
+const { fields, touched, fieldError, submit, error, pending, expired, returnTo } = useAuthForm(props.mode)
+const registration = props.mode === 'register'
+const form = ref<HTMLFormElement | null>(null)
+async function onSubmit() {
+  if (!await submit()) {
+    await nextTick()
+    form.value?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus()
+  }
+}
+</script>
+<template>
+  <section class="w-full max-w-md" :aria-labelledby="`${mode}-title`">
+    <div class="mb-8 text-center">
+      <span class="mb-4 inline-flex size-10 items-center justify-center rounded-xl border border-accent/30 bg-accent-soft text-lg text-accent" aria-hidden="true">↗</span>
+      <p class="font-mono text-xs tracking-[0.2em] text-slate-400">lockedIn</p>
+      <h1 :id="`${mode}-title`" class="mt-5 text-3xl font-semibold tracking-tight text-white">{{ $t(registration ? 'auth.registerTitle' : 'auth.loginTitle') }}</h1>
+      <p class="mt-3 text-sm leading-6 text-slate-400">{{ $t(registration ? 'auth.registerSubtitle' : 'auth.loginSubtitle') }}</p>
+    </div>
+    <div class="rounded-xl border border-border bg-surface p-5 shadow-2xl shadow-black/15 sm:p-8">
+      <UiAlert v-if="expired && !registration" class="mb-5">{{ $t('auth.expired') }}</UiAlert>
+      <form ref="form" novalidate class="grid gap-5" :aria-busy="pending" @submit.prevent="onSubmit">
+        <UiField v-slot="field" :label="$t(registration ? 'auth.username' : 'auth.identifier')" :error="fieldError('username')" :hint="registration ? $t('auth.usernameHint') : undefined" required>
+          <UiInput :id="field.id" v-model="fields.username" name="username" type="text" autocomplete="username" autocapitalize="none" :spellcheck="false" :maxlength="registration ? 20 : 254" :disabled="pending" :aria-describedby="field.describedBy" :aria-invalid="field.invalid" required @blur="touched.username = true" />
+        </UiField>
+        <UiField v-if="registration" v-slot="field" :label="$t('auth.email')" :error="fieldError('email')" required>
+          <UiInput :id="field.id" v-model="fields.email" name="email" type="email" autocomplete="email" autocapitalize="none" :spellcheck="false" :maxlength="254" :disabled="pending" :aria-describedby="field.describedBy" :aria-invalid="field.invalid" required @blur="touched.email = true" />
+        </UiField>
+        <UiPasswordField v-model="fields.password" name="password" :label="$t('auth.password')" :autocomplete="registration ? 'new-password' : 'current-password'" :error="fieldError('password')" :hint="registration ? $t('auth.passwordHint') : undefined" :disabled="pending" @blur="touched.password = true" />
+        <UiPasswordField v-if="registration" v-model="fields.confirmPassword" name="confirmPassword" :label="$t('auth.confirmPassword')" autocomplete="new-password" :error="fieldError('confirmPassword')" :disabled="pending" @blur="touched.confirmPassword = true" />
+        <UiAlert v-if="error" tone="error">{{ error }}</UiAlert>
+        <UiButton type="submit" :pending="pending" class="mt-1 w-full">{{ $t(pending ? 'auth.submitting' : registration ? 'auth.registerAction' : 'auth.loginAction') }}</UiButton>
+      </form>
+      <p class="mt-6 text-center text-sm text-slate-400">
+        {{ $t(registration ? 'auth.haveAccount' : 'auth.needAccount') }}
+        <NuxtLink v-if="!pending" :to="{ path: registration ? '/auth/login' : '/auth/register', query: returnTo ? { returnTo } : {} }" class="ml-1 rounded text-accent hover:underline">{{ $t(registration ? 'auth.loginAction' : 'auth.registerAction') }}</NuxtLink>
+        <span v-else class="ml-1 text-slate-500">{{ $t(registration ? 'auth.loginAction' : 'auth.registerAction') }}</span>
+      </p>
+    </div>
+    <p class="mt-6 text-center text-xs leading-5 text-slate-500">{{ $t('auth.focusNote') }}</p>
+  </section>
+</template>

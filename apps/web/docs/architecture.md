@@ -1,6 +1,6 @@
 # Frontend architecture
 
-This foundation prepares the application for screen-by-screen development. Existing pages are prototypes: their sample data, local clocks, inline text and scoped CSS are not the pattern for new features. No global authentication guard or automatic session request is enabled yet, so the prototypes remain accessible while their flows are designed.
+Authentication, plan onboarding and first-topic creation now use this architecture. Session, dump and reflection pages remain prototypes: their sample data, local clocks, inline text and scoped CSS are not the pattern for new features. Global middleware restores identity once, protects application routes and requires a server-backed plan selection before entry. It does not start a focus session automatically.
 
 ## Dependency direction
 
@@ -31,7 +31,7 @@ page / feature component
 | `app/types/api` | Wire contracts matching the backend |
 | `app/types/domain` | Frontend models; currently aliases where no mapping is needed |
 | `app/utils` | Pure helpers, including API normalization and session time calculation |
-| `app/middleware` | Opt-in route guards once routing behavior is agreed |
+| `app/middleware` | Global authentication/onboarding gate; guest pages declare `guestOnly` |
 | `i18n/locales` | Namespaced translation messages; English is the initial locale |
 
 Use explicit imports for nested composables and stores instead of relying on recursive auto-import magic. Nuxt prefixes component names by folder; `ui/UiButton.vue` resolves as `UiButton`.
@@ -41,6 +41,8 @@ Use explicit imports for nested composables and stores instead of relying on rec
 The Nuxt `/api` bridge exchanges login/register responses for a host-only HttpOnly, SameSite=Lax session cookie. It strips bearer tokens from browser responses and injects the cookie token into upstream requests. Requests use no-store responses; client cookies and arbitrary authorization headers are not passed upstream. Cross-origin mutations are rejected. HTTPS requests receive Secure cookies; production must serve HTTPS and preserve correct proxy scheme/origin information.
 
 The Nuxt API plugin creates a client and repository collection per app/request, using request-aware fetch during SSR. Do not create module-level user state, stores or authenticated repository singletons. Browser storage must not hold bearer tokens. There is no refresh-token endpoint: a 401 expires the local authentication state; reauthentication is a screen-flow decision. Cookie lifetime currently follows the browser session while backend token expiry remains authoritative.
+
+The per-app authentication runtime deduplicates identity restoration without serializing promises into Pinia. Authentication changes are serialized; competing route transitions are blocked until they finish. `user.plan === null` requires onboarding; saving a plan is followed by a forced identity refresh. Connection failures preserve known identity and offer retry instead of pretending the user signed out. A known user's 401 clears account-scoped state and sends them to login with a validated local return destination; a first-time visitor's expected 401 does not display an expiry warning. Requests use bounded timeouts and no automatic mutation retries.
 
 Call login/register/logout from the browser: an internal SSR login response does not automatically forward its Set-Cookie header to the outer page response. SSR may restore an existing identity using `me`.
 
@@ -58,7 +60,7 @@ Use loaded flags and explicit invalidation instead of treating empty arrays as u
 
 Tailwind is the styling system; no component framework is installed. Shared color, spacing, typography and radius tokens live in `app/assets/css/main.css`. Prefer reusable components over copied utility strings. Use custom CSS only for behavior that utilities do not express cleanly, and keep it small. Existing prototype styles will be migrated when each screen is redesigned.
 
-New template text, aria labels, form errors and empty states must use i18n keys grouped by feature. Keep user-generated content unchanged. Format dates/numbers/plurals with locale-aware helpers, and never build sentences by concatenating translated fragments. The initial locale is English without URL prefixes; adding languages, RTL layout and a language selector are later product decisions.
+New template text, aria labels, form errors and empty states must use i18n keys grouped by feature. Keep user-generated content unchanged. Format dates/numbers/plurals with locale-aware helpers, and never build sentences by concatenating translated fragments. Translation syntax is compiled in tests, including literal escapes for special message-format characters. The initial locale is English without URL prefixes; adding languages, RTL layout and a language selector are later product decisions.
 
 ## Verification
 
@@ -66,4 +68,4 @@ Run `npm run check` from `apps/web` for lint, strict type checking and focused u
 
 ## Next stage
 
-Decide and implement screens in order: authentication/onboarding, topics/map, active session/dumps/reflection, then settings/progression/history. Before wiring a screen, agree its loading/empty/error states, keyboard behavior, mobile layout, route contract and refresh recovery. Session routes must ultimately identify a session rather than only a topic. Screen migration includes replacing hardcoded text and large scoped styles; this architecture change does not declare those screens complete.
+Authentication/onboarding and the first-topic path are implemented. The current map is deliberately limited to reading topics/connections, selecting topics and creating a topic; graph layout, editing/deletion and relationship authoring still need their own design. Next decide the full topics/map and active-session flows, then dumps/reflections and settings/progression/history. Before wiring a screen, agree its loading/empty/error states, keyboard behavior, mobile layout, route contract and refresh recovery. Session routes must ultimately identify a session rather than only a topic. Profile collection and Business session duration are deferred to Settings and session start respectively. Password recovery, email verification and backend login throttling remain separate backend/product work before public launch.

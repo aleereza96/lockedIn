@@ -4,6 +4,7 @@ export interface ApiRequestOptions {
   body?: object
   query?: object
   signal?: AbortSignal
+  timeout?: number
 }
 export type ApiFetcher = (path: string, options: ApiRequestOptions & { retry: 0; credentials: 'same-origin' }) => Promise<unknown>
 export interface ApiClient { request<T>(path: string, options?: ApiRequestOptions, validate?: (value: unknown) => value is T): Promise<T> }
@@ -12,7 +13,7 @@ export function createApiClient(fetcher: ApiFetcher, onUnauthorized?: () => void
     async request<T>(path: string, options: ApiRequestOptions = {}, validate?: (value: unknown) => value is T): Promise<T> {
       if (!path.startsWith('/') || path.startsWith('//') || path.includes('://')) throw new ApiError('unexpected', 0)
       try {
-        const result = await fetcher(path, { ...options, retry: 0, credentials: 'same-origin' })
+        const result = await fetcher(path, { timeout: 15000, ...options, retry: 0, credentials: 'same-origin' })
         // JSON omits an undefined payload for successful void deletions.
         if (options.method === 'DELETE' && isRecord(result) && typeof result.timestamp === 'number' && !('payload' in result)) return undefined as T
         if (!isRecord(result) || !('payload' in result) || typeof result.timestamp !== 'number' || (validate && !validate(result.payload))) throw new ApiError('unexpected', 502)

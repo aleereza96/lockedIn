@@ -7,9 +7,9 @@ withDefaults(defineProps<{
 }>(), { type: 'button', variant: 'primary', pending: false, disabled: false })
 
 const variants = {
-  primary: 'bg-accent text-white hover:bg-accent-dark',
+  primary: 'bg-accent-dark text-white hover:bg-[#5346b8]',
   secondary: 'border border-border bg-surface text-text hover:bg-surface-raise',
-  danger: 'bg-trash text-white hover:opacity-90',
+  danger: 'bg-trash text-bg hover:brightness-110',
 } as const
 </script>
 

@@ -13,7 +13,8 @@
     "topics": "Topics",
     "main": "Main navigation",
     "history": "History",
-    "progress": "Progress"
+    "progress": "Progress",
+    "skip": "Skip to main content"
   },
   "errors": {
     "validation": "Check the information you entered.",

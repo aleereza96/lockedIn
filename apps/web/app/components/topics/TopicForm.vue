@@ -32,7 +32,7 @@ function submit() {
       <label class="flex items-center gap-3 text-sm text-slate-400"><input type="color" :value="pickerColor(color)" :disabled="pending" class="h-11 w-12 cursor-pointer p-1" @input="color = ($event.target as HTMLInputElement).value" /><span>{{ $t('topics.customColor') }}</span></label>
     </fieldset>
     <UiField v-if="topics.length" v-slot="field" :label="$t('topics.parent')" :hint="$t('topics.parentHint')">
-      <select :id="field.id" v-model="parentId" name="parent" :disabled="pending" :aria-describedby="field.describedBy" class="min-h-12 w-full rounded-md border border-border bg-bg px-3 text-sm text-text">
+      <select :id="field.id" v-model="parentId" name="parent" :disabled="pending" :aria-describedby="field.describedBy" class="min-h-12 w-full rounded-md border border-border bg-bg px-3 text-base text-text">
         <option value="">{{ $t('topics.noParent') }}</option><option v-for="candidate in candidates" :key="candidate.id" :value="candidate.id">{{ candidate.label }}</option>
       </select>
     </UiField>

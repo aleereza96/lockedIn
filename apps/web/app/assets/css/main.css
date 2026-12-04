@@ -10,10 +10,10 @@
   --color-border:        #1E2229;
 
   --color-text:          #C8CCD8;
-  --color-muted:         #555B6B;
-  --color-dim:           #2E323D;
+  --color-muted:         #9299AA;
+  --color-dim:           #7E879A;
 
-  --color-accent:        #7C6FE8;
+  --color-accent:        #8B7CEE;
   --color-accent-soft:   #1C1A30;
   --color-accent-dark:   #6357D4;
 
@@ -70,12 +70,26 @@ textarea, input {
 }
 
 textarea:focus, input:focus {
-  outline: none;
   border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
 }
 
 textarea::placeholder, input::placeholder {
   color: var(--color-dim);
+}
+
+/* Keep keyboard focus visible after input resets, including in native dialogs. */
+textarea:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Mono utility */

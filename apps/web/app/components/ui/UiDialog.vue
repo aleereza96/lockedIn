@@ -3,8 +3,9 @@ defineProps<{ title: string; pending?: boolean }>()
 const emit = defineEmits<{ cancel: [] }>()
 const dialog = ref<HTMLDialogElement | null>(null), titleId = useId()
 let previousFocus: HTMLElement | null = null
-onMounted(() => { previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null; dialog.value?.showModal() })
-onBeforeUnmount(() => { dialog.value?.close(); if (previousFocus?.isConnected) previousFocus.focus() })
+let previousOverflow = ''
+onMounted(() => { previousOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null; dialog.value?.showModal() })
+onBeforeUnmount(() => { document.body.style.overflow = previousOverflow; dialog.value?.close(); if (previousFocus?.isConnected) previousFocus.focus() })
 </script>
 <template>
   <dialog ref="dialog" :aria-labelledby="titleId" aria-modal="true" class="m-auto max-h-[85dvh] w-[calc(100vw_-_2rem)] max-w-lg overflow-y-auto rounded-xl border border-border bg-surface p-5 text-text shadow-2xl backdrop:bg-black/75 sm:p-7" @cancel.prevent="!pending && emit('cancel')">

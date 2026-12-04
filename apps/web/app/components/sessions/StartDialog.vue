@@ -8,7 +8,7 @@ const useSuggestion = computed({ get: () => props.start.useSuggestion.value, set
 <template>
   <UiDialog v-if="start.topic.value" :title="$t('session.start.title', { topic: start.topic.value.label })" :pending="start.pending.value" @cancel="start.close">
     <p v-if="start.loading.value" role="status" class="py-6 text-slate-400">{{ $t('common.loading') }}</p>
-    <div v-else-if="start.active.value" class="grid gap-5"><UiAlert>{{ $t('session.start.alreadyActive') }}</UiAlert><NuxtLink :to="`/sessions/${start.active.value.id}`" class="rounded-md bg-accent px-4 py-3 text-center text-sm text-white" @click="start.close">{{ $t('session.recovery.return') }}</NuxtLink></div>
+    <div v-else-if="start.active.value" class="grid gap-5"><UiAlert>{{ $t('session.start.alreadyActive') }}</UiAlert><NuxtLink :to="`/sessions/${start.active.value.id}`" class="rounded-md bg-accent-dark px-4 py-3 text-center text-sm text-white" @click="start.close">{{ $t('session.recovery.return') }}</NuxtLink></div>
     <form v-else class="grid gap-5" :aria-busy="start.pending.value" @submit.prevent="start.start">
       <UiField v-if="start.custom.value" v-slot="field" :label="$t('session.start.minutes')" :hint="$t('session.start.durationHint')" :error="start.validation.value ?? undefined"><UiInput :id="field.id" v-model="minutes" type="number" min="1" max="1440" step="1" inputmode="numeric" :disabled="start.pending.value" :aria-describedby="field.describedBy" :aria-invalid="Boolean(start.validation.value)" /></UiField>
       <p v-else class="text-sm leading-6 text-slate-300">{{ $t('session.start.target', { duration: clockText(start.target.value ?? 0) }) }}</p>

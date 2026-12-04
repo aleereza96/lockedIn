@@ -28,7 +28,7 @@ function label(id: number) { return labels.value.get(id) ?? t('topics.unavailabl
       <p v-if="!related.length" class="mt-3 text-sm text-slate-400">{{ t('topics.noConnections') }}</p>
       <ul v-else class="mt-3 grid gap-3"><li v-for="edge in related" :key="edge.id" class="flex items-start gap-2 rounded-md bg-bg p-2"><button type="button" class="min-h-11 min-w-0 flex-1 break-words rounded px-1 text-left text-sm leading-6 text-slate-300 hover:text-white" :disabled="pending" @click="emit('select', edge.fromTopicId === topic.id ? edge.toTopicId : edge.fromTopicId)">{{ t('topics.connectionLabel', { from: label(edge.fromTopicId), to: label(edge.toTopicId) }) }}</button><button type="button" class="flex size-11 shrink-0 items-center justify-center rounded text-slate-400 hover:text-trash" :disabled="pending" :aria-label="t('topics.disconnectLabel', { from: label(edge.fromTopicId), to: label(edge.toTopicId) })" @click="emit('disconnect', edge)">×</button></li></ul>
     </section>
-    <blockquote v-if="topic.latestReflectionSnippet" class="mt-6 border-l-2 border-accent pl-3 text-sm leading-6 text-slate-300">{{ topic.latestReflectionSnippet }}</blockquote>
+    <blockquote v-if="topic.latestReflectionSnippet" class="mt-6 break-words border-l-2 border-accent pl-3 text-sm leading-6 text-slate-300">{{ topic.latestReflectionSnippet }}</blockquote>
     <div class="mt-6 border-t border-border pt-4"><button type="button" class="min-h-11 rounded text-sm text-trash hover:underline" :disabled="pending" @click="emit('delete')">{{ t('topics.delete') }}</button></div>
   </aside>
 </template>

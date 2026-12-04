@@ -20,6 +20,6 @@ const topics = useTopicsStore()
       </nav>
       <p class="mt-auto hidden pt-8 text-xs leading-5 text-slate-500 lg:block">{{ $t('map.sidebarNote') }}</p>
     </aside>
-    <main class="min-w-0 flex-1"><slot /></main>
+    <main class="min-w-0 flex-1"><SessionsRecoveryBanner /><slot /></main>
   </div>
 </template>

@@ -1,6 +1,6 @@
 # Frontend architecture
 
-Authentication, plan onboarding and first-topic creation now use this architecture. Session, dump and reflection pages remain prototypes: their sample data, local clocks, inline text and scoped CSS are not the pattern for new features. Global middleware restores identity once, protects application routes and requires a server-backed plan selection before entry. It does not start a focus session automatically.
+Authentication, plan onboarding, topic management, the map and the session workspace use this architecture. Session notes, brain dumps and reflections are connected to the backend through feature composables. Global middleware restores identity once, protects application routes and requires a server-backed plan selection before entry. It does not start a focus session automatically.
 
 ## Dependency direction
 
@@ -52,7 +52,7 @@ Strict TypeScript and the no-explicit-any lint rule cover application code. Date
 
 Translate normalized error kinds; do not display raw exception messages by default. Field messages need an intentional mapping to translated validation messages. Cancellation is not a user-visible error. Do not retry start/stop/reflection mutations automatically.
 
-The active session has one store snapshot. Derive the visible clock from the backend's net focus time and the time since that snapshot was observed, never from independently accumulated interval ticks. Pause/resume/stop responses replace the snapshot. Refresh after reconnect or visibility changes when the session screen is implemented. No polling starts simply by importing a composable.
+The active session has one store snapshot. Derive the visible clock from the backend's net focus time and the time since that snapshot was observed, never from independently accumulated interval ticks. Pause/resume/stop responses replace the snapshot. Refresh after reconnect or visibility changes; the mounted workspace also reconciles every 15 seconds. No polling starts simply by importing a composable.
 
 Use loaded flags and explicit invalidation instead of treating empty arrays as unloaded. Reset account-scoped stores on identity changes and logout. Guard late responses against replacing newer account/session state. User preferences returned by the backend are distinct from local presentation preferences such as locale.
 
@@ -68,7 +68,7 @@ Run `npm run check` from `apps/web` for lint, strict type checking and focused u
 
 ## Next stage
 
-Authentication/onboarding, topic management and the map are implemented. The map has automatic layout, session-weighted nodes, zoom/pan, fit-to-map and keyboard/list selection, along with topic editing/deletion and parent/connection management. Next decide the active-session flows, then dumps/reflections and settings/progression/history. Before wiring a screen, agree its loading/empty/error states, keyboard behavior, mobile layout, route contract and refresh recovery. Session routes must ultimately identify a session rather than only a topic. Profile collection and Business session duration are deferred to Settings and session start respectively. Password recovery, email verification and backend login throttling remain separate backend/product work before public launch.
+Authentication/onboarding, topic management and the map are implemented. The map has automatic layout, session-weighted nodes, zoom/pan, fit-to-map and keyboard/list selection, along with topic editing/deletion and parent/connection management. Session notes, dumps, reflections and session-start progression suggestions are implemented. Next plan settings and session history. Before wiring a screen, agree its loading/empty/error states, keyboard behavior, mobile layout, route contract and refresh recovery. Session routes identify a session; legacy topic-only routes redirect to topic selection. Profile collection is deferred to Settings; Business duration is entered at session start. Password recovery, email verification and backend login throttling remain separate backend/product work before public launch.
 
 ## Topic graph
 
@@ -87,3 +87,16 @@ Custom appearance uses Tailwind. The single global `@xyflow/vue/base.css` import
 `TopicForm`, `ConnectionForm` and `TopicDetails` render the workflows; they do not call repositories. All new text and error states use i18n. `UiDialog` uses native modal dialogs for background inertness, keyboard behavior and focus restoration. Pending operations prevent accidental dismissal/navigation, while sign-out/session-expiry navigation remains allowed.
 
 Topic deletion requires typing its captured name and explicitly explains permanent removal of all associated sessions (including an active session), reflections, dumps and connections. The frontend reconciles backend cascades only after success: direct children become top-level, affected edges disappear, the deleted active-session snapshot is cleared, stale selection is removed and account totals refresh. A failed totals refresh is a separate nonblocking warning, not a false deletion failure. Already-missing delete targets are treated as removed so a retry after an uncertain response is safe. Connection removal does not alter hierarchy or study history.
+
+
+## Session workspace
+
+`/sessions/:sessionId` provides one mounted workspace to notes, dump and reflection child routes. `useSessionWorkspace` owns lifecycle changes, reconciled server timing and serialized note writes; child composables use its typed injection contract. Finishing includes the latest notes, invalidates topic totals and opens reflection. An already-ended session cannot accept new notes: any remaining local draft stays visible for copying. Reaching the target does not stop the clock. Pauses exclude focused time and the backend automatically saves after 30 paused minutes.
+
+`useSessionStart` checks for an existing active session before starting. Growth plans keep the current target unless the user accepts an eligible suggestion; Business requires a whole-minute duration from 1 to 1440. A lost start response triggers active-session discovery rather than an automatic second POST. The map banner links back to an active or paused session.
+
+Notes autosave after 800ms; concurrent edits survive an earlier response. Drafts are scoped to account/session in tab-local sessionStorage and cleared on sign-out or authentication expiry. On refresh, differing notes/reflections require an explicit restore/discard choice. Storage failures show a warning for notes. Generation and request guards reject obsolete account/read responses. Mutations are never retried automatically. Reflection submission requires a successful initial lookup and at least 11 trimmed characters; a conflict requires reloading before retry. Optional ratings omit unset values because the backend rejects null.
+
+Brain dumps display only saved thoughts; trashed content remains hidden. An unsent dump stays in this tab, submission failures preserve it, and permanent removal of a saved thought requires confirmation. Music is optional and loads only after an explicit action, using validated HTTPS YouTube or SoundCloud URLs; the player survives child-route navigation. All styling uses Tailwind and all interface text uses i18n.
+
+Verification includes note-response races, account isolation, start-response recovery, route/target validation and music-source validation. An isolated real API/browser check covers start, note persistence through refresh, frozen paused time, saved/trashed dumps, resume, finish, reflection and updated map totals. History and recovery links for older ended sessions remain future screen work.

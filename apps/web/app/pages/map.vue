@@ -4,11 +4,13 @@ import TopicGraph from '../components/topics/TopicGraph.client.vue'
 import type { Topic, Edge } from '../types/domain/models'
 import type { TopicInput, EdgeInput } from '../types/api/contracts'
 import { useAuthStore } from '../stores/auth.store'
+import { useSessionStart } from '../composables/sessions/useSessionStart'
 definePageMeta({ layout: 'default' })
 const { t } = useI18n()
 useHead({ title: () => `${t('navigation.map')} · lockedIn` })
 const map = useTopicMap()
 const account = useAuthStore()
+const sessionStart = useSessionStart()
 const { topics, selected, connections, loading, saving, error, actionError, notice, createOpen, syncWarning, load, select, create } = map
 const heading = ref<HTMLElement | null>(null), confirmation = ref('')
 type Dialog = { kind: 'edit' | 'delete' | 'connect'; topic: Topic } | { kind: 'disconnect'; edge: Edge; from: string; to: string }
@@ -57,8 +59,9 @@ onMounted(load)
         <ClientOnly><TopicGraph :topics="topics" :connections="connections" :selected-id="selected?.id ?? null" @select="select" /><template #fallback><p role="status" class="flex min-h-[360px] items-center justify-center rounded-xl border border-border text-slate-400">{{ t('map.graph.loading') }}</p></template></ClientOnly>
         <p class="mt-4 text-sm text-slate-400">{{ t('map.selectHint') }}</p>
       </section>
-      <TopicsTopicDetails v-if="selected" :topic="selected" :topics="topics" :connections="connections" :pending="saving" @edit="open('edit')" @connect="open('connect')" @delete="open('delete')" @close="select(null)" @select="select" @disconnect="removeConnection" />
+      <TopicsTopicDetails v-if="selected" :topic="selected" :topics="topics" :connections="connections" :pending="saving" @start="sessionStart.open(selected)" @edit="open('edit')" @connect="open('connect')" @delete="open('delete')" @close="select(null)" @select="select" @disconnect="removeConnection" />
     </div>
+    <SessionsStartDialog :start="sessionStart" />
     <UiDialog v-if="dialog" :title="dialog.kind === 'edit' ? t('topics.editTitle', { topic: dialog.topic.label }) : dialog.kind === 'delete' ? t('topics.deleteTitle', { topic: dialog.topic.label }) : dialog.kind === 'connect' ? t('topics.connectTitle', { topic: dialog.topic.label }) : t('topics.disconnectTitle')" :pending="saving" @cancel="close">
       <TopicsTopicForm v-if="dialog.kind === 'edit'" :key="dialog.topic.id" :topic="dialog.topic" :topics="topics" :pending="saving" :error="actionError" @submit="save" @cancel="close" />
       <TopicsConnectionForm v-else-if="dialog.kind === 'connect'" :topic="dialog.topic" :topics="topics" :connections="connections" :pending="saving" :error="actionError" @submit="connect" @cancel="close" />

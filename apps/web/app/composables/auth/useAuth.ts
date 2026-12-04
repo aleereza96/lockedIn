@@ -6,13 +6,14 @@ import { useSessionsStore } from '../../stores/sessions.store'
 import { usePreferencesStore } from '../../stores/preferences.store'
 import type { AuthDto, LoginInput, RegisterInput } from '../../types/api/contracts'
 import { ApiError } from '../../utils/api/errors'
+import { clearSessionDrafts } from '../../utils/sessions/drafts'
 
 export function useAuth() {
   const api = useAuthApi(), runtime = useNuxtApp().$authRuntime
   const store = useAuthStore()
   const topics = useTopicsStore(), sessions = useSessionsStore(), preferences = usePreferencesStore()
   const expired = useState<boolean>('auth:expired', () => false)
-  function clear() { store.reset(); topics.reset(); sessions.reset(); preferences.reset() }
+  function clear() { clearSessionDrafts(store.user?.id); store.reset(); topics.reset(); sessions.reset(); preferences.reset() }
   async function authenticate(request: () => Promise<AuthDto>) {
     if (store.pending) return false
     clear(); store.pending = true; expired.value = false

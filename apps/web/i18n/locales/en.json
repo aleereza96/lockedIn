@@ -196,5 +196,96 @@
       "parentLegend": "Parent → child",
       "connectionLegend": "Directed connection"
     }
+  },
+  "session": {
+    "title": "Focus session",
+    "backMap": "Back to map",
+    "running": "Locked in",
+    "paused": "Paused",
+    "finished": "Session saved",
+    "goal": "Target: {duration}",
+    "focusTime": "Focused time",
+    "missing": "This session is no longer available.",
+    "autoSaved": "This session was saved automatically after a long pause. Your recorded work is still here.",
+    "goalHit": "You reached your target. Take a moment to reflect.",
+    "completed": "Your session is saved. Every bit of focused work counts.",
+    "pauseLimit": "Paused time does not count toward your target. After 30 minutes paused, the session is saved automatically.",
+    "navigation": "Session sections",
+    "pause": "Pause",
+    "resume": "Resume",
+    "end": "Finish and reflect",
+    "start": {
+      "title": "Focus on {topic}",
+      "action": "Start session",
+      "alreadyActive": "You already have an active session. Return to it before starting another.",
+      "minutes": "Session length in minutes",
+      "durationHint": "Choose a whole number from 1 to 1440 minutes.",
+      "durationError": "Enter a whole number from 1 to 1440.",
+      "target": "Your target is {duration}.",
+      "suggestion": "Try a little longer this time: {duration}. Leave this unchecked to keep your current target.",
+      "hint": "The timer keeps running until you pause or finish. Reaching your target does not stop the session."
+    },
+    "recovery": {
+      "active": "You have a session in progress.",
+      "paused": "Your session is paused.",
+      "return": "Return to session",
+      "failed": "We couldn’t check for an active session.",
+      "review": "Review your last session",
+      "saved": "Your last session is saved and ready for reflection."
+    },
+    "notes": {
+      "title": "Session notes",
+      "placeholder": "Work through what you’re learning here…",
+      "saving": "Saving notes…",
+      "unsaved": "Notes not yet saved",
+      "saved": "Notes saved",
+      "recovered": "This tab has an unsent notes draft. Restore it, or keep the notes saved on the server.",
+      "restore": "Restore draft",
+      "useServer": "Keep saved version",
+      "endedDraft": "These latest notes were not saved before the session ended. They remain in this tab; copy them if you want to keep them elsewhere.",
+      "storageFailed": "This browser couldn’t keep a recovery draft. Save your notes before closing this tab."
+    },
+    "dump": {
+      "title": "Brain dump",
+      "hint": "Park a thought and return to your work. Saved thoughts stay here; trashed thoughts are hidden after submission.",
+      "prompt": "What’s on your mind?",
+      "save": "Save for later",
+      "trash": "Trash it",
+      "saved": "Thought saved for later.",
+      "trashed": "Thought parked and hidden.",
+      "savedTitle": "Saved thoughts",
+      "empty": "No saved thoughts yet.",
+      "refresh": "Refresh saved thoughts",
+      "endedDraft": "This thought was not submitted before the session ended. You can still copy it.",
+      "remove": "Remove saved thought",
+      "removeTitle": "Remove this saved thought?",
+      "removeHint": "This permanently removes the saved thought. Your session and notes stay."
+    },
+    "reflection": {
+      "title": "Reflection",
+      "active": "Finish the session before saving a reflection.",
+      "hint": "What changed in your understanding? A small observation is enough.",
+      "prompt": "In your own words",
+      "length": "Write at least 11 characters to save.",
+      "rating": "How was your focus? (optional)",
+      "ratings": {
+        "0": "Struggled",
+        "1": "Okay",
+        "2": "Deep focus"
+      },
+      "noRating": "Leave unrated",
+      "save": "Save reflection and return to map",
+      "conflict": "A reflection already exists for this session. Reload to review it; your draft has been kept.",
+      "reload": "Reload saved reflection",
+      "recovered": "This tab has an unsaved reflection draft. Restore it, or keep the saved version."
+    },
+    "music": {
+      "title": "Music (optional)",
+      "privacy": "Loading a player connects to YouTube or SoundCloud. Nothing loads until you choose a link.",
+      "player": "Session music player",
+      "url": "YouTube or SoundCloud link",
+      "load": "Load player",
+      "invalid": "Use a valid HTTPS YouTube video or SoundCloud track link."
+    }
   }
 }

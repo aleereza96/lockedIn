@@ -1,0 +1,69 @@
+# Frontend architecture
+
+This foundation prepares the application for screen-by-screen development. Existing pages are prototypes: their sample data, local clocks, inline text and scoped CSS are not the pattern for new features. No global authentication guard or automatic session request is enabled yet, so the prototypes remain accessible while their flows are designed.
+
+## Dependency direction
+
+```text
+page / feature component
+  -> feature composable (workflow)
+     -> namespaced API composable -> repository -> API client -> /api
+     -> namespaced Pinia store (shared state)
+```
+
+- Pages read route parameters and compose a screen. Components render props, collect input and emit actions.
+- Feature composables coordinate requests, shared state and invalidation. Call them in setup; do not capture Nuxt context after an await.
+- API composables expose a repository namespace, without duplicating endpoint implementations.
+- Repositories define endpoint paths, request/response types and model mappings. They never navigate or mutate a store.
+- The API client unwraps envelopes, normalizes errors, supports cancellation and disables automatic retries. Mutation retries need an explicit endpoint-specific idempotency decision.
+- Stores own serializable shared state and synchronous state changes. They do not import repositories or make requests. Keep form inputs and modal state local unless another screen must share them.
+
+## Directories and naming
+
+| Directory | Convention |
+| --- | --- |
+| `app/components/ui` | Small Tailwind primitives (`UiButton`, `UiField`, `UiAlert`); receive translated text through props/slots |
+| `app/components/{auth,topics,sessions,reflections,dumps,layout}` | Components grouped by function; add other feature folders when needed |
+| `app/composables/api` | `useApi`, `useAuthApi`, `useTopicsApi`, etc. |
+| `app/composables/{auth,topics,sessions}` | Feature workflows, separate from endpoint access |
+| `app/stores` | Pinia namespaces: auth, topics, sessions, preferences |
+| `app/repositories` | One factory per public API resource, assembled per Nuxt request |
+| `app/types/api` | Wire contracts matching the backend |
+| `app/types/domain` | Frontend models; currently aliases where no mapping is needed |
+| `app/utils` | Pure helpers, including API normalization and session time calculation |
+| `app/middleware` | Opt-in route guards once routing behavior is agreed |
+| `i18n/locales` | Namespaced translation messages; English is the initial locale |
+
+Use explicit imports for nested composables and stores instead of relying on recursive auto-import magic. Nuxt prefixes component names by folder; `ui/UiButton.vue` resolves as `UiButton`.
+
+## Authentication and request isolation
+
+The Nuxt `/api` bridge exchanges login/register responses for a host-only HttpOnly, SameSite=Lax session cookie. It strips bearer tokens from browser responses and injects the cookie token into upstream requests. Requests use no-store responses; client cookies and arbitrary authorization headers are not passed upstream. Cross-origin mutations are rejected. HTTPS requests receive Secure cookies; production must serve HTTPS and preserve correct proxy scheme/origin information.
+
+The Nuxt API plugin creates a client and repository collection per app/request, using request-aware fetch during SSR. Do not create module-level user state, stores or authenticated repository singletons. Browser storage must not hold bearer tokens. There is no refresh-token endpoint: a 401 expires the local authentication state; reauthentication is a screen-flow decision. Cookie lifetime currently follows the browser session while backend token expiry remains authoritative.
+
+Call login/register/logout from the browser: an internal SSR login response does not automatically forward its Set-Cookie header to the outer page response. SSR may restore an existing identity using `me`.
+
+## Types, errors and data freshness
+
+Strict TypeScript and the no-explicit-any lint rule cover application code. Dates remain ISO strings in wire contracts and Pinia state to preserve SSR serialization. Repository types do not prove that a remote response is valid: the transport validates envelopes and critical authentication boundaries, and feature-specific runtime validators can be added as screens are connected.
+
+Translate normalized error kinds; do not display raw exception messages by default. Field messages need an intentional mapping to translated validation messages. Cancellation is not a user-visible error. Do not retry start/stop/reflection mutations automatically.
+
+The active session has one store snapshot. Derive the visible clock from the backend's net focus time and the time since that snapshot was observed, never from independently accumulated interval ticks. Pause/resume/stop responses replace the snapshot. Refresh after reconnect or visibility changes when the session screen is implemented. No polling starts simply by importing a composable.
+
+Use loaded flags and explicit invalidation instead of treating empty arrays as unloaded. Reset account-scoped stores on identity changes and logout. Guard late responses against replacing newer account/session state. User preferences returned by the backend are distinct from local presentation preferences such as locale.
+
+## Styling and localization
+
+Tailwind is the styling system; no component framework is installed. Shared color, spacing, typography and radius tokens live in `app/assets/css/main.css`. Prefer reusable components over copied utility strings. Use custom CSS only for behavior that utilities do not express cleanly, and keep it small. Existing prototype styles will be migrated when each screen is redesigned.
+
+New template text, aria labels, form errors and empty states must use i18n keys grouped by feature. Keep user-generated content unchanged. Format dates/numbers/plurals with locale-aware helpers, and never build sentences by concatenating translated fragments. The initial locale is English without URL prefixes; adding languages, RTL layout and a language selector are later product decisions.
+
+## Verification
+
+Run `npm run check` from `apps/web` for lint, strict type checking and focused unit tests. Run `npm run build` for production integration. Tests cover behavior at the API boundary, state isolation and clock derivation; add browser workflow tests as real screens replace prototypes. ESLint prevents direct transport/repository imports in screens and stores.
+
+## Next stage
+
+Decide and implement screens in order: authentication/onboarding, topics/map, active session/dumps/reflection, then settings/progression/history. Before wiring a screen, agree its loading/empty/error states, keyboard behavior, mobile layout, route contract and refresh recovery. Session routes must ultimately identify a session rather than only a topic. Screen migration includes replacing hardcoded text and large scoped styles; this architecture change does not declare those screens complete.

@@ -147,7 +147,8 @@ function togglePause() {
   if (isPaused.value) {
     // Resume
     if (pauseStart !== null) {
-      pauses[pauses.length - 1].resumedAt = Date.now()
+      const lastPause = pauses.at(-1)
+      if (lastPause) lastPause.resumedAt = Date.now()
       pauseStart = null
     }
     isPaused.value = false

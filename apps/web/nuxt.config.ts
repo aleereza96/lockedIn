@@ -9,7 +9,15 @@ export default defineNuxtConfig({
 		apiBase: 'http://localhost:3001',
 		public: { apiBase: '/api' }
 	},
-	modules: ['@pinia/nuxt'],
+	modules: ['@pinia/nuxt', '@nuxtjs/i18n'],
+	typescript: { strict: true },
+	i18n: {
+		defaultLocale: 'en',
+		strategy: 'no_prefix',
+		detectBrowserLanguage: false,
+		locales: [{ code: 'en', language: 'en-US', file: 'en.json' }],
+		vueI18n: './i18n.config.ts',
+	},
 	css: ['~/assets/css/main.css'],
 
 	vite: {

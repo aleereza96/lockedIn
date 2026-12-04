@@ -1,75 +1,18 @@
-# Nuxt Minimal Starter
+# lockedIn web
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Nuxt, Vue, Pinia, Tailwind and Nuxt i18n. Start with the [architecture guide](docs/architecture.md) for directory conventions, layer responsibilities, authentication and the screen migration plan.
 
-## Setup
-
-Make sure to install dependencies:
-
-```bash
-# npm
-npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
+```sh
+npm ci
 npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
 ```
 
-## Production
+The development server runs on `http://localhost:3000`. Requests go through the same-origin `/api` bridge to `NUXT_API_BASE` (default `http://localhost:3001`). Use `NUXT_API_BASE` for the upstream backend, not a public token or browser-exposed backend URL.
 
-Build the application for production:
-
-```bash
-# npm
+```sh
+npm run check
 npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
-```
-
-Locally preview production build:
-
-```bash
-# npm
 npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
 ```
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+The current pages remain prototypes. The shared architecture is ready for connecting screens individually; sample data, large scoped styles and hardcoded page text are migrated with each screen.

@@ -1,0 +1,5 @@
+{
+  "common": { "save": "Save", "cancel": "Cancel", "retry": "Try again", "loading": "Loading…", "delete": "Delete", "close": "Close" },
+  "navigation": { "map": "Map", "settings": "Settings", "topics": "Topics" },
+  "errors": { "validation": "Check the information you entered.", "unauthenticated": "Please sign in again.", "forbidden": "You do not have access to this action.", "not-found": "This item could not be found.", "conflict": "This action conflicts with the current state. Refresh and try again.", "unavailable": "We could not connect. Please try again.", "cancelled": "Request cancelled.", "unexpected": "Something went wrong. Please try again." }
+}

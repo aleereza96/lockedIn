@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useTopicsStore } from '../stores/topics.store'
 const topics = useTopicsStore()
+const route = useRoute()
 </script>
 <template>
   <div class="min-h-dvh bg-bg lg:flex">
@@ -9,8 +10,9 @@ const topics = useTopicsStore()
         <NuxtLink to="/map" class="inline-flex min-h-11 items-center rounded font-mono text-sm tracking-widest text-white">lockedIn</NuxtLink>
         <div class="lg:mt-4"><AuthAccountMenu /></div>
       </div>
-      <nav :aria-label="$t('navigation.main')" class="mt-4 flex gap-2 lg:block">
-        <NuxtLink to="/map" class="flex min-h-11 items-center rounded-md bg-accent-soft px-3 text-sm text-accent">{{ $t('navigation.map') }}</NuxtLink>
+      <nav :aria-label="$t('navigation.main')" class="mt-4 flex flex-wrap gap-2 lg:block">
+        <NuxtLink to="/map" :aria-current="route.path === '/map' ? 'page' : undefined" class="flex min-h-11 items-center rounded-md px-3 text-sm" :class="route.path === '/map' ? 'bg-accent-soft text-accent' : 'text-slate-300 hover:bg-surface-raise'">{{ $t('navigation.map') }}</NuxtLink>
+        <NuxtLink to="/history" :aria-current="route.path === '/history' ? 'page' : undefined" class="flex min-h-11 items-center rounded-md px-3 text-sm" :class="route.path === '/history' ? 'bg-accent-soft text-accent' : 'text-slate-300 hover:bg-surface-raise'">{{ $t('navigation.history') }}</NuxtLink>
       </nav>
       <nav v-if="topics.items.length" :aria-label="$t('navigation.topics')" class="mt-8 hidden min-h-0 overflow-y-auto lg:block">
         <h2 class="mb-3 text-xs font-medium uppercase tracking-widest text-slate-400">{{ $t('navigation.topics') }}</h2>

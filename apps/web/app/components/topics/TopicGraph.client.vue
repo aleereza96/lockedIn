@@ -15,10 +15,10 @@ const graph = computed(() => buildTopicGraph(props.topics, props.connections))
 const nodes = computed(() => graph.value.nodes.map(node => ({ ...node, selected: Number(node.id) === props.selectedId })))
 const edges = computed<FlowEdge[]>(() => {
   const labels = new Map(props.topics.map(topic => [String(topic.id), topic.label]))
-  return graph.value.connections.map(edge => ({ ...edge, type: 'default', sourceHandle: 'out', targetHandle: 'in',
-    ariaLabel: t('map.graph.connectionLabel', { from: labels.get(edge.source), to: labels.get(edge.target) }),
-    markerEnd: { type: MarkerType.ArrowClosed, width: 18, height: 18, color: '#687089' },
-    style: { stroke: '#687089', strokeWidth: 1.5 }, selectable: false, deletable: false, focusable: false, reconnectable: false }))
+  return graph.value.connections.map(edge => ({ ...edge, type: 'default', sourceHandle: edge.kind === 'parent' ? 'parent-out' : 'out', targetHandle: edge.kind === 'parent' ? 'parent-in' : 'in',
+    ariaLabel: t(edge.kind === 'parent' ? 'map.graph.parentLabel' : 'map.graph.connectionLabel', { from: labels.get(edge.source), to: labels.get(edge.target) }),
+    markerEnd: { type: MarkerType.ArrowClosed, width: 18, height: 18, color: edge.kind === 'parent' ? '#687089' : '#9B8EF4' },
+    style: { stroke: edge.kind === 'parent' ? '#687089' : '#9B8EF4', strokeWidth: 1.5, strokeDasharray: edge.kind === 'parent' ? '6 5' : undefined }, selectable: false, deletable: false, focusable: false, reconnectable: false }))
 })
 const fitOptions: FitViewOptions<TopicGraphNode> = { padding: '8%', maxZoom: 1, duration: 0 }
 function fit() { return flow.fitView(fitOptions) }
@@ -53,6 +53,7 @@ const ariaLabels = computed(() => ({
         <button type="button" class="min-h-11 rounded-md px-3 text-xs text-slate-300 hover:bg-surface-raise hover:text-white" @click="fit">{{ t('map.graph.fit') }}</button>
       </div>
     </div>
+    <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-400"><span class="inline-flex items-center gap-2"><span class="w-7 border-t-2 border-dashed border-slate-500" aria-hidden="true" />{{ t('map.graph.parentLegend') }}</span><span class="inline-flex items-center gap-2"><span class="w-7 border-t-2 border-accent" aria-hidden="true" />{{ t('map.graph.connectionLegend') }}</span></div>
     <p class="text-xs leading-5 text-slate-400">{{ t('map.graph.sizeHint') }} {{ t('map.graph.panHint') }}</p>
     <details class="rounded-lg border border-border bg-surface/40 text-sm">
       <summary class="cursor-pointer rounded-lg px-4 py-3 text-slate-300">{{ t('map.graph.list') }}</summary>

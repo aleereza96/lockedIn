@@ -12,9 +12,12 @@ export function topicDiameter(sessionCount: number): number {
 export function buildTopicGraph(topics: readonly Topic[], edges: readonly Edge[]): { nodes: TopicGraphNode[]; connections: TopicGraphConnection[] } {
   const ordered = [...topics].sort((a, b) => a.id - b.id)
   const ids = new Set(ordered.map(topic => topic.id))
-  const connections = edges.filter(edge => ids.has(edge.fromTopicId) && ids.has(edge.toTopicId) && edge.fromTopicId !== edge.toTopicId)
+  const connections: TopicGraphConnection[] = edges.filter(edge => ids.has(edge.fromTopicId) && ids.has(edge.toTopicId) && edge.fromTopicId !== edge.toTopicId)
     .sort((a, b) => a.id - b.id)
-    .map(edge => ({ id: `connection-${edge.id}`, source: String(edge.fromTopicId), target: String(edge.toTopicId) }))
+    .map(edge => ({ id: `connection-${edge.id}`, source: String(edge.fromTopicId), target: String(edge.toTopicId), kind: 'connection' }))
+  for (const topic of ordered) if (topic.parentId !== null && topic.parentId !== topic.id && ids.has(topic.parentId)) {
+    connections.push({ id: `parent-${topic.id}`, source: String(topic.parentId), target: String(topic.id), kind: 'parent' })
+  }
   if (!ordered.length) return { nodes: [], connections: [] }
   const nodes: TopicGraphNode[] = ordered.map(topic => {
     const diameter = topicDiameter(topic.sessionCount), width = Math.max(176, diameter), height = diameter + 72

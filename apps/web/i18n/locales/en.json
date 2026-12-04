@@ -12,7 +12,8 @@
     "settings": "Settings",
     "topics": "Topics",
     "main": "Main navigation",
-    "history": "History"
+    "history": "History",
+    "progress": "Progress"
   },
   "errors": {
     "validation": "Check the information you entered.",
@@ -355,5 +356,37 @@
       "stay": "Stay here",
       "discard": "Discard and leave"
     }
+  },
+  "progress": {
+    "title": "Your progress",
+    "hint": "Completed and saved sessions across your current topics. Active sessions are excluded. Times use MM:SS or H:MM:SS.",
+    "metrics": {
+      "focus": "Total focused time",
+      "sessions": "Sessions saved",
+      "average": "Average focused time",
+      "topics": "Topics studied"
+    },
+    "targetTitle": "Your next target",
+    "currentTarget": "Current target",
+    "customTarget": "Choose at session start",
+    "recentAverage": "Average of up to 5 recent sessions",
+    "suggested": "Suggested target",
+    "targetHint": "Suggestions are optional. Choose a topic on the map to start; a new target applies only when you accept it at session start.",
+    "settings": "Manage progression preferences",
+    "byTopic": "Focus by topic",
+    "empty": "Your progress will appear after you finish your first session.",
+    "topicSessions": "Sessions: {count}",
+    "history": "Explore session history",
+    "reasons": {
+      "no_plan": "Choose a way of working to get started.",
+      "disabled": "Target suggestions are turned off for your current preferences.",
+      "active_session": "Finish your active session before choosing your next target.",
+      "insufficient_history": "Keep showing up. A few more sessions will help shape your next target.",
+      "recent_sessions_short": "Keep your current target while you build a steady rhythm.",
+      "ceiling_reached": "You have reached the current target limit.",
+      "ready": "You are ready to try a longer session, if you want to.",
+      "unknown": "Start from a topic to choose your next session target."
+    },
+    "refresh": "Refresh progress"
   }
 }

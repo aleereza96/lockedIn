@@ -2,9 +2,13 @@
 
 The admin UI lives in `apps/admin` and runs on Node.js 22. It uses the lockedIn API and the same account credentials as the main web app.
 
-## Run locally
+## Run with Docker Compose
 
-1. Start the lockedIn stack by following the [repository setup](../../README.md). The API listens on port 3001 by default.
+After completing the [repository setup](../../README.md), run `docker compose up --build -d admin` from the repository root. Compose starts the admin service and its API dependencies. Open [the admin UI](http://127.0.0.1:3002). Set `ADMIN_PORT` in the root `.env` to change the published loopback port.
+
+## Run directly with Node.js
+
+1. Start the API. It listens on port 3001 by default.
 2. Register the account you want to use. For a first administrator, follow the [administrator provisioning instructions](../api/README.md#provision-the-first-administrator).
 3. Run the admin server from the repository root.
 

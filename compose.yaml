@@ -136,6 +136,30 @@ services:
     restart: unless-stopped
     init: true
 
+  admin:
+    build:
+      context: ./apps/admin
+    environment:
+      ADMIN_API_URL: http://api:3001/api
+    ports:
+      - '127.0.0.1:${ADMIN_PORT:-3002}:3002'
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "Promise.all(['/','/api/health'].map(path=>fetch('http://127.0.0.1:3002'+path))).then(results=>process.exit(results.every(r=>r.ok)?0:1)).catch(()=>process.exit(1))"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    init: true
+
 volumes:
   postgres-data:
   redis-data:

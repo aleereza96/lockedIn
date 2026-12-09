@@ -15,19 +15,20 @@ docker compose up --build -d
 ```
 
 - Web: http://localhost:3000
+- Admin: http://127.0.0.1:3002
 - API documentation: http://localhost:3001/docs
 - API health: http://localhost:3001/api/health
 - Web also forwards `/api/*` to the API inside the Compose network, so browser code can use the same origin.
 
 The UI currently contains prototype screens; starting the containers does not complete the pending UI/API integration.
 
-Startup order is PostgreSQL readiness → Liquibase update → idempotent default-plan seed → API readiness (database and Redis) → web. Redis starts alongside PostgreSQL. Liquibase and the seed job exit with code 0 when successful; that is expected. If either fails, the API and web do not start.
+Startup order is PostgreSQL readiness → Liquibase update → idempotent default-plan seed → API readiness (database and Redis) → web and admin. Redis starts alongside PostgreSQL. Liquibase and the seed job exit with code 0 when successful; that is expected. If either fails, the API and web do not start.
 
 API and web use multi-stage builds and run as non-root users. Only the application outputs and runtime dependencies are included in their final images. Changelogs are mounted read-only into the pinned Liquibase 4.33.0 image, which includes the PostgreSQL driver.
 
 ## Admin panel
 
-With the API running, use `npm run dev:admin` from the repository root and open [lockedIn Admin](http://127.0.0.1:3002). See the [admin setup guide](apps/admin/README.md) for account provisioning, permissions, and API configuration.
+Docker Compose starts [lockedIn Admin](http://127.0.0.1:3002) alongside the web app. To build or update just the admin service and start its dependencies, run `docker compose up --build -d admin`. See the [admin setup guide](apps/admin/README.md) for account provisioning, permissions, and API configuration.
 
 ## Everyday commands
 
@@ -38,7 +39,7 @@ docker compose up --build -d
 docker compose down
 ```
 
-PostgreSQL and Redis retain their data in project-scoped named volumes across `down` and subsequent startup. Host ports bind to loopback; change `WEB_PORT`, `API_PORT`, `DB_PORT`, and `REDIS_PORT` in the root `.env` to avoid conflicts. The root `.env` configures Compose; `apps/api/.env` is used only when running the API directly on the host.
+PostgreSQL and Redis retain their data in project-scoped named volumes across `down` and subsequent startup. Host ports bind to loopback; change `WEB_PORT`, `API_PORT`, `ADMIN_PORT`, `DB_PORT`, and `REDIS_PORT` in the root `.env` to avoid conflicts. The root `.env` configures Compose; `apps/api/.env` is used only when running the API directly on the host.
 
 ## Schema versioning
 

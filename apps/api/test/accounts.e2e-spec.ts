@@ -322,6 +322,67 @@ describe('Accounts and plans API', () => {
 				.displayName
 		).toBe('Customized Growth')
 	})
+	it('gates admin user profile and role metadata independently', async () => {
+		const role = await source.getRepository(Role).findOneByOrFail({
+			name: 'test-admin'
+		})
+		const permissionRepository = source.getRepository(Permission)
+		const permissions = await permissionRepository.save([
+			{
+				slug: 'admin.users.read',
+				description: 'Find users',
+				active: true
+			},
+			{
+				slug: 'admin.roles.read',
+				description: 'Read roles',
+				active: false
+			},
+			{
+				slug: 'admin.profiles.read',
+				description: 'Read profiles',
+				active: false
+			}
+		])
+		await source
+			.createQueryBuilder()
+			.relation(Role, 'permissions')
+			.of(role.id)
+			.add(permissions.map(({ id }) => id))
+
+		const readDetail = async () => {
+			const response = await api()
+				.get(`/admin/users/${userId}`)
+				.auth(token, { type: 'bearer' })
+				.expect(200)
+			return response.body.payload
+		}
+		const usersOnly = await readDetail()
+		expect(usersOnly.username).toBe('learner')
+		expect(usersOnly).not.toHaveProperty('profileId')
+		expect(usersOnly).not.toHaveProperty('roles')
+
+		await permissionRepository.update(permissions[1].id, { active: true })
+		const withRoles = await readDetail()
+		expect(withRoles.roles).toEqual([{ id: String(role.id), name: role.name }])
+		expect(withRoles).not.toHaveProperty('profileId')
+
+		await permissionRepository.update(permissions[1].id, { active: false })
+		await permissionRepository.update(permissions[2].id, { active: true })
+		const withProfile = await readDetail()
+		const user = await source
+			.getRepository(User)
+			.findOneByOrFail({ id: userId })
+		expect(withProfile.profileId).toBe(user.profileId)
+		expect(withProfile).not.toHaveProperty('roles')
+
+		const me = await api()
+			.get('/auth/me')
+			.auth(token, { type: 'bearer' })
+			.expect(200)
+		expect(me.body.payload).not.toHaveProperty('profileId')
+		expect(me.body.payload).not.toHaveProperty('roles')
+	})
 	it('keeps tokens valid across username changes and revokes only the logged-out token', async () => {
 		const second = await api()
 			.post('/auth/login')

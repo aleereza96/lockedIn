@@ -3,6 +3,7 @@ import {
 	Post,
 	Body,
 	Param,
+	Request,
 	Delete,
 	Put,
 	UsePipes,
@@ -11,6 +12,8 @@ import {
 import { CreateUserDto } from './dto/create-user.dto'
 import { UpdateUserDto } from './dto/update-user.dto'
 import { UserResponseDto } from './dto/user-response.dto'
+import { AdminUserDetailDto } from './dto/admin-user-detail.dto'
+import { User } from './entities/user.entity'
 import {
 	ApiBody,
 	ApiOperation,
@@ -67,10 +70,13 @@ export class UsersController {
 	@Get(':id')
 	@Permissions('admin.users.read')
 	@ApiOperation({ description: 'Get user by id' })
-	@ApiGlobalResponse(UserResponseDto)
+	@ApiGlobalResponse(AdminUserDetailDto)
 	@ApiParam({ name: 'id', type: 'number', description: 'User ID' })
-	findOne(@Param('id') id: string): Promise<UserResponseDto> {
-		return this.userService.findOne(+id)
+	findOne(
+		@Param('id') id: string,
+		@Request() req: { user: User }
+	): Promise<AdminUserDetailDto> {
+		return this.userService.findOne(+id, req.user)
 	}
 
 	@Put(':id')

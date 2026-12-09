@@ -8,12 +8,14 @@ import { CreateUserDto } from './dto/create-user.dto'
 import { UpdateUserDto } from './dto/update-user.dto'
 import { UsersRepository } from './users.repository'
 import { UserResponseDto } from './dto/user-response.dto'
+import { AdminUserDetailDto } from './dto/admin-user-detail.dto'
 import { UserMapper } from './users.mapper'
 import { HashHelper } from '../../common/helpers/hash.helper'
 import { PaginationRequest } from '../../common/interfaces/pagination.interface'
 import { Pagination } from '../../common/helpers/pagination.helper'
 import { User } from './entities/user.entity'
 import { Profile } from '../profile/profile.entity'
+import { hasPermissions } from '../permissions/has-permissions'
 @Injectable()
 export class UsersService {
 	constructor(
@@ -60,10 +62,20 @@ export class UsersService {
 			users.map((user) => this.mapper.toDto(user))
 		)
 	}
-	async findOne(id: number): Promise<UserResponseDto> {
+	async findOne(id: number, reader?: User): Promise<AdminUserDetailDto> {
 		const user = await this.findEntityById(id)
 		if (!user) throw new NotFoundException('User Not Found!')
-		return this.mapper.toDto(user)
+		const detail: AdminUserDetailDto = this.mapper.toDto(user)
+		if (hasPermissions(reader, ['admin.profiles.read'])) {
+			detail.profileId = user.profileId
+		}
+		if (hasPermissions(reader, ['admin.roles.read'])) {
+			detail.roles = user.roles.map(({ id, name }) => ({
+				id: String(id),
+				name
+			}))
+		}
+		return detail
 	}
 	findEntityById(id: number): Promise<User | null> {
 		return this.userRepository.findOne({

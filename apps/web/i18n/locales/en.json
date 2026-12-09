@@ -191,7 +191,7 @@
       "zoomOut": "Zoom out",
       "fit": "Fit map",
       "sizeHint": "Larger dots represent more sessions.",
-      "panHint": "Drag the background to explore. Use the zoom buttons or pinch to zoom.",
+      "panHint": "Drag a topic to move it, or drag the background to pan.",
       "list": "Browse topics as a list",
       "keyboardHint": "Use Tab to focus a topic and Enter or Space to select it.",
       "connectionHint": "A connection between topics.",

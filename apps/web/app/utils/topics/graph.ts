@@ -77,7 +77,6 @@ export function buildTopicGraph(
     width: diameter,
     height: diameter,
     data: { topic: ordered[index]!, diameter, width: diameter, height: diameter },
-    draggable: false,
     connectable: false,
     deletable: false,
     focusable: false,

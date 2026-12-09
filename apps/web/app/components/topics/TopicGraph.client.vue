@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { VueFlow, setupVueFlow } from '@xyflow/vue'
-import type { Edge as FlowEdge, FitViewOptions } from '@xyflow/vue'
+import type { Edge as FlowEdge, FitViewOptions, NodeDragEvent, XYPosition } from '@xyflow/vue'
+import { forceSimulation, forceX, forceY } from 'd3-force'
 import type { Topic, Edge } from '../../types/domain/models'
 import type { TopicGraphNode } from '../../types/topics/graph'
 import { buildTopicGraph } from '../../utils/topics/graph'
@@ -11,8 +12,95 @@ const emit = defineEmits<{ select: [id: number] }>()
 const { t, n } = useI18n()
 const host = ref<HTMLElement | null>(null)
 const flow = setupVueFlow<TopicGraphNode, FlowEdge>()
-const graph = computed<ReturnType<typeof buildTopicGraph>>(previous => buildTopicGraph(props.topics, props.connections, previous?.nodes))
-const nodes = computed(() => graph.value.nodes.map(node => ({ ...node, selected: Number(node.id) === props.selectedId })))
+const graph = shallowRef(buildTopicGraph(props.topics, props.connections))
+const nodes = ref<TopicGraphNode[]>(graph.value.nodes)
+
+interface Neighbor {
+  id: string
+  origin: XYPosition
+  distance: number
+  x: number
+  y: number
+}
+
+let drag: { id: string; move: (position: XYPosition) => void } | undefined
+let stopMotion: (() => void) | undefined
+
+function startDrag({ node }: NodeDragEvent<TopicGraphNode>) {
+  stopMotion?.()
+  const adjacency = new Map<string, string[]>()
+  for (const { source, target } of graph.value.connections) {
+    const outgoing = adjacency.get(source) ?? []
+    outgoing.push(target)
+    adjacency.set(source, outgoing)
+    const incoming = adjacency.get(target) ?? []
+    incoming.push(source)
+    adjacency.set(target, incoming)
+  }
+
+  // Visit each topic once, using its shortest path from the grabbed topic.
+  const distances = new Map([[node.id, 0]])
+  const queue = [node.id]
+  for (const id of queue) {
+    const nextDistance = distances.get(id)! + 1
+    for (const neighbor of adjacency.get(id) ?? []) {
+      if (distances.has(neighbor)) continue
+      distances.set(neighbor, nextDistance)
+      queue.push(neighbor)
+    }
+  }
+  distances.delete(node.id)
+
+  const neighbors: Neighbor[] = nodes.value.flatMap(({ id, position }) => {
+    const distance = distances.get(id)
+    return distance === undefined ? [] : [{ id, distance, origin: { ...position }, ...position }]
+  })
+  const origin = { ...node.position }
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const pullX = forceX<Neighbor>().strength(neighbor => 0.16 / Math.sqrt(neighbor.distance))
+  const pullY = forceY<Neighbor>().strength(neighbor => 0.16 / Math.sqrt(neighbor.distance))
+  const simulation = forceSimulation(neighbors).stop()
+    .force('x', pullX)
+    .force('y', pullY)
+    .alphaDecay(0.1)
+    .alphaMin(0.01)
+    .on('tick', () => {
+      const positions = new Map(neighbors.map(({ id, x, y }) => [id, { x, y }]))
+      nodes.value = nodes.value.map(item => {
+        const position = positions.get(item.id)
+        return position ? { ...item, position } : item
+      })
+    })
+  stopMotion = () => { simulation.stop() }
+  drag = {
+    id: node.id,
+    move(position) {
+      if (reducedMotion || neighbors.length === 0) return
+      const dx = position.x - origin.x
+      const dy = position.y - origin.y
+      pullX.x(neighbor => neighbor.origin.x + dx * 0.55 ** neighbor.distance)
+      pullY.y(neighbor => neighbor.origin.y + dy * 0.55 ** neighbor.distance)
+      simulation.alpha(0.75).restart()
+    },
+  }
+}
+
+function moveDrag({ node }: NodeDragEvent<TopicGraphNode>) {
+  if (drag?.id === node.id) drag.move(node.position)
+}
+
+function endDrag(event: NodeDragEvent<TopicGraphNode>) {
+  moveDrag(event)
+  drag = undefined
+}
+
+watch([() => props.topics, () => props.connections], () => {
+  stopMotion?.()
+  drag = undefined
+  graph.value = buildTopicGraph(props.topics, props.connections, nodes.value)
+  nodes.value = graph.value.nodes
+})
+onScopeDispose(() => stopMotion?.())
 const showLabels = computed(() => flow.getViewport().zoom >= 1.25)
 const edges = computed<FlowEdge[]>(() => {
   const labels = new Map(props.topics.map(topic => [String(topic.id), topic.label]))
@@ -47,7 +135,7 @@ const edges = computed<FlowEdge[]>(() => {
 const fitOptions: FitViewOptions<TopicGraphNode> = { padding: '8%', maxZoom: 1, duration: 0 }
 function fit() { return flow.fitView(fitOptions) }
 function reveal(id: string, keyboard = false) {
-  const node = graph.value.nodes.find(node => node.id === id)
+  const node = nodes.value.find(node => node.id === id)
   if (!node || !host.value || !flow.viewportInitialized.value) return
   const view = flow.getViewport(), { width, height } = node.data
   const left = node.position.x * view.zoom + view.x, top = node.position.y * view.zoom + view.y
@@ -70,7 +158,7 @@ const ariaLabels = computed(() => ({
 <template>
   <div class="grid gap-4">
     <div ref="host" class="topic-map relative h-[min(68dvh,760px)] min-h-[360px] overflow-hidden rounded-xl border border-border bg-bg" role="region" :aria-label="t('map.graphLabel')">
-      <VueFlow :nodes="nodes" :edges="edges" color-mode="dark" :nodes-draggable="false" :nodes-connectable="false" :nodes-focusable="false" :edges-focusable="false" :elevate-edges-on-select="false" :edges-reconnectable="false" :elements-selectable="false" :delete-key-code="null" :zoom-on-scroll="false" :zoom-on-pinch="true" :prevent-scrolling="false" :min-zoom="0.1" :max-zoom="2" fit-view :fit-view-options="fitOptions" :aria-label-config="ariaLabels" :style="{ '--xy-background-color': 'var(--color-bg)' }">
+      <VueFlow v-model:nodes="nodes" :edges="edges" color-mode="dark" :select-nodes-on-drag="false" :nodes-connectable="false" :nodes-focusable="false" :edges-focusable="false" :elevate-edges-on-select="false" :edges-reconnectable="false" :elements-selectable="false" :delete-key-code="null" :zoom-on-scroll="false" :zoom-on-pinch="true" :prevent-scrolling="false" :min-zoom="0.1" :max-zoom="2" fit-view :fit-view-options="fitOptions" :aria-label-config="ariaLabels" :style="{ '--xy-background-color': 'var(--color-bg)' }" @node-drag-start="startDrag" @node-drag="moveDrag" @node-drag-stop="endDrag">
         <template #node-topic="node"><TopicNode :data="node.data" :selected="selectedId === node.data.topic.id" :show-label="showLabels" @select="emit('select', node.data.topic.id)" @focus="reveal(node.id, true)" /></template>
       </VueFlow>
       <div class="absolute top-3 right-3 z-10 flex items-center gap-1 rounded-lg border border-border bg-surface/90 p-1" role="group" :aria-label="t('map.graph.controls')">

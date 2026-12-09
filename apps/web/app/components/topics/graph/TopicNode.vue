@@ -15,7 +15,7 @@ function onFocus(event: FocusEvent) {
     <Handle id="in" type="target" :position="Position.Left" :is-connectable="false" aria-hidden="true" class="topic-handle" />
     <button
       type="button"
-      class="group nodrag nopan pointer-events-auto absolute top-1/2 left-1/2 grid min-h-8 min-w-8 -translate-1/2 place-items-center rounded-full focus-visible:outline-none"
+      class="group nopan pointer-events-auto cursor-grab active:cursor-grabbing absolute top-1/2 left-1/2 grid min-h-8 min-w-8 -translate-1/2 place-items-center rounded-full focus-visible:outline-none"
       :aria-label="t('map.graph.topicLabel', { topic: data.topic.label, count: n(data.topic.sessionCount) }, data.topic.sessionCount)"
       :aria-pressed="selected"
       :style="{ width: `${data.diameter}px`, height: `${data.diameter}px` }"

@@ -33,12 +33,19 @@ label { font-weight: 600; }
 .account { margin-top: auto; display: grid; gap: .65rem; overflow-wrap: anywhere; }
 .workspace-main { width: 100%; max-width: 84rem; padding: clamp(1rem, 4vw, 3rem); }
 .muted { color: #51635a; }
-.feedback { color: #9b2727; }
-.feedback:empty { display: none; }
+.feedback, .error { color: #9b2727; }
+.feedback:empty, .error:empty { display: none; }
 .button-secondary { color: #15523e; background: white; border-color: #b9c5bd; }
 .button-danger { color: #962a2a; background: #fff4f2; border-color: #efc7bf; }
 .section-content, .field { display: grid; gap: .75rem; }
-.toolbar, .pager, .actions, .form-actions, .catalog-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.toolbar, .pager, .actions, .search { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.panel .toolbar, .pager { margin-block: .65rem; }
+button[aria-pressed="true"] { background: #e9f3e9; border-color: #176149; }
+td small { display: block; margin-top: .2rem; }
+dialog form, dialog label { display: grid; gap: .45rem; }
+dialog form { gap: .85rem; }
+dialog label.checkbox { display: flex; align-items: center; }
+dialog .actions { justify-content: flex-end; }
 .table-wrap { overflow-x: auto; background: white; border: 1px solid #dbe3db; border-radius: .7rem; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
 th, td { padding: .75rem; border-bottom: 1px solid #e6ebe5; }

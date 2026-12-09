@@ -85,12 +85,11 @@ export function createAdminServer(apiUrl = 'http://127.0.0.1:3001/api') {
       return
     }
 
-    res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
     const [file, contentType] = asset
     if (contentType === 'text/html') {
       res.setHeader(
         'Content-Security-Policy',
-        "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+        "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
       )
     }
     try {

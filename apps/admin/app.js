@@ -78,7 +78,7 @@ function showSignIn(message = '') {
         submit.disabled = false
       }
     }
-  }, el('label', { for: 'username' }, 'Username'), username,
+  }, el('label', { for: 'username' }, 'Username or email'), username,
   el('label', { for: 'password' }, 'Password'), password, feedback, submit)
   app.replaceChildren(el('main', { class: 'sign-in' }, el('section', { class: 'sign-in-card' },
     el('div', { class: 'wordmark' }, 'lockedIn'), el('h1', {}, 'Admin sign in'), form)))
@@ -123,7 +123,7 @@ async function showAdmin() {
     content.replaceChildren()
     await screen[selected.render](content, selected.id, { api, can, el, report })
   } catch (error) {
-    content.replaceChildren()
+    if (!content.hasChildNodes() || content.textContent === 'Loading…') content.replaceChildren()
     report(error)
   } finally {
     content.setAttribute('aria-busy', 'false')

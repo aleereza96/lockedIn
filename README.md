@@ -25,6 +25,10 @@ Startup order is PostgreSQL readiness → Liquibase update → idempotent defaul
 
 API and web use multi-stage builds and run as non-root users. Only the application outputs and runtime dependencies are included in their final images. Changelogs are mounted read-only into the pinned Liquibase 4.33.0 image, which includes the PostgreSQL driver.
 
+## Admin panel
+
+With the API running, use `npm run dev:admin` from the repository root and open [lockedIn Admin](http://127.0.0.1:3002). See the [admin setup guide](apps/admin/README.md) for account provisioning, permissions, and API configuration.
+
 ## Everyday commands
 
 ```sh

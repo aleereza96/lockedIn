@@ -8,18 +8,23 @@ function expectSeparated(nodes: ReturnType<typeof buildTopicGraph>['nodes']) {
     const a = nodes[i]!
     expect(Number.isFinite(a.position.x) && Number.isFinite(a.position.y)).toBe(true)
     for (const b of nodes.slice(i + 1)) {
-      const overlap = a.position.x < b.position.x + b.data.width && a.position.x + a.data.width > b.position.x && a.position.y < b.position.y + b.data.height && a.position.y + a.data.height > b.position.y
-      expect(overlap, `Overlapping nodes ${a.id} and ${b.id}`).toBe(false)
+      const radiusA = a.data.diameter / 2
+      const radiusB = b.data.diameter / 2
+      const dx = a.position.x + radiusA - b.position.x - radiusB
+      const dy = a.position.y + radiusA - b.position.y - radiusB
+      expect(Math.hypot(dx, dy), `Overlapping nodes ${a.id} and ${b.id}`).toBeGreaterThanOrEqual(radiusA + radiusB)
     }
   }
 }
 describe('session-based topic size', () => {
-  it('grows sublinearly and caps frequently studied topics', () => {
-    expect(topicDiameter(0)).toBe(80)
-    expect(topicDiameter(1)).toBeGreaterThan(topicDiameter(0))
-    expect(topicDiameter(25)).toBeGreaterThan(topicDiameter(4))
-    expect(topicDiameter(1_000_000)).toBe(200)
-    expect(topicDiameter(-1)).toBe(80); expect(topicDiameter(Number.NaN)).toBe(80)
+  it('sizes topics relative to the most studied topic and compresses the difference', () => {
+    expect(topicDiameter(0, 0)).toBe(12)
+    expect(topicDiameter(1, 25)).toBeGreaterThan(topicDiameter(0, 25))
+    expect(topicDiameter(25, 100)).toBe(30)
+    expect(topicDiameter(25, 100)).toBeLessThan(topicDiameter(25, 25))
+    expect(topicDiameter(1_000_000, 1_000_000)).toBe(48)
+    expect(topicDiameter(-1, 100)).toBe(12)
+    expect(topicDiameter(Number.NaN, 100)).toBe(12)
   })
   it('uses session count rather than selection or total focus duration', () => {
     const a = topic(1, 4), b = { ...topic(2, 4), totalFocusSecs: 100000 }
@@ -39,7 +44,6 @@ describe('automatic graph layout', () => {
     const graph = buildTopicGraph(topics, links)
     expectSeparated(graph.nodes)
     expect(graph.nodes.length).toBe(24)
-    expect(graph.nodes.find(node => node.id === '2')!.position.x).toBeGreaterThan(graph.nodes.find(node => node.id === '1')!.position.x)
   })
   it('accepts directed cycles and preserves edge direction', () => {
     const graph = buildTopicGraph([topic(1), topic(2, 25), topic(3, 80)], [edge(1, 1, 2), edge(2, 2, 3), edge(3, 3, 1)])
@@ -54,8 +58,15 @@ describe('automatic graph layout', () => {
   })
   it('reflows safely after session counts change or topics are removed', () => {
     const topics = [topic(1), topic(2), topic(3)]
-    const grown = buildTopicGraph([{ ...topics[0]!, sessionCount: 100 }, ...topics.slice(1)], [edge(1, 1, 2), edge(2, 2, 3)])
-    expectSeparated(grown.nodes); expect(grown.nodes[0]!.data.diameter).toBe(200)
+    const links = [edge(1, 1, 2), edge(2, 2, 3)]
+    const original = buildTopicGraph(topics, links)
+    const grown = buildTopicGraph([{ ...topics[0]!, sessionCount: 100 }, ...topics.slice(1)], links, original.nodes)
+    expectSeparated(grown.nodes)
+    expect(grown.nodes[0]!.data.diameter).toBe(48)
+    const previous = original.nodes[0]!
+    const current = grown.nodes[0]!
+    const radiusChange = (current.data.diameter - previous.data.diameter) / 2
+    expect(Math.hypot(current.position.x - previous.position.x + radiusChange, current.position.y - previous.position.y + radiusChange)).toBeLessThan(30)
     const reduced = buildTopicGraph(topics.slice(0, 1), [edge(1, 1, 2)])
     expect(reduced.nodes).toHaveLength(1); expect(reduced.connections).toEqual([])
   })

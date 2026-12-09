@@ -190,15 +190,15 @@
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
       "fit": "Fit map",
-      "sizeHint": "More completed or saved sessions make a topic\u2019s circle grow.",
+      "sizeHint": "Larger dots represent more sessions.",
       "panHint": "Drag the background to explore. Use the zoom buttons or pinch to zoom.",
       "list": "Browse topics as a list",
       "keyboardHint": "Use Tab to focus a topic and Enter or Space to select it.",
       "connectionHint": "A connection between topics.",
       "connectionLabel": "{from} to {to}",
       "parentLabel": "{from} is the parent of {to}",
-      "parentLegend": "Parent \u2192 child",
-      "connectionLegend": "Directed connection"
+      "parentLegend": "Parent link",
+      "connectionLegend": "Topic connection"
     }
   },
   "session": {

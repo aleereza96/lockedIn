@@ -3,7 +3,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   nuxtApp.hook('app:mounted', () => {
     void navigator.serviceWorker.register('/sw.js').catch((error: unknown) => {
-      console.warn('lockedIn could not enable its offline screen.', error)
+      console.warn('intenti could not enable its offline screen.', error)
     })
   })
 })

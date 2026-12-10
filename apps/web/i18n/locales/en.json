@@ -47,7 +47,7 @@
     "registerAction": "Create account",
     "submitting": "Please wait\u2026",
     "haveAccount": "Already have an account?",
-    "needAccount": "New to lockedIn?",
+    "needAccount": "New to intenti?",
     "invalidCredentials": "Username/email or password is incorrect.",
     "registrationConflict": "We couldn\u2019t create an account with those details. Try signing in or choose another username or email.",
     "expired": "Your session has ended. Sign in again to continue.",

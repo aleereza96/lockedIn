@@ -10,7 +10,7 @@ const workspace = useSessionWorkspace(id), account = useAuthStore(), route = use
 provide(sessionWorkspaceKey, workspace)
 const { session, topic, loading, error, syncError, active, busy, elapsed, recovered, dirty } = workspace
 const { t } = useI18n()
-useHead({ title: () => `${topic.value?.label ?? t('session.title')} · lockedIn` })
+useHead({ title: () => `${topic.value?.label ?? t('session.title')} · intenti` })
 onBeforeRouteLeave(async () => { if (!account.authenticated) return true; if (busy.value) return false; if (dirty.value && active.value) await workspace.saveNotes(); return true })
 </script>
 <template>

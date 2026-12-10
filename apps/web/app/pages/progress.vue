@@ -3,7 +3,7 @@ import { useProgressOverview } from '../composables/progress/useProgressOverview
 import { clockText } from '../utils/sessions/session'
 const { summary, suggestion, loading, error, ranked, load } = useProgressOverview()
 const { t, n } = useI18n()
-useHead({ title: () => `${t('progress.title')} · lockedIn` })
+useHead({ title: () => `${t('progress.title')} · intenti` })
 const reason = computed(() => {
   const value = suggestion.value?.reason
   return value && ['no_plan', 'disabled', 'active_session', 'insufficient_history', 'recent_sessions_short', 'ceiling_reached', 'ready'].includes(value) ? `progress.reasons.${value}` : 'progress.reasons.unknown'

@@ -2,7 +2,7 @@
 import { useSessionHistory } from '../composables/history/useSessionHistory'
 definePageMeta({ layout: 'default' })
 const { t, n } = useI18n()
-useHead({ title: () => `${t('history.title')} · lockedIn` })
+useHead({ title: () => `${t('history.title')} · intenti` })
 const { items, labels, page, totalPages, count, search, appliedSearch, loading, loaded, error, labelsFailed, load, find, refresh } = useSessionHistory()
 const searchId = useId()
 </script>

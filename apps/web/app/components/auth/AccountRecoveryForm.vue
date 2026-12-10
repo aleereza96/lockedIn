@@ -3,10 +3,11 @@ import { useAccountRecovery, type AccountRecoveryMode } from '../../composables/
 const props = defineProps<{ mode: AccountRecoveryMode }>()
 const { email, password, confirmation, consumesToken, validToken, pending, success, error, submitted, validation, submit } = useAccountRecovery(props.mode)
 const { t } = useI18n()
-useHead({ title: () => `${t(`accountRecovery.titles.${props.mode}`)} · lockedIn`, meta: [{ name: 'referrer', content: 'no-referrer' }] })
+useHead({ title: () => `${t(`accountRecovery.titles.${props.mode}`)} · intenti`, meta: [{ name: 'referrer', content: 'no-referrer' }] })
 </script>
 <template>
   <section class="w-full max-w-md rounded-xl border border-border bg-surface p-5 sm:p-8">
+    <BrandLogo class="mb-5" />
     <h1 class="text-2xl font-semibold text-white">{{ $t(`accountRecovery.titles.${mode}`) }}</h1>
     <p class="mt-3 text-sm leading-6 text-slate-400">{{ $t(`accountRecovery.hints.${mode}`) }}</p>
     <UiAlert v-if="success" class="mt-5">{{ $t(`accountRecovery.success.${mode}`) }}</UiAlert>

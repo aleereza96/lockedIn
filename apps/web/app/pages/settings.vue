@@ -2,7 +2,7 @@
 import { useAccountSettings } from '../composables/settings/useAccountSettings'
 import { useAuthStore } from '../stores/auth.store'
 const { t } = useI18n(), router = useRouter(), account = useAuthStore()
-useHead({ title: () => `${t('settings.title')} · lockedIn` })
+useHead({ title: () => `${t('settings.title')} · intenti` })
 const settings = useAccountSettings()
 const { form, profileReady, profileLoading, profileSaving, profileError, profileSaved, profileDirty, profileValid, progression, choice, settingsLoading, settingsSaving, settingsError, settingsSaved, settingsDirty, busy, dirty } = settings
 const destination = ref<string | null>(null)

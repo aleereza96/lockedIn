@@ -8,7 +8,7 @@ const route = useRoute()
     <a href="#main-content" class="sr-only fixed left-4 top-4 z-50 rounded-md bg-accent-dark px-4 py-3 text-white focus:not-sr-only">{{ $t('navigation.skip') }}</a>
     <aside class="border-b border-border bg-surface p-4 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:border-r lg:border-b-0 lg:p-5">
       <div class="flex items-center justify-between gap-4 lg:block">
-        <NuxtLink to="/map" class="inline-flex min-h-11 items-center rounded font-mono text-sm tracking-widest text-white">lockedIn</NuxtLink>
+        <NuxtLink to="/map" class="inline-flex min-h-11 items-center rounded"><BrandLogo /></NuxtLink>
         <div class="lg:mt-4"><AuthAccountMenu /></div>
       </div>
       <nav :aria-label="$t('navigation.main')" class="mt-4 flex flex-wrap gap-2 lg:block">

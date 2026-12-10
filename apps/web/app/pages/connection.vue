@@ -19,7 +19,7 @@ definePageMeta({ layout: 'blank' })
 </script>
 <template>
   <section class="w-full max-w-md rounded-xl border border-border bg-surface p-8 text-center">
-    <p class="font-mono text-xs tracking-widest text-slate-400">lockedIn</p>
+    <BrandLogo />
     <h1 class="mt-6 text-2xl font-semibold text-white">{{ $t('connection.title') }}</h1>
     <p class="mt-3 text-sm leading-6 text-slate-400">{{ $t('connection.body') }}</p>
     <UiAlert v-if="failed" tone="error" class="mt-5 text-left">{{ $t('connection.failed') }}</UiAlert>

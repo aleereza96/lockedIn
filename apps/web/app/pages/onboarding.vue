@@ -2,14 +2,14 @@
 import { useOnboarding } from '../composables/onboarding/useOnboarding'
 definePageMeta({ layout: 'blank' })
 const { t } = useI18n()
-useHead({ title: () => `${t('onboarding.title')} · lockedIn` })
+useHead({ title: () => `${t('onboarding.title')} · intenti` })
 const { plans, selectedId, loading, saving, loadError, saveError, load, finish } = useOnboarding()
 onMounted(load)
 </script>
 <template>
   <section class="w-full max-w-lg">
     <header class="mb-8">
-      <div class="flex items-center justify-between gap-5"><span class="font-mono text-xs tracking-widest text-slate-400">lockedIn</span><AuthAccountMenu /></div>
+      <div class="flex items-center justify-between gap-5"><BrandLogo /><AuthAccountMenu /></div>
       <p class="mt-8 font-mono text-xs uppercase tracking-widest text-accent">{{ $t('onboarding.eyebrow') }}</p>
       <h1 class="mt-3 text-3xl font-semibold tracking-tight text-white">{{ $t('onboarding.title') }}</h1>
       <p class="mt-3 text-sm leading-6 text-slate-400">{{ $t('onboarding.subtitle') }}</p>

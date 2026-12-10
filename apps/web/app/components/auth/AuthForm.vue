@@ -14,8 +14,7 @@ async function onSubmit() {
 <template>
   <section class="w-full max-w-md" :aria-labelledby="`${mode}-title`">
     <div class="mb-8 text-center">
-      <span class="mb-4 inline-flex size-10 items-center justify-center rounded-xl border border-accent/30 bg-accent-soft text-lg text-accent" aria-hidden="true">↗</span>
-      <p class="font-mono text-xs tracking-[0.2em] text-slate-400">lockedIn</p>
+      <BrandLogo />
       <h1 :id="`${mode}-title`" class="mt-5 text-3xl font-semibold tracking-tight text-white">{{ $t(registration ? 'auth.registerTitle' : 'auth.loginTitle') }}</h1>
       <p class="mt-3 text-sm leading-6 text-slate-400">{{ $t(registration ? 'auth.registerSubtitle' : 'auth.loginSubtitle') }}</p>
     </div>

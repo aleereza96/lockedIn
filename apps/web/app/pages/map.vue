@@ -7,7 +7,7 @@ import { useAuthStore } from '../stores/auth.store'
 import { useSessionStart } from '../composables/sessions/useSessionStart'
 definePageMeta({ layout: 'default' })
 const { t } = useI18n()
-useHead({ title: () => `${t('navigation.map')} · lockedIn` })
+useHead({ title: () => `${t('navigation.map')} · intenti` })
 const map = useTopicMap()
 const account = useAuthStore()
 const sessionStart = useSessionStart()

@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "lockedIn",
-  "short_name": "lockedIn",
+  "name": "intenti",
+  "short_name": "intenti",
   "description": "Track focus sessions and map what you learn.",
   "lang": "en",
   "start_url": "/",

@@ -26,12 +26,23 @@ export default defineNuxtConfig({
 	app: {
 		head: {
 			title: 'lockedIn',
+			meta: [
+				{ name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+				{ name: 'theme-color', content: '#0B0D11' }
+			],
 			link: [
+				{ rel: 'manifest', href: '/manifest.webmanifest' },
+				{ rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },
 				{
 					rel: 'stylesheet',
 					href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap'
 				}
 			]
 		}
+	},
+	routeRules: {
+		'/sw.js': { headers: { 'cache-control': 'no-cache' } },
+		'/offline.html': { headers: { 'cache-control': 'no-cache' } },
+		'/manifest.webmanifest': { headers: { 'content-type': 'application/manifest+json' } }
 	}
 })

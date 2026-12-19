@@ -1,3 +1,4 @@
+import { uniqueViolation } from '../../common/database/dialect'
 import {
 	BadRequestException,
 	ConflictException,
@@ -99,7 +100,7 @@ export class EdgesService {
 		} catch (error) {
 			if (
 				error instanceof QueryFailedError &&
-				(error.driverError as { code?: string }).code === '23505'
+				uniqueViolation((error.driverError as { code?: string }).code)
 			)
 				throw new ConflictException('This connection already exists')
 			throw error

@@ -1,3 +1,4 @@
+import { writeLock, uniqueViolation } from '../../common/database/dialect'
 import {
 	ConflictException,
 	Injectable,
@@ -112,7 +113,7 @@ export class UsersService {
 			const user = await manager.findOne(User, {
 				where: { id },
 				loadEagerRelations: false,
-				lock: { mode: 'pessimistic_write' }
+				lock: writeLock
 			})
 			if (!user) throw new NotFoundException('User Not Found!')
 			await manager.delete(User, id)
@@ -125,7 +126,7 @@ export class UsersService {
 	private rethrowConflict(error: unknown): never {
 		if (
 			error instanceof QueryFailedError &&
-			(error.driverError as { code?: string }).code === '23505'
+			uniqueViolation((error.driverError as { code?: string }).code)
 		)
 			throw new ConflictException('Username or email is already registered')
 		throw error

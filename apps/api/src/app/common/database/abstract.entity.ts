@@ -1,3 +1,4 @@
+import { desktop, timestamp } from './dialect'
 import {
 	CreateDateColumn,
 	UpdateDateColumn,
@@ -11,8 +12,8 @@ export abstract class AbstractEntity implements AbstractEntityInterface {
 
 	@CreateDateColumn({
 		name: 'created_at',
-		type: 'timestamp with time zone',
-		default: () => 'now()',
+		type: timestamp,
+		default: () => (desktop ? 'CURRENT_TIMESTAMP' : 'now()'),
 		update: false,
 		nullable: false
 	})
@@ -20,8 +21,8 @@ export abstract class AbstractEntity implements AbstractEntityInterface {
 
 	@UpdateDateColumn({
 		name: 'updated_at',
-		type: 'timestamp with time zone',
-		default: () => 'now()',
+		type: timestamp,
+		default: () => (desktop ? 'CURRENT_TIMESTAMP' : 'now()'),
 		onUpdate: 'now()',
 		nullable: false
 	})

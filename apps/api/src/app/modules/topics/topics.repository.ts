@@ -1,3 +1,4 @@
+import { desktop, searchOperator } from '../../common/database/dialect'
 import { Reflection } from '../reflections/entities/reflection.entity'
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { DataSource, EntityManager } from 'typeorm'
@@ -40,7 +41,7 @@ export async function summarizeTopics(
 		.innerJoin('reflection.session', 'session')
 		.innerJoin('session.topic', 'topic')
 		.select('session.topicId', 'topicId')
-		.addSelect('LEFT(reflection.body, 280)', 'snippet')
+		.addSelect('substr(reflection.body, 1, 280)', 'snippet')
 		.distinctOn(['session.topicId'])
 		.where('session.topicId IN (:...ids)', {
 			ids: topics.map((topic) => topic.id)
@@ -56,7 +57,7 @@ export async function summarizeTopics(
 		.addOrderBy('reflection.id', 'DESC')
 		.getRawMany<{ topicId: number; snippet: string }>()
 	const snippets = new Map(
-		reflections.map((row) => [Number(row.topicId), row.snippet])
+		reflections.reverse().map((row) => [Number(row.topicId), row.snippet])
 	)
 	const stats = new Map(rows.map((row) => [Number(row.topicId), row]))
 	return topics.map((topic) =>
@@ -64,7 +65,7 @@ export async function summarizeTopics(
 			sessionCount: Number(stats.get(topic.id)?.sessionCount ?? 0),
 			totalFocusSecs: Number(stats.get(topic.id)?.totalFocusSecs ?? 0),
 			lastStudiedAt: stats.get(topic.id)?.lastStudiedAt
-				? new Date(stats.get(topic.id)!.lastStudiedAt!)
+				? new Date(stats.get(topic.id)!.lastStudiedAt! + (desktop ? 'Z' : ''))
 				: null,
 			latestReflectionSnippet: snippets.get(topic.id) ?? null
 		})
@@ -92,7 +93,9 @@ export class TopicsRepository extends AbstractRepository<Topic> {
 		if (sortBy !== 'id') query.addOrderBy('topic.id', sortOrder)
 		if (userId !== undefined) query.where('topic.userId = :userId', { userId })
 		if (keyword)
-			query.andWhere('topic.label ILIKE :keyword', { keyword: `%${keyword}%` })
+			query.andWhere(`topic.label ${searchOperator} :keyword`, {
+				keyword: `%${keyword}%`
+			})
 		const [topics, count] = await query
 			.skip((page - 1) * limit)
 			.take(limit)

@@ -1,3 +1,4 @@
+import { timestamp, enumType } from '../../../common/database/dialect'
 import { Entity, Index } from 'typeorm'
 import { Column, ManyToOne, OneToMany, OneToOne, JoinColumn } from 'typeorm'
 import { AbstractEntity } from '../../../common/database/abstract.entity'
@@ -29,12 +30,12 @@ export class Session extends AbstractEntity {
 	@Column()
 	topicId: number
 
-	@Column({ name: 'started_at', type: 'timestamp with time zone' })
+	@Column({ name: 'started_at', type: timestamp })
 	startedAt: Date
 
 	@Column({
 		name: 'ended_at',
-		type: 'timestamp with time zone',
+		type: timestamp,
 		nullable: true
 	})
 	endedAt: Date | null
@@ -51,12 +52,16 @@ export class Session extends AbstractEntity {
 	@Column({ name: 'hit_goal', type: 'boolean', default: false })
 	hitGoal: boolean
 
-	@Column({ type: 'enum', enum: SessionStatus, default: SessionStatus.ACTIVE })
+	@Column({
+		type: enumType,
+		enum: SessionStatus,
+		default: SessionStatus.ACTIVE
+	})
 	status: SessionStatus
 
 	@Column({
 		name: 'auto_closed_at',
-		type: 'timestamp with time zone',
+		type: timestamp,
 		nullable: true
 	})
 	autoClosedAt: Date | null

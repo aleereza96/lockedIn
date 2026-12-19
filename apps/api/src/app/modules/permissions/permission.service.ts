@@ -1,3 +1,4 @@
+import { writeLock, uniqueViolation } from '../../common/database/dialect'
 import {
 	ConflictException,
 	Injectable,
@@ -48,7 +49,7 @@ export class PermissionService {
 			return await this.source.transaction(async (manager) => {
 				const item = await manager.findOne(Permission, {
 					where: { id },
-					lock: { mode: 'pessimistic_write' }
+					lock: writeLock
 				})
 				if (!item) throw new NotFoundException('Permission Not Found!')
 				if (dto.slug !== undefined) item.slug = dto.slug
@@ -64,7 +65,7 @@ export class PermissionService {
 		await this.source.transaction(async (manager) => {
 			const item = await manager.findOne(Permission, {
 				where: { id },
-				lock: { mode: 'pessimistic_write' }
+				lock: writeLock
 			})
 			if (!item) throw new NotFoundException('Permission Not Found!')
 			const assigned = await manager
@@ -81,7 +82,7 @@ export class PermissionService {
 	private conflict(error: unknown): never {
 		if (
 			error instanceof QueryFailedError &&
-			(error.driverError as { code?: string }).code === '23505'
+			uniqueViolation((error.driverError as { code?: string }).code)
 		)
 			throw new ConflictException('Permission slug already exists')
 		throw error

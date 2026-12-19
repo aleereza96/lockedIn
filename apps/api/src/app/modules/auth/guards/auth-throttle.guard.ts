@@ -40,8 +40,16 @@ export class AuthThrottleGuard implements CanActivate {
 			)
 				.update(value)
 				.digest('hex')
+			const sqlite = this.source.options.type === 'better-sqlite3'
 			const rows: { attempts: number }[] = await this.source.query(
-				`INSERT INTO auth_rate_limits(key, attempts, expires_at) VALUES ($1, 1, now() + interval '15 minutes') ON CONFLICT (key) DO UPDATE SET attempts = CASE WHEN auth_rate_limits.expires_at <= now() THEN 1 ELSE auth_rate_limits.attempts + 1 END, expires_at = CASE WHEN auth_rate_limits.expires_at <= now() THEN now() + interval '15 minutes' ELSE auth_rate_limits.expires_at END RETURNING attempts`,
+				sqlite
+					? `INSERT INTO auth_rate_limits(key, attempts, expires_at)
+					VALUES (?, 1, datetime('now', '+15 minutes'))
+					ON CONFLICT (key) DO UPDATE SET
+					attempts = CASE WHEN expires_at <= CURRENT_TIMESTAMP THEN 1 ELSE attempts + 1 END,
+					expires_at = CASE WHEN expires_at <= CURRENT_TIMESTAMP THEN excluded.expires_at ELSE expires_at END
+					RETURNING attempts`
+					: `INSERT INTO auth_rate_limits(key, attempts, expires_at) VALUES ($1, 1, now() + interval '15 minutes') ON CONFLICT (key) DO UPDATE SET attempts = CASE WHEN auth_rate_limits.expires_at <= now() THEN 1 ELSE auth_rate_limits.attempts + 1 END, expires_at = CASE WHEN auth_rate_limits.expires_at <= now() THEN now() + interval '15 minutes' ELSE auth_rate_limits.expires_at END RETURNING attempts`,
 				[key]
 			)
 			if (rows[0].attempts > max)
@@ -51,7 +59,7 @@ export class AuthThrottleGuard implements CanActivate {
 				)
 		}
 		await this.source.query(
-			'DELETE FROM auth_rate_limits WHERE expires_at < now()'
+			'DELETE FROM auth_rate_limits WHERE expires_at < CURRENT_TIMESTAMP'
 		)
 		return true
 	}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "lockedIn",
+  "identifier": "dev.lockedin.desktop",
+  "build": {
+    "beforeBuildCommand": "npm run prepare:app",
+    "beforeDevCommand": "npm run prepare:app",
+    "frontendDist": "ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{ "title": "lockedIn", "width": 1180, "height": 800 }],
+    "security": { "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; script-src 'self' 'unsafe-inline'" }
+  },
+  "bundle": { "active": true, "targets": ["app"], "resources": ["runtime/"], "icon": ["icon.png"] }
+}

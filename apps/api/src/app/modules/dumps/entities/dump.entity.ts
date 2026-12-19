@@ -1,3 +1,4 @@
+import { enumType } from '../../../common/database/dialect'
 import { Entity } from 'typeorm'
 import { Column, ManyToOne, JoinColumn } from 'typeorm'
 import { AbstractEntity } from '../../../common/database/abstract.entity'
@@ -26,6 +27,6 @@ export class DumpItem extends AbstractEntity {
 	@Column({ type: 'text' })
 	body: string
 
-	@Column({ type: 'enum', enum: DumpType })
+	@Column({ type: enumType, enum: DumpType })
 	type: DumpType
 }

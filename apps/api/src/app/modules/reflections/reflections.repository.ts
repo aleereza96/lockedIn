@@ -1,3 +1,4 @@
+import { searchOperator } from '../../common/database/dialect'
 import { Injectable } from '@nestjs/common'
 import { DataSource } from 'typeorm'
 import { AbstractRepository } from '../../common/database/abstract.repository'
@@ -27,7 +28,7 @@ export class ReflectionsRepository extends AbstractRepository<Reflection> {
 		if (userId !== undefined)
 			query.andWhere('reflection.userId = :userId', { userId })
 		if (keyword)
-			query.andWhere('reflection.body ILIKE :keyword', {
+			query.andWhere(`reflection.body ${searchOperator} :keyword`, {
 				keyword: `%${keyword}%`
 			})
 		return query

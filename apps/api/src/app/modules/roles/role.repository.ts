@@ -1,3 +1,4 @@
+import { searchOperator } from '../../common/database/dialect'
 import { Injectable } from '@nestjs/common'
 import { DataSource } from 'typeorm'
 import { Role } from './role.entity'
@@ -23,7 +24,9 @@ export class RoleRepository extends AbstractRepository<Role> {
 			.orderBy(`role.${sortBy}`, sortOrder)
 		if (sortBy !== 'id') query.addOrderBy('role.id', sortOrder)
 		if (keyword)
-			query.where('role.name ILIKE :keyword', { keyword: `%${keyword}%` })
+			query.where(`role.name ${searchOperator} :keyword`, {
+				keyword: `%${keyword}%`
+			})
 		return query
 			.skip((page - 1) * limit)
 			.take(limit)

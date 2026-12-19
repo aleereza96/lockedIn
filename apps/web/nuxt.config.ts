@@ -34,7 +34,7 @@ export default defineNuxtConfig({
 				{ name: 'theme-color', content: '#0B0D11' }
 			],
 			link: [
-				{ rel: 'icon', href: '/favicon.ico', sizes: '16x16 32x32 48x48' },
+				{ rel: 'icon', href: '/icons/intenti-favicon.ico', type: 'image/x-icon', sizes: '16x16 32x32 48x48' },
 				{ rel: 'manifest', href: '/manifest.webmanifest' },
 				{ rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },
 				...desktop ? [] : [{

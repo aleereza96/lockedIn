@@ -2,7 +2,7 @@
 
 Focus and learning tracker: Nuxt/Vue frontend, NestJS/TypeORM API, PostgreSQL, Redis, and Liquibase-managed schema changes.
 
-For the standalone macOS app with local NestJS and SQLite, see the [desktop build guide](apps/desktop/README.md).
+For the standalone macOS, Windows and Linux apps with local NestJS and SQLite, see the [desktop build guide](apps/desktop/README.md).
 
 ## Run the whole project with Docker
 

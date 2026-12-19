@@ -1,0 +1,7 @@
+{
+  "bundle": {
+    "targets": ["nsis"],
+    "icon": ["icon.ico"],
+    "windows": { "nsis": { "installMode": "currentUser" } }
+  }
+}

@@ -1,0 +1,117 @@
+name: Desktop
+
+on:
+  pull_request:
+  push:
+    branches: [main, codex/desktop-sqlite]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: Build and test on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-2022, ubuntu-22.04]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            apps/api/package-lock.json
+            apps/web/package-lock.json
+            apps/desktop/package-lock.json
+
+      - name: Install Linux desktop build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libxdo-dev patchelf libfuse2
+
+      - name: Activate the pinned native Rust toolchain
+        working-directory: apps/desktop
+        run: rustc -vV
+
+      - name: Install API dependencies
+        run: npm ci --prefix apps/api
+      - name: Install web dependencies
+        run: npm ci --prefix apps/web
+      - name: Install desktop dependencies
+        run: npm ci --prefix apps/desktop
+
+      - name: Test NestJS
+        run: npm test --prefix apps/api -- --runInBand
+      - name: Check shared Nuxt app
+        run: npm run check --prefix apps/web
+      - name: Build standard web deployment
+        if: runner.os == 'Linux'
+        run: npm run build --prefix apps/web
+
+      - name: Build native packages
+        working-directory: apps/desktop
+        run: npm run build
+
+      - name: Test macOS app runtime and check disk image
+        if: runner.os == 'macOS'
+        working-directory: apps/desktop
+        run: |
+          bundle=src-tauri/target/release/bundle
+          hdiutil verify "$bundle"/dmg/*.dmg
+          app="$bundle/macos/lockedIn.app/Contents"
+          export LOCKEDIN_TEST_RUNTIME="$app/Resources/runtime"
+          export LOCKEDIN_TEST_NODE="$app/MacOS/lockedin-node"
+          node smoke.mjs
+
+      - name: Install and test Windows NSIS package
+        if: runner.os == 'Windows'
+        working-directory: apps/desktop
+        shell: pwsh
+        run: |
+          $installer = Get-Item 'src-tauri/target/release/bundle/nsis/*.exe' -ErrorAction Stop
+          $dest = Join-Path $env:RUNNER_TEMP 'lockedIn'
+          $process = Start-Process -FilePath $installer.FullName -ArgumentList "/S /D=$dest" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Installer failed with $($process.ExitCode)" }
+          $env:LOCKEDIN_TEST_RUNTIME = Join-Path $dest 'runtime'
+          $env:LOCKEDIN_TEST_NODE = Join-Path $dest 'lockedin-node.exe'
+          node smoke.mjs
+
+      - name: Extract and test both Linux packages
+        if: runner.os == 'Linux'
+        working-directory: apps/desktop
+        run: |
+          bundle="$PWD/src-tauri/target/release/bundle"
+          dpkg-deb -x "$bundle"/deb/*.deb "$RUNNER_TEMP/deb"
+          (cd "$RUNNER_TEMP" && "$bundle"/appimage/*.AppImage --appimage-extract >/dev/null)
+          for root in "$RUNNER_TEMP/deb" "$RUNNER_TEMP/squashfs-root"; do
+            runtime=("$root"/usr/lib/*/runtime)
+            export LOCKEDIN_TEST_RUNTIME="${runtime[0]}"
+            export LOCKEDIN_TEST_NODE="$root/usr/bin/lockedin-node"
+            test -x "$LOCKEDIN_TEST_NODE"
+            node smoke.mjs
+          done
+
+      - name: Save tested packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: lockedIn-${{ runner.os }}-${{ runner.arch }}
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+          path: |
+            apps/desktop/src-tauri/target/release/bundle/dmg/*.dmg
+            apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
+            apps/desktop/src-tauri/target/release/bundle/deb/*.deb
+            apps/desktop/src-tauri/target/release/bundle/appimage/*.AppImage

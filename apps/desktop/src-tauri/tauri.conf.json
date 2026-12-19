@@ -12,5 +12,5 @@
     "windows": [{ "title": "lockedIn", "width": 1180, "height": 800 }],
     "security": { "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; script-src 'self' 'unsafe-inline'" }
   },
-  "bundle": { "active": true, "targets": ["app"], "resources": ["runtime/"], "icon": ["icon.png"] }
+  "bundle": { "active": true, "externalBin": ["binaries/lockedin-node"], "resources": ["runtime/"], "icon": ["icon.png"] }
 }

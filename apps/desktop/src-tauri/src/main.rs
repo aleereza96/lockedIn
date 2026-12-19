@@ -1,3 +1,5 @@
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 use serde_json::Value;
 use std::{
     fs,
@@ -14,14 +16,32 @@ struct Backend {
 
 impl Backend {
     fn start(app: &tauri::App) -> io::Result<Self> {
-        let runtime = app.path().resource_dir().map_err(io::Error::other)?.join("runtime");
+        let runtime = app
+            .path()
+            .resource_dir()
+            .map_err(io::Error::other)?
+            .join("runtime");
         let data = app.path().app_data_dir().map_err(io::Error::other)?;
         fs::create_dir_all(&data)?;
-        let mut child = Command::new(runtime.join("node"))
+        let executable = std::env::current_exe()?
+            .with_file_name(format!("lockedin-node{}", std::env::consts::EXE_SUFFIX));
+        let mut command = Command::new(executable);
+        command.env_clear();
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x08000000;
+            command.creation_flags(CREATE_NO_WINDOW);
+            for key in ["SystemRoot", "TEMP", "TMP", "USERPROFILE", "LOCALAPPDATA"] {
+                if let Some(value) = std::env::var_os(key) {
+                    command.env(key, value);
+                }
+            }
+        }
+        let mut child = command
             .current_dir(runtime)
             .args(["sidecar.cjs"])
             .arg(data)
-            .env_clear()
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()?;

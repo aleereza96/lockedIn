@@ -34,7 +34,9 @@ The smoke test creates a temporary database, registers an account, chooses a pla
 1. Push the desktop branch to start the [Desktop workflow](../../.github/workflows/desktop.yml). It also runs on pull requests and pushes to main. Manual dispatch is available once the workflow is on the default branch.
 2. Check each native job independently. Each runs the API tests and web checks, builds release packages and tests packaged Node and SQLite. Linux also builds the ordinary SSR web deployment. macOS verifies the disk image and exercises the app. Windows installs NSIS silently. Linux extracts and tests both formats.
 3. Download the artifacts from the successful jobs within 14 days. Before distribution, open each app on a clean machine, register offline, complete a session, quit, reopen and confirm history. The automated tests exercise the packaged backend without driving the graphical window.
-4. Configure signing, macOS notarization and a separate approved release process before public distribution. This workflow has read-only repository permissions and does not publish releases.
+4. To publish, update the desktop Cargo.toml version and Cargo.lock, commit the changes, then push a matching tag (for example, `git tag v0.2.0` followed by `git push origin v0.2.0`). The tag starts its own three-platform build. Branch pushes, pull requests and manual dispatches never publish.
+
+Only the release job has write permission. After all three tag builds pass, it verifies the tag matches the app version, checks all four installer formats, and publishes the installers and SHA256SUMS to GitHub Releases. Release assets are independent of the 14-day Actions artifacts. The builds are unsigned and macOS notarization is not configured.
 
 ## Local accounts and data
 

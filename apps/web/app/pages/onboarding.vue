@@ -9,8 +9,8 @@ onMounted(load)
 <template>
   <section class="w-full max-w-lg">
     <header class="mb-8">
-      <div class="flex items-center justify-between gap-5"><BrandLogo /><AuthAccountMenu /></div>
-      <p class="mt-8 font-mono text-xs uppercase tracking-widest text-accent">{{ $t('onboarding.eyebrow') }}</p>
+      <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between"><BrandLogo /><AuthAccountMenu /></div>
+      <p class="mt-6 font-mono text-xs uppercase tracking-widest text-accent">{{ $t('onboarding.eyebrow') }}</p>
       <h1 class="mt-3 text-3xl font-semibold tracking-tight text-white">{{ $t('onboarding.title') }}</h1>
       <p class="mt-3 text-sm leading-6 text-slate-400">{{ $t('onboarding.subtitle') }}</p>
     </header>

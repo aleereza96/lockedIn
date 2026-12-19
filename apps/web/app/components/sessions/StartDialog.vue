@@ -6,7 +6,9 @@ const minutes = computed({ get: () => props.start.minutes.value, set: value => {
 const useSuggestion = computed({ get: () => props.start.useSuggestion.value, set: value => { props.start.setSuggestion(value) } })
 </script>
 <template>
-  <UiDialog v-if="start.topic.value" :title="$t('session.start.title', { topic: start.topic.value.label })" :pending="start.pending.value" @cancel="start.close">
+  <UiDialog v-if="start.topic.value"
+    :title="!start.loading.value && start.active.value ? $t('session.start.activeTitle') : $t('session.start.title', { topic: start.topic.value.label })"
+    :pending="start.pending.value" @cancel="start.close">
     <p v-if="start.loading.value" role="status" class="py-6 text-slate-400">{{ $t('common.loading') }}</p>
     <div v-else-if="start.active.value" class="grid gap-5"><UiAlert>{{ $t('session.start.alreadyActive') }}</UiAlert><NuxtLink :to="`/sessions/${start.active.value.id}`" class="rounded-md bg-accent-dark px-4 py-3 text-center text-sm text-white" @click="start.close">{{ $t('session.recovery.return') }}</NuxtLink></div>
     <form v-else class="grid gap-5" :aria-busy="start.pending.value" @submit.prevent="start.start">

@@ -1,8 +1,13 @@
+import { validActivity } from '../utils/progress/activity'
 import type { ApiClient } from '../utils/api/client'
-import type { Page, PaginationQuery, SessionDto, StartSessionInput, StopSessionInput, SessionNotesInput } from '../types/api/contracts'
+import type { ActivityDto, Page, PaginationQuery, SessionDto, StartSessionInput, StopSessionInput, SessionNotesInput } from '../types/api/contracts'
 
 export function createSessionsRepository(api: ApiClient) {
   return {
+    activity: (timeZone: string, signal: AbortSignal) => api.request<ActivityDto>(
+      '/sessions/activity', { query: { timeZone }, signal },
+      (value): value is ActivityDto => validActivity(value, timeZone),
+    ),
     list: (query?: PaginationQuery, signal?: AbortSignal) => api.request<Page<SessionDto>>('/sessions', { query, signal }),
     get: (id: number, signal?: AbortSignal) => api.request<SessionDto>(`/sessions/${id}`, { signal }),
     active: (signal?: AbortSignal) => api.request<SessionDto | null>('/sessions/active-session', { signal }),

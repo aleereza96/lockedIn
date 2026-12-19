@@ -31,3 +31,10 @@ export interface UpdateProfileInput { firstName?: string; lastName?: string; ema
 export interface ProgressionSettingsDto { enabled: boolean; override: boolean | null }
 export interface UpdateProgressionSettingsInput { escalationEnabled: boolean | null }
 export interface ProgressionSuggestionDto { eligible: boolean; suggestedTargetSecs: number | null; currentAverageSecs: number; currentTargetSecs: number | null; reason: string }
+
+export interface ActivityDto {
+  timeZone: string
+  from: string
+  through: string
+  seconds: number[]
+}

@@ -4,6 +4,7 @@ import {
 	Delete,
 	Get,
 	Param,
+	Query,
 	Post,
 	Put,
 	Request,
@@ -11,6 +12,7 @@ import {
 	ValidationPipe
 } from '@nestjs/common'
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger'
+import { ActivityDto, ActivityQueryDto } from './dto/activity.dto'
 import { SessionsService } from './sessions.service'
 import { AdminController } from '../../common/decorators/admin-controller.decorator'
 import { Permissions } from '../permissions/decorators/permissions.decorator'
@@ -77,6 +79,11 @@ export class SessionsController {
 		@PaginationParams() pagination: PaginationRequest
 	) {
 		return this.sessions.findAllByUser(req.user, pagination)
+	}
+	@Get('activity')
+	@ApiGlobalResponse(ActivityDto)
+	activity(@Request() req: { user: User }, @Query() query: ActivityQueryDto) {
+		return this.sessions.activity(req.user, query.timeZone)
 	}
 	@Get(':id')
 	@ApiGlobalResponse(SessionResponseDto)

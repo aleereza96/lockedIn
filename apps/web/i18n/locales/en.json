@@ -11,6 +11,12 @@
     "map": "Map",
     "settings": "Settings",
     "topics": "Topics",
+    "account": "Account",
+    "search": "Search topics",
+    "none": "No matching topics",
+    "clear": "Clear search",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
     "main": "Main navigation",
     "history": "History",
     "progress": "Progress",
@@ -66,6 +72,32 @@
     "title": "We couldn\u2019t connect",
     "body": "We couldn\u2019t check your account. Your sign-in details haven\u2019t been changed. Check your connection and try again.",
     "failed": "Still unable to connect. Please try again in a moment."
+  },
+  "firstSessionGuide": {
+    "skip": "Skip guide",
+    "done": "Done",
+    "viewTopic": "View topic",
+    "topic": {
+      "title": "Add your first topic",
+      "body": "Choose something you want to spend time on, like learning Spanish. Your map tracks your focus sessions by topic."
+    },
+    "start": {
+      "title": "Start your first focus session",
+      "action": "Start session for {topic}",
+      "body": "Open the session setup, review your focus goal, then start when you’re ready."
+    },
+    "focus": {
+      "title": "Focus on your topic",
+      "body": "Use Session notes for what you learn and Brain dump to park distractions. When you’re ready to wrap up, choose Finish and reflect."
+    },
+    "reflect": {
+      "title": "Look back on your session",
+      "body": "Write a short reflection about what you learned, or go back to the map to see your progress."
+    },
+    "progress": {
+      "title": "Your first session is on the map",
+      "body": "See the session count and focus time in your topic details. Your topic grows on the map as you log more sessions."
+    }
   },
   "onboarding": {
     "eyebrow": "Make it your own",
@@ -175,6 +207,9 @@
     "created": "Your topic is saved. Start with one small goal for your next focus session.",
     "selectHint": "Select a topic to see your progress.",
     "graphLabel": "Your topics and their connections",
+    "expand": "Show details",
+    "collapse": "Hide details",
+    "help": "Map guide",
     "topicDetails": "Selected topic details",
     "sessions": "Sessions",
     "focusTime": "Focus time",
@@ -220,6 +255,7 @@
     "end": "Finish and reflect",
     "start": {
       "title": "Focus on {topic}",
+      "activeTitle": "Session already in progress",
       "action": "Start session",
       "alreadyActive": "You already have an active session. Return to it before starting another.",
       "minutes": "Session length in minutes",
@@ -294,6 +330,10 @@
   },
   "history": {
     "title": "Session history",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "backMap": "Back to map",
+    "returnToSession": "Return to session",
     "hint": "Return to your notes, saved thoughts and reflections. Sessions saved automatically after a long pause are here too.",
     "refresh": "Refresh history",
     "searchLabel": "Search topics or session notes",
@@ -361,6 +401,17 @@
   },
   "progress": {
     "title": "Your progress",
+    "activity": {
+      "title": "Daily focus",
+      "hint": "12 weeks · Sessions count toward the day they started in {zone}.",
+      "error": "Daily focus could not be loaded.",
+      "legend": "Minutes",
+      "zero": "0",
+      "short": "Under 15",
+      "medium": "15–29",
+      "long": "30–59",
+      "hour": "60+"
+    },
     "hint": "Completed and saved sessions across your current topics. Active sessions are excluded. Times use MM:SS or H:MM:SS.",
     "metrics": {
       "focus": "Total focused time",

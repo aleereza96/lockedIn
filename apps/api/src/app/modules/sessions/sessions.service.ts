@@ -152,6 +152,27 @@ export class SessionsService {
 				: null
 		})
 	}
+	async activity(user: User, timeZone: string) {
+		await this.closeExpiredForUser(user.id)
+		const through = new Intl.DateTimeFormat('sv-SE', { timeZone }).format(
+			this.clock.now()
+		)
+		// Perform calendar arithmetic on date-only values, independent of server timezone.
+		const first = new Date(through + 'T00:00:00Z')
+		const distance = 11 * 7 + ((first.getUTCDay() + 6) % 7)
+		first.setUTCDate(first.getUTCDate() - distance)
+		const from = first.toISOString().slice(0, 10)
+		const rows = await this.sessions.dailyFocus(
+			user.id,
+			timeZone,
+			from,
+			through
+		)
+		const seconds = Array<number>(distance + 1).fill(0)
+		for (const row of rows) seconds[row.offset] = Number(row.seconds)
+		return { from, through, timeZone, seconds }
+	}
+
 	async findAllByUser(user: User, pagination: PaginationRequest) {
 		await this.getActiveSession(user)
 		const [sessions, count] = await this.sessions.findAllSessionsAndCount(

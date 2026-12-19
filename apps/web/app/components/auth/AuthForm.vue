@@ -12,13 +12,13 @@ async function onSubmit() {
 }
 </script>
 <template>
-  <section class="w-full max-w-md" :aria-labelledby="`${mode}-title`">
-    <div class="mb-8 text-center">
+  <section class="w-full max-w-md rounded-xl border border-border bg-surface p-5 sm:p-8" :aria-labelledby="`${mode}-title`">
+    <div class="mb-6">
       <BrandLogo />
-      <h1 :id="`${mode}-title`" class="mt-5 text-3xl font-semibold tracking-tight text-white">{{ $t(registration ? 'auth.registerTitle' : 'auth.loginTitle') }}</h1>
+      <h1 :id="`${mode}-title`" class="mt-5 text-2xl font-semibold text-white">{{ $t(registration ? 'auth.registerTitle' : 'auth.loginTitle') }}</h1>
       <p class="mt-3 text-sm leading-6 text-slate-400">{{ $t(registration ? 'auth.registerSubtitle' : 'auth.loginSubtitle') }}</p>
     </div>
-    <div class="rounded-xl border border-border bg-surface p-5 shadow-2xl shadow-black/15 sm:p-8">
+    <div>
       <UiAlert v-if="expired && !registration" class="mb-5">{{ $t('auth.expired') }}</UiAlert>
       <form ref="form" novalidate class="grid gap-5" :aria-busy="pending" @submit.prevent="onSubmit">
         <UiField v-slot="field" :label="$t(registration ? 'auth.username' : 'auth.identifier')" :error="fieldError('username')" :hint="registration ? $t('auth.usernameHint') : undefined" required>

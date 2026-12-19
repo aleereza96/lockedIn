@@ -11,6 +11,12 @@ const props = defineProps<{ topics: Topic[]; connections: Edge[]; selectedId: nu
 const emit = defineEmits<{ select: [id: number] }>()
 const { t, n } = useI18n()
 const host = ref<HTMLElement | null>(null)
+const panel = ref<'help' | 'list' | null>(null)
+async function pick(id: number) {
+  panel.value = null
+  await nextTick()
+  emit('select', id)
+}
 const flow = setupVueFlow<TopicGraphNode, FlowEdge>()
 const graph = shallowRef(buildTopicGraph(props.topics, props.connections))
 const nodes = ref<TopicGraphNode[]>(graph.value.nodes)
@@ -148,6 +154,19 @@ watch(
   ([id, initialized]) => { if (id !== null && initialized) reveal(String(id)) },
   { flush: 'post' },
 )
+// The host excludes the toolbar and the visible sheet or side panel.
+// Let Vue Flow measure the new bounds before revealing the selected node.
+onMounted(() => {
+  let frame = 0
+  const observer = new ResizeObserver(() => {
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(() => {
+      if (props.selectedId !== null) reveal(String(props.selectedId))
+    })
+  })
+  if (host.value) observer.observe(host.value)
+  onScopeDispose(() => { observer.disconnect(); cancelAnimationFrame(frame) })
+})
 const ariaLabels = computed(() => ({
   'node.a11yDescription.default': t('map.graph.keyboardHint'),
   'node.a11yDescription.keyboardDisabled': t('map.graph.keyboardHint'),
@@ -156,25 +175,34 @@ const ariaLabels = computed(() => ({
 }))
 </script>
 <template>
-  <div class="grid gap-4">
-    <div ref="host" class="topic-map relative h-[min(68dvh,760px)] min-h-[360px] overflow-hidden rounded-xl border border-border bg-bg" role="region" :aria-label="t('map.graphLabel')">
-      <VueFlow v-model:nodes="nodes" :edges="edges" color-mode="dark" :select-nodes-on-drag="false" :nodes-connectable="false" :nodes-focusable="false" :edges-focusable="false" :elevate-edges-on-select="false" :edges-reconnectable="false" :elements-selectable="false" :delete-key-code="null" :zoom-on-scroll="false" :zoom-on-pinch="true" :prevent-scrolling="false" :min-zoom="0.1" :max-zoom="2" fit-view :fit-view-options="fitOptions" :aria-label-config="ariaLabels" :style="{ '--xy-background-color': 'var(--color-bg)' }" @node-drag-start="startDrag" @node-drag="moveDrag" @node-drag-stop="endDrag">
+  <div class="flex min-h-0 flex-1 flex-col">
+    <div class="flex shrink-0 items-center justify-between gap-2 px-3 text-xs text-muted">
+      <button class="min-h-11 rounded px-1 hover:text-white" @click="panel = 'list'">{{ t('map.graph.list') }}</button>
+      <button class="min-h-11 rounded px-1 hover:text-white" @click="panel = 'help'">{{ t('map.help') }}</button>
+    </div>
+    <div ref="host" class="topic-map relative min-h-0 flex-1 overflow-hidden" role="region" :aria-label="t('map.graphLabel')">
+      <VueFlow v-model:nodes="nodes" :edges="edges" color-mode="dark" :select-nodes-on-drag="false" :nodes-connectable="false" :nodes-focusable="false" :edges-focusable="false" :elevate-edges-on-select="false" :edges-reconnectable="false" :elements-selectable="false" :delete-key-code="null" :zoom-on-scroll="false" :zoom-on-pinch="true" :prevent-scrolling="false" :min-zoom="0.1" :max-zoom="2" fit-view :fit-view-options="fitOptions" :aria-label-config="ariaLabels" :style="{ '--xy-background-color': 'transparent' }" @node-drag-start="startDrag" @node-drag="moveDrag" @node-drag-stop="endDrag">
         <template #node-topic="node"><TopicNode :data="node.data" :selected="selectedId === node.data.topic.id" :show-label="showLabels" @select="emit('select', node.data.topic.id)" @focus="reveal(node.id, true)" /></template>
       </VueFlow>
-      <div class="absolute top-3 right-3 z-10 flex items-center gap-1 rounded-lg border border-border bg-surface/90 p-1" role="group" :aria-label="t('map.graph.controls')">
+    </div>
+    <p v-if="selectedId === null" class="px-3 text-center text-xs text-muted">{{ t('map.selectHint') }}</p>
+    <div class="flex shrink-0 p-3">
+      <div class="flex items-center gap-1 rounded-lg border border-border bg-surface/90 p-1" role="group" :aria-label="t('map.graph.controls')">
         <button type="button" class="flex size-11 items-center justify-center rounded-md text-xl text-slate-300 hover:bg-surface-raise hover:text-white" :aria-label="t('map.graph.zoomIn')" :title="t('map.graph.zoomIn')" @click="flow.zoomIn()">+</button>
         <button type="button" class="flex size-11 items-center justify-center rounded-md text-xl text-slate-300 hover:bg-surface-raise hover:text-white" :aria-label="t('map.graph.zoomOut')" :title="t('map.graph.zoomOut')" @click="flow.zoomOut()">−</button>
         <button type="button" class="min-h-11 rounded-md px-3 text-xs text-slate-300 hover:bg-surface-raise hover:text-white" @click="fit">{{ t('map.graph.fit') }}</button>
       </div>
     </div>
-    <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-400"><span class="inline-flex items-center gap-2"><span class="w-7 border-t-2 border-dashed border-dim" aria-hidden="true" />{{ t('map.graph.parentLegend') }}</span><span class="inline-flex items-center gap-2"><span class="w-7 border-t-2 border-dim" aria-hidden="true" />{{ t('map.graph.connectionLegend') }}</span></div>
-    <p class="text-xs leading-5 text-slate-400">{{ t('map.graph.sizeHint') }} {{ t('map.graph.panHint') }}</p>
-    <details class="rounded-lg border border-border bg-surface/40 text-sm">
-      <summary class="cursor-pointer rounded-lg px-4 py-3 text-slate-300">{{ t('map.graph.list') }}</summary>
-      <ul class="grid gap-1 p-2 sm:grid-cols-2">
-        <li v-for="topic in topics" :key="topic.id"><button type="button" class="flex min-h-11 w-full items-center justify-between gap-3 rounded-md px-3 text-left hover:bg-surface-raise" :class="selectedId === topic.id ? 'bg-accent-soft text-white' : 'text-slate-400'" :aria-pressed="selectedId === topic.id" @click="emit('select', topic.id)"><span class="min-w-0 break-words">{{ topic.label }}</span><span class="shrink-0 font-mono text-xs">{{ n(topic.sessionCount) }}</span></button></li>
+    <UiDialog v-if="panel === 'help'" :title="t('map.help')" @cancel="panel = null">
+      <div class="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-400"><span class="inline-flex items-center gap-2"><span class="w-7 border-t-2 border-dashed border-dim" aria-hidden="true" />{{ t('map.graph.parentLegend') }}</span><span class="inline-flex items-center gap-2"><span class="w-7 border-t-2 border-dim" aria-hidden="true" />{{ t('map.graph.connectionLegend') }}</span></div>
+      <p class="text-xs leading-5 text-slate-400">{{ t('map.graph.sizeHint') }} {{ t('map.graph.panHint') }}</p>
+      <p class="mt-2 text-xs text-muted">{{ t('map.graph.keyboardHint') }}</p>
+    </UiDialog>
+    <UiDialog v-if="panel === 'list'" :title="t('map.graph.list')" @cancel="panel = null">
+      <ul class="grid grid-cols-1 gap-1 p-2 sm:grid-cols-2">
+        <li v-for="topic in topics" :key="topic.id" class="min-w-0"><button type="button" class="flex min-h-11 w-full items-center justify-between gap-3 rounded-md px-3 text-left hover:bg-surface-raise" :class="selectedId === topic.id ? 'bg-accent-soft text-white' : 'text-slate-400'" :aria-pressed="selectedId === topic.id" @click="pick(topic.id)"><span class="min-w-0 [overflow-wrap:anywhere]">{{ topic.label }}</span><span class="shrink-0 font-mono text-xs">{{ n(topic.sessionCount) }}</span></button></li>
       </ul>
-    </details>
+    </UiDialog>
   </div>
 </template>
 

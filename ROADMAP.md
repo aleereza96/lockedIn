@@ -6,63 +6,72 @@ intenti connects focused work with a searchable record of what people learned, d
 
 ## Proposed releases
 
-Priority indicates importance. Release order also accounts for related work. Source links are P0 and ship alongside organisation features in release 2.
+**The closer users get to doing their actual work, the quieter the interface should become.**
 
-| Rank | Priority | Feature | Expected value | Effort |
-| --- | --- | --- | --- | --- |
-| 1 | P0 | Knowledge library | Very high | Medium |
-| 2 | P0 | Save and download notes | High | Low |
-| 3 | P0 | Unfinished sessions | High | Low |
-| 4 | P0 | Source links | High | Low |
-| 5 | P1 | Projects | Very high | Medium–high |
-| 6 | P1 | Visual statistics | High | Medium |
-| 7 | P1 | File attachments | High | Medium–high |
-| 8 | P1 | Map redesign | High | High |
-| 9 | P2 | AI retrospective insights | Very high | High |
-| 10 | P2 | Optional weekly score | Medium | Medium |
-| 11 | P2 | Growth plans | High | High |
-| 12 | P3 | Badges and milestones | Medium | Medium |
-| 13 | P3 | Shared sessions and accountability groups | Medium | Very high |
+The knowledge library remains the highest priority. Plan native data handling alongside the feature work so users can keep their records across releases.
 
-### Release 1 — Find past work
+| Release | Priority | Focus | Features |
+| --- | --- | --- | --- |
+| 1 | P0 | Knowledge accessibility | Library, search, bookmarks, downloads, unfinished sessions and source links |
+| 2 | P1 | Organisation and identity | Projects and the minimal celestial Map |
+| 3 | P1, P2 for scoring | Understanding and storage | Visual statistics, optional weekly score, file attachments, backup and restore |
+| 4 | P1 planning | Connectivity | Cross-device sync, managed storage and an optional subscription |
+| 5 | P2 | Intelligence | Retrospective AI insights, growth plans and semantic search |
+| Backlog | P3 | Social and engagement | Shared sessions, accountability groups and optional milestones |
+
+### Release 1 — Knowledge accessibility
 
 - Browse and search notes, braindumps and reflections without opening a session or topic. Filter by type, topic and date. Link back to the original session.
 - Bookmark important entries and download individual notes in a portable format such as Markdown.
 - Separate unfinished sessions in history. Keep their notes, reflections and heatmap activity. Try a distinct colour plus a non-colour cue for days with unfinished work.
+- Attach source URLs to session notes. Show titles and favicons when available and make sources searchable in the library.
 
 **Check** whether someone can find and download a thought from last month without remembering its topic.
 
-### Release 2 — Organise work
+### Release 2 — Organisation and identity
 
-- Attach source URLs to session notes. Show titles and favicons when available and make sources searchable in the library.
 - Let users optionally group sessions by project. A topic describes the subject, such as typography. A project describes the outcome, such as a portfolio redesign. Skip workspaces, boards and subtasks.
-- Attach images, PDFs and documents to notes and reflections. Define file size and storage limits before offering hosted storage.
+- Apply the [minimal celestial visual identity](VISUAL_IDENTITY.md) to the existing Map graph. Follow the [selected mockup](design-plans/map-minimal-celestial.png) for the quiet background, warm stars, fine connections and violet selection ring. Preserve graph behaviour and keep the activity heatmap separate.
+- Let focus time gently brighten topic stars. Test how project context helps users understand relationships without adding clutter.
 
-**Check** whether someone can reopen a project and find its sessions, sources and files together.
+**Check** whether people can reopen a project, find a familiar topic and start work quickly, even on a crowded Map.
 
-### Release 3 — Understand progress
+### Release 3 — Understanding and storage
 
 - Visualise time by topic and project, consistency, focus by time of day and quality trends. Give each chart a specific question to answer.
-- Prototype the [personal constellation concept](VISUAL_IDENTITY.md) for the **Map**. Topics become stars, sessions add light and relationships form constellations. Test whether people can still find a topic and start work quickly. Keep the activity heatmap separate.
 - Offer an opt-in weekly score based on focus and session quality. Explain the calculation, handle missing ratings explicitly and avoid rewarding long hours or penalising rest days.
+- Attach images, PDFs and documents to notes and reflections. Define file size and storage limits before offering hosted storage.
+- Provide manual local backup and restore for sessions, written entries, relationships and attached files.
 
-**Check** whether people can identify a useful pattern and understand how their own records support it.
+**Check** whether people can identify a useful pattern and restore their records and attachments on a fresh installation.
 
-### Release 4 — Review and plan
+### Release 4 — Connectivity
+
+- Sync across devices, including changes made offline. Offer managed attachment storage and recovery of earlier versions.
+- Test an optional subscription for managed services. Keep local records editable and exportable after cancellation.
+
+**Check** whether someone can edit a note offline on two devices, reconcile both edits and recover a deleted file.
+
+### Release 5 — Intelligence
 
 - Offer retrospective AI analysis of sessions, notes and reflections. Surface recurring distractions, relationships between notes and patterns in focus. Link observations to supporting entries. Let users choose what to include.
 - Start growth plans with manual goals, target hours or sessions and project milestones. Validate demand before adding personalised suggestions or adaptive plans.
+- Add semantic search so people can retrieve a thought without recalling the exact words.
 
 **Check** whether a weekly review helps someone decide what to do next.
 
 ### Backlog — Recognition and collaboration
 
-- Recognise meaningful milestones such as completing a project or revisiting an old note. Avoid currencies and leaderboards.
+- Reconsider badges after testing the Map. If growing constellations already make progress visible, leave badges out. Otherwise test optional milestones such as completing a project.
 - Test private, invite-only live focus sessions first. Consider persistent accountability groups with explicit progress-sharing controls later. Keep personal notes private by default.
 
-## Pricing experiments
+## Native app planning — P1, alongside releases 1–3
 
-See [monetisation ideas](MONETIZATION.md) for native app licences, sync options and illustrative pricing. These experiments are separate from the release schedule.
+- Define local data ownership, portable exports and a versioned backup format. Test restore across app upgrades before adding sync.
+- Plan how devices identify records, reconcile conflicting edits and handle deletions. Keep independent recovery copies because sync can propagate accidental deletion.
+- Outline how subscriptions would enable hosted features and how users could retrieve cloud files before cancellation takes effect.
+
+Use these findings to assess release 4 before building hosted services. See [monetisation ideas](MONETIZATION.md) for pricing experiments and alternative sync models.
 
 ## Scope rules
 

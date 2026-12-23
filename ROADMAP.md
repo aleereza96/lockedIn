@@ -11,13 +11,27 @@ Numbered milestones describe the work. Version numbers describe what users recei
 | Version | Audience | Goal |
 | --- | --- | --- |
 | v0.1 alpha | Founder and close friends | Validate the existing focus and reflection workflow. |
-| v0.5 private beta | 10–30 invited users | Deliver milestone 1 and observe everyday use. |
+| v0.5 private beta | 10–30 invited users | Deliver milestone 1 and test the mobile PWA alongside desktop. |
 | v0.6–0.9 beta | Early adopters | Fix friction, test milestone 2 and rehearse upgrades and recovery. |
-| v1.0 public launch | Everyone | Ship milestones 1 and 2 together, free of charge, once the launch checks pass. |
+| v1.0 public launch | Everyone | Launch the website, desktop apps and installable mobile PWA with milestones 1 and 2, free of charge. |
 | v1.1 and later v1.x updates | Public | Deliver milestone 3 in smaller updates. |
-| v2.0 | Public | Target milestone 4 if recurring demand supports managed sync and optional subscriptions. |
+| v2.0 | Public | Target managed storage and recovery. Evaluate optional subscriptions separately from basic sync. |
 
 Milestone 5 remains unversioned until the earlier releases establish demand.
+
+### Website and mobile distribution
+
+- **v0.5** — Publish a landing page with beta registration, a feedback channel and installation instructions for the progressive web app (PWA) on iOS and Android.
+- **v0.6–0.9** — Add screenshots, downloads, an FAQ and privacy information. Refine mobile workflows with beta users.
+- **v1.0** — Launch the public website with desktop downloads, mobile PWA access, documentation, support contacts and release notes.
+- **Stretch goal for v1.0** — Evaluate packaging the existing PWA for the Apple App Store and Google Play. Pursue each independently if the benefits justify the maintenance. Store approval and platform-specific features can wait without delaying launch.
+- **v1.x and beyond** — Use feedback to prioritise mobile improvements such as widgets or shortcuts. Add pricing and account management if paid plans launch.
+
+### Sync planning — start before v0.5
+
+- Map desktop and PWA storage, account identity and record IDs before milestone 1. Define how to handle offline edits, duplicates, deletions and conflicts. Keep independent backups for recovery.
+- During beta, prototype capturing a thought on a phone and retrieving it on desktop. Edit on both devices offline, then reconnect and check that neither version is silently lost.
+- Before v1.0, decide whether basic text and session sync is ready for launch or needs a v1.x follow-up. Assess demand and cost separately from pricing. Managed sync and paid plans are outside the launch requirements.
 
 ### Beta feedback and launch decision
 
@@ -27,11 +41,15 @@ Give repeated behaviour more weight than individual requests. Fix recurring obst
 
 ### Required before v1.0
 
-Test these during the beta on each supported desktop platform. Hold the public launch until all five checks pass.
+Test on each supported desktop platform and the installed PWA on iOS and Android. Hold the public launch until the applicable checks pass.
 
-- [ ] **Manual backup and restore** — Export a versioned local database backup and restore it on a fresh installation. Verify sessions, notes, braindumps, reflections, projects and their relationships.
-- [ ] **Safe database migrations** — Upgrade populated databases from supported beta versions. Verify record counts and links, then simulate a failed migration and recover the previous data.
-- [ ] **Reliable app updates** — Install an update over a beta build and verify the app reopens with settings and records intact. Test recovery from an interrupted update.
+- [ ] **Landing website** — Follow the desktop download and mobile installation paths. Verify privacy, help and release notes links.
+- [ ] **Mobile PWA** — Install from the website, capture a note or braindump, retrieve it through search, start a session from the Map and save a reflection. Check touch targets and keyboard behaviour. Switch apps, lock the phone and reopen after interruption. Verify elapsed time, drafts and session recovery.
+- [ ] **Data availability** — Explain on the website where each client saves work, what works offline and which data moves between devices. Test reconnecting after network loss and distinguish pending saves from confirmed ones.
+
+- [ ] **Desktop manual backup and restore** — Export a versioned local database backup and restore it on a fresh installation. Verify sessions, notes, braindumps, reflections, projects and their relationships.
+- [ ] **Desktop database migrations** — Upgrade populated databases from supported beta versions. Verify record counts and links, then simulate a failed migration and recover the previous data.
+- [ ] **Desktop app updates** — Install an update over a beta build and verify the app reopens with settings and records intact. Test recovery from an interrupted update.
 - [ ] **Crash recovery** — Force-quit during active and paused sessions. Reopen and verify the timer state, elapsed time and draft notes without creating duplicate sessions.
 - [ ] **Privacy and documentation** — Publish a privacy policy covering data storage and collection, plus a short guide to first use, updates, backups and recovery. Have a beta user restore a backup using the guide.
 
@@ -78,7 +96,7 @@ The knowledge library remains the highest priority. Plan native data handling al
 
 ### Milestone 4 — Connectivity
 
-- Sync across devices, including changes made offline. Offer managed attachment storage and recovery of earlier versions.
+- Build on the beta sync work and any basic sync already shipped. Extend cross-device support to attachments, managed storage and recovery of earlier versions.
 - Test an optional subscription for managed services. Keep local records editable and exportable after cancellation.
 
 **Check** whether someone can edit a note offline on two devices, reconcile both edits and recover a deleted file.
@@ -96,10 +114,11 @@ The knowledge library remains the highest priority. Plan native data handling al
 - Reconsider badges after testing the Map. If growing constellations already make progress visible, leave badges out. Otherwise test optional milestones such as completing a project.
 - Test private, invite-only live focus sessions first. Consider persistent accountability groups with explicit progress-sharing controls later. Keep personal notes private by default.
 
-## Native app planning — P1, alongside milestones 1–3
+## Data portability and access planning
 
 - Define local data ownership, portable exports and a versioned backup format. Test restore across beta upgrades before v1.0.
-- Plan how devices identify records, reconcile conflicting edits and handle deletions. Keep independent recovery copies because sync can propagate accidental deletion.
+- **Proposal for future plans** — Keep focus session preferences separate from subscription tiers. Let admins assign supported features and usage limits to tiers without changing application code. Use separate rollout flags for beta testing.
+- Enforce hosted access and quotas in the API. Preview the impact of a plan change before publishing it. Preserve local editing and export when offline or after a downgrade.
 - Outline how subscriptions would enable hosted features and how users could retrieve cloud files before cancellation takes effect.
 
 Use these findings to assess milestone 4 before building hosted services. See [monetisation ideas](MONETIZATION.md) for pricing experiments and alternative sync models.

@@ -21,7 +21,11 @@ Imagine someone studying typography, colour and accessibility while redesigning 
 
 The Map shows how subjects relate. The activity heatmap still shows when someone worked.
 
-## Visual direction to prototype
+## Selected Map direction — A · Minimal celestial
+
+![Minimal celestial desktop Map with Typography selected](design-plans/map-minimal-celestial.png)
+
+Use the near-black canvas, sparse background points, fine connecting lines and thin violet selection ring shown above. Leave the space between topics clear of grids and nebulae.
 
 Start with a deep, quiet sky, warm white stars and restrained violet accents for selection. Reserve the brightest points for real topics so people can tell what is interactive. Keep labels crisp and give selected stars a clear outline. Brightness alone should never carry essential information.
 

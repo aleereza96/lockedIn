@@ -114,14 +114,24 @@ The knowledge library remains the highest priority. Plan native data handling al
 - Reconsider badges after testing the Map. If growing constellations already make progress visible, leave badges out. Otherwise test optional milestones such as completing a project.
 - Test private, invite-only live focus sessions first. Consider persistent accountability groups with explicit progress-sharing controls later. Keep personal notes private by default.
 
-## Data portability and access planning
+## Feature flags and subscription access
+
+Follow the [entitlement system and feature flags proposal](ENTITLEMENTS.md). Keep subscription tiers independent of focus preferences. The stages below run alongside the product milestones.
+
+| Stage | Implementation |
+| --- | --- |
+| v0.5 | Register supported features and add global and beta tester flags. |
+| v0.6–0.9 | Add entitlements, API quota checks and an admin plan editor with change previews and rollback. |
+| v1.0 | Launch with one free plan enabling all publicly released features. Preserve offline access to local work. |
+| v1.x | Measure aggregate usage and operating costs. Test pricing assumptions before deciding what to monetise. |
+| v2.0, if justified | Integrate payments and introduce paid subscriptions. Verify upgrades, cancellations and downgrades. |
+
+## Data portability
 
 - Define local data ownership, portable exports and a versioned backup format. Test restore across beta upgrades before v1.0.
-- **Proposal for future plans** — Keep focus session preferences separate from subscription tiers. Let admins assign supported features and usage limits to tiers without changing application code. Use separate rollout flags for beta testing.
-- Enforce hosted access and quotas in the API. Preview the impact of a plan change before publishing it. Preserve local editing and export when offline or after a downgrade.
-- Outline how subscriptions would enable hosted features and how users could retrieve cloud files before cancellation takes effect.
+- Preserve local editing and export after a downgrade. Give users time to retrieve cloud-only files before retention expires.
 
-Use these findings to assess milestone 4 before building hosted services. See [monetisation ideas](MONETIZATION.md) for pricing experiments and alternative sync models.
+See [monetisation ideas](MONETIZATION.md) for pricing experiments and alternative sync models.
 
 ## Scope rules
 

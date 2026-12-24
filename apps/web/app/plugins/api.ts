@@ -11,7 +11,7 @@ import { clearSessionDrafts } from '../utils/sessions/drafts'
 export default defineNuxtPlugin(() => {
   // Created per Nuxt app/request: cookies and state never leak across SSR users.
   const requestFetch = useRequestFetch()
-  const baseURL = useRuntimeConfig().public.apiBase
+  const { apiBase: baseURL, desktop } = useRuntimeConfig().public
   const authExpired = useState<boolean>('auth:expired', () => false)
   const auth = useAuthStore()
   const topics = useTopicsStore(), sessions = useSessionsStore(), preferences = usePreferencesStore()
@@ -19,6 +19,10 @@ export default defineNuxtPlugin(() => {
     async (path, options) => {
       const generation = auth.generation
       try {
+        if (desktop) {
+          const { desktopFetch } = await import('../utils/api/desktop')
+          return await desktopFetch(path, options)
+        }
         return await requestFetch(path, { ...options, baseURL })
       } catch (error) {
         // An old account's late 401 must not expire a newer login.

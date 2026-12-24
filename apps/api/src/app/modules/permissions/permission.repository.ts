@@ -1,3 +1,4 @@
+import { searchOperator } from '../../common/database/dialect'
 import { BadRequestException, Injectable } from '@nestjs/common'
 import { DataSource } from 'typeorm'
 import { Permission } from './permission.entity'
@@ -31,7 +32,9 @@ export class PermissionRepository extends AbstractRepository<Permission> {
 		)
 		if (sortBy !== 'id') query.addOrderBy('permission.id', sortOrder)
 		if (keyword)
-			query.where('permission.slug ILIKE :keyword', { keyword: `%${keyword}%` })
+			query.where(`permission.slug ${searchOperator} :keyword`, {
+				keyword: `%${keyword}%`
+			})
 		if (active !== undefined)
 			query.andWhere('permission.active=:active', {
 				active: active === 'true' || active === true

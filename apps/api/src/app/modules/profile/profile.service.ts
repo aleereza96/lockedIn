@@ -1,3 +1,4 @@
+import { writeLock } from '../../common/database/dialect'
 import { DataSource } from 'typeorm'
 import { User } from '../users/entities/user.entity'
 import { Profile } from './profile.entity'
@@ -63,7 +64,7 @@ export class ProfileService {
 			if (owner) await lockGraph(manager, owner.id)
 			const profile = await manager.findOne(Profile, {
 				where: { id },
-				lock: { mode: 'pessimistic_write' }
+				lock: writeLock
 			})
 			if (!profile) throw new NotFoundException('Profile Not Found!')
 			return operation(manager, profile)

@@ -1,3 +1,4 @@
+import { desktop, searchOperator } from '../../common/database/dialect'
 import { Injectable } from '@nestjs/common'
 import { DataSource } from 'typeorm'
 import { AbstractRepository } from '../../common/database/abstract.repository'
@@ -17,10 +18,17 @@ export class SessionsRepository extends AbstractRepository<Session> {
 		through: string
 	) {
 		// Convert each instant before grouping so DST transitions follow local dates.
-		const date = 'CAST(timezone(:timeZone, session.startedAt) AS date)'
+		const date = desktop
+			? 'local_day(:timeZone, session.startedAt)'
+			: 'CAST(timezone(:timeZone, session.startedAt) AS date)'
 		return this.createQueryBuilder('session')
 			.innerJoin('session.topic', 'topic')
-			.select(date + ' - CAST(:from AS date)', 'offset')
+			.select(
+				desktop
+					? `julianday(${date}) - julianday(:from)`
+					: date + ' - CAST(:from AS date)',
+				'offset'
+			)
 			.addSelect('SUM(session.netFocusSecs)', 'seconds')
 			.where('session.userId = :userId AND topic.userId = :userId', { userId })
 			.andWhere('session.status IN (:...statuses)', {
@@ -56,7 +64,7 @@ export class SessionsRepository extends AbstractRepository<Session> {
 			query.where('session.userId = :userId', { userId })
 		if (keyword)
 			query.andWhere(
-				'(topic.label ILIKE :keyword OR session.notes ILIKE :keyword)',
+				`(topic.label ${searchOperator} :keyword OR session.notes ${searchOperator} :keyword)`,
 				{ keyword: `%${keyword}%` }
 			)
 		return query

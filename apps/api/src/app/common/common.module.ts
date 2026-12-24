@@ -13,7 +13,7 @@ import { ResponseInterceptor } from './interceptors/response.interceptor'
 @Module({
 	imports: [
 		ConfigModule.forRoot({
-			ignoreEnvFile: false,
+			ignoreEnvFile: process.env.LOCKEDIN_DESKTOP === '1',
 			isGlobal: true,
 			cache: true,
 			expandVariables: true,

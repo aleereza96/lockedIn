@@ -1,3 +1,4 @@
+import { desktop, writeLock } from '../../common/database/dialect'
 import {
 	ConflictException,
 	Injectable,
@@ -106,7 +107,7 @@ export class RoleService {
 	private async requireRole(manager: EntityManager, id: number) {
 		const role = await manager.findOne(Role, {
 			where: { id },
-			lock: { mode: 'pessimistic_write' }
+			lock: writeLock
 		})
 		if (!role) throw new NotFoundException('Role Not Found!')
 		return role
@@ -116,12 +117,12 @@ export class RoleService {
 		ids: number[]
 	): Promise<Permission[]> {
 		if (!ids.length) return []
-		const permissions = await manager
+		const query = manager
 			.getRepository(Permission)
 			.createQueryBuilder('permission')
 			.where('permission.id IN (:...ids)', { ids })
-			.setLock('pessimistic_read')
-			.getMany()
+		if (!desktop) query.setLock('pessimistic_read')
+		const permissions = await query.getMany()
 		if (permissions.length !== ids.length)
 			throw new NotFoundException('Permission Not Found!')
 		return permissions

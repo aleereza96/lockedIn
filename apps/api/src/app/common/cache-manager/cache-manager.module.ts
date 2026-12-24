@@ -8,12 +8,15 @@ import { ConfigService } from '@nestjs/config'
 			isGlobal: true,
 			inject: [ConfigService],
 			useFactory: (config: ConfigService) => ({
-				stores: [
-					createKeyv(config.getOrThrow<string>('cache.redisUrl'), {
-						throwOnConnectError: true,
-						throwOnErrors: true
-					})
-				],
+				stores:
+					process.env.LOCKEDIN_DESKTOP === '1'
+						? undefined
+						: [
+								createKeyv(config.getOrThrow<string>('cache.redisUrl'), {
+									throwOnConnectError: true,
+									throwOnErrors: true
+								})
+							],
 				ttl: config.getOrThrow<number>('cache.ttl')
 			})
 		})

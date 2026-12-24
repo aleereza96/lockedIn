@@ -11,6 +11,13 @@ beforeEach(async () => {
   guard = (await import('../app/middleware/auth.global')).default as unknown as typeof guard
 })
 describe('account-backed route gates', () => {
+  it.each(['forgot-password', 'reset-password', 'request-verification', 'verify-email'])('keeps %s web-only', async page => {
+    const target = route('/auth/' + page)
+    vi.stubGlobal('useRuntimeConfig', () => ({ public: { desktop: false } }))
+    expect(await guard(target)).toBeUndefined()
+    vi.stubGlobal('useRuntimeConfig', () => ({ public: { desktop: true } }))
+    expect(await guard(target)).toBe('/auth/login')
+  })
   it('prevents competing navigation while authentication is changing', async () => {
     auth.pending.value = true
     expect(await guard(route('/auth/register', {}, true))).toBe(false)

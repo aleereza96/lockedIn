@@ -1,3 +1,4 @@
+import { desktop, timestamp } from '../../common/database/dialect'
 import {
 	Column,
 	Entity,
@@ -15,9 +16,9 @@ export class ProgressionSettings {
 	user: User
 	@Column({ type: 'boolean' }) escalationEnabled: boolean
 	@UpdateDateColumn({
-		type: 'timestamp with time zone',
+		type: timestamp,
 		name: 'updated_at',
-		default: () => 'now()'
+		default: () => (desktop ? 'CURRENT_TIMESTAMP' : 'now()')
 	})
 	updatedAt: Date
 }

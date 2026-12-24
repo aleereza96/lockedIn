@@ -1,3 +1,4 @@
+import { searchOperator } from '../../common/database/dialect'
 import { BadRequestException, Injectable } from '@nestjs/common'
 import { DataSource } from 'typeorm'
 import { AbstractRepository } from '../../common/database/abstract.repository'
@@ -33,7 +34,9 @@ export class DumpsRepository extends AbstractRepository<DumpItem> {
 		const type = dumpType(input)
 		if (type !== undefined) query.andWhere('dump.type = :type', { type })
 		if (keyword)
-			query.andWhere('dump.body ILIKE :keyword', { keyword: `%${keyword}%` })
+			query.andWhere(`dump.body ${searchOperator} :keyword`, {
+				keyword: `%${keyword}%`
+			})
 		return query
 			.skip((page - 1) * limit)
 			.take(limit)
@@ -53,7 +56,9 @@ export class DumpsRepository extends AbstractRepository<DumpItem> {
 			.where('dump.userId = :userId', { userId })
 			.andWhere('dump.type = :type', { type: DumpType.SAVE })
 		if (keyword)
-			base.andWhere('dump.body ILIKE :keyword', { keyword: `%${keyword}%` })
+			base.andWhere(`dump.body ${searchOperator} :keyword`, {
+				keyword: `%${keyword}%`
+			})
 		const count = await base
 			.clone()
 			.select('COUNT(DISTINCT dump.sessionId)', 'count')

@@ -1,3 +1,4 @@
+import { desktop } from '../../../common/database/dialect'
 import { Entity } from 'typeorm'
 import {
 	Column,
@@ -27,7 +28,11 @@ export class User extends AbstractEntity {
 	@Column({ name: 'auth_version', type: 'int', default: 0 })
 	authVersion: number
 
-	@Column({ name: 'email_verified_at', type: 'timestamptz', nullable: true })
+	@Column({
+		name: 'email_verified_at',
+		type: desktop ? 'datetime' : 'timestamptz',
+		nullable: true
+	})
 	emailVerifiedAt: Date | null
 
 	@Column({ select: false })

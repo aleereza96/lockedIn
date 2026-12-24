@@ -1,4 +1,9 @@
 import {
+	writeLock,
+	readLock,
+	uniqueViolation
+} from '../../common/database/dialect'
+import {
 	BadRequestException,
 	ConflictException,
 	Injectable,
@@ -32,12 +37,12 @@ export class PlansService {
 			const current = await manager.findOne(User, {
 				where: { id: user.id },
 				loadEagerRelations: false,
-				lock: { mode: 'pessimistic_write' }
+				lock: writeLock
 			})
 			if (!current) throw new NotFoundException('User Not Found!')
 			const plan = await manager.findOne(Plan, {
 				where: { id },
-				lock: { mode: 'pessimistic_read' }
+				lock: readLock
 			})
 			if (!plan) throw new NotFoundException('Plan Not Found!')
 			if (current.planId !== id) {
@@ -100,7 +105,7 @@ export class PlansService {
 		await this.dataSource.transaction(async (manager) => {
 			const plan = await manager.findOne(Plan, {
 				where: { id },
-				lock: { mode: 'pessimistic_write' }
+				lock: writeLock
 			})
 			if (!plan) throw new NotFoundException('Plan Not Found!')
 			if (await manager.existsBy(User, { planId: id }))
@@ -147,7 +152,7 @@ export class PlansService {
 	private rethrowConflict(error: unknown): never {
 		if (
 			error instanceof QueryFailedError &&
-			(error.driverError as { code?: string }).code === '23505'
+			uniqueViolation((error.driverError as { code?: string }).code)
 		)
 			throw new ConflictException('Plan name already exists')
 		throw error

@@ -1,3 +1,4 @@
+import { timestamp } from '../../../common/database/dialect'
 import { Entity, Index } from 'typeorm'
 import { Column, ManyToOne, JoinColumn } from 'typeorm'
 import { AbstractEntity } from '../../../common/database/abstract.entity'
@@ -21,12 +22,12 @@ export class SessionPause extends AbstractEntity {
 	@Column()
 	sessionId: number
 
-	@Column({ name: 'paused_at', type: 'timestamp with time zone' })
+	@Column({ name: 'paused_at', type: timestamp })
 	pausedAt: Date
 
 	@Column({
 		name: 'resumed_at',
-		type: 'timestamp with time zone',
+		type: timestamp,
 		nullable: true
 	})
 	resumedAt: Date | null

@@ -22,6 +22,8 @@ export class SessionExpiryService
 		private readonly logger: LoggerService
 	) {}
 	onApplicationBootstrap() {
+		// Desktop schedules sweeps on the same queue as API calls.
+		if (this.source.options.type === 'better-sqlite3') return
 		this.timer = setInterval(() => {
 			void this.run().catch(() =>
 				this.logger.error(

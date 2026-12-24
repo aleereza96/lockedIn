@@ -35,6 +35,7 @@
   },
   "auth": {
     "loginTitle": "Welcome back",
+    "localAccount": "Accounts and sessions stay on this computer. Web accounts are separate. Email password resets are unavailable.",
     "loginSubtitle": "Pick up where you left off. A little focus goes a long way.",
     "registerTitle": "Make room for focus",
     "registerSubtitle": "Create an account, choose how you want to work, and start with one topic.",

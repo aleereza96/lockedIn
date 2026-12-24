@@ -1,3 +1,4 @@
+import { writeLock } from './dialect'
 import { NotFoundException } from '@nestjs/common'
 import { EntityManager } from 'typeorm'
 import { User } from '../../modules/users/entities/user.entity'
@@ -10,7 +11,7 @@ export async function lockGraph(
 	const user = await manager.findOne(User, {
 		where: { id: userId },
 		loadEagerRelations: false,
-		lock: { mode: 'pessimistic_write' }
+		lock: writeLock
 	})
 	if (!user) throw new NotFoundException('User Not Found!')
 }

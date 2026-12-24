@@ -2,6 +2,8 @@
 
 Focus and learning tracker: Nuxt/Vue frontend, NestJS/TypeORM API, PostgreSQL, Redis, and Liquibase-managed schema changes.
 
+For the standalone macOS, Windows and Linux apps with local NestJS and SQLite, see the [desktop build guide](apps/desktop/README.md).
+
 ## Run the whole project with Docker
 
 Requires Docker with Compose v2. No local Node.js, Java, or Liquibase installation is needed for the containers.
@@ -39,7 +41,7 @@ docker compose up --build -d
 docker compose down
 ```
 
-PostgreSQL and Redis retain their data in project-scoped named volumes across `down` and subsequent startup. Host ports bind to loopback; change `WEB_PORT`, `API_PORT`, `ADMIN_PORT`, `DB_PORT`, and `REDIS_PORT` in the root `.env` to avoid conflicts. The root `.env` configures Compose; `apps/api/.env` is used only when running the API directly on the host.
+PostgreSQL and Redis retain their data in project-scoped named volumes across `down` and subsequent startup. Host ports bind to loopback by default. For intentional LAN testing, set `WEB_BIND_ADDRESS` to the host LAN address in the root `.env`. To change port numbers, change `WEB_PORT`, `API_PORT`, `ADMIN_PORT`, `DB_PORT`, and `REDIS_PORT` in the root `.env`. The root `.env` configures Compose; `apps/api/.env` is used only when running the API directly on the host.
 
 ## Schema versioning
 

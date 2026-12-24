@@ -1,3 +1,4 @@
+import { searchOperator } from '../../common/database/dialect'
 import { Injectable } from '@nestjs/common'
 import { DataSource } from 'typeorm'
 import { AbstractRepository } from '../../common/database/abstract.repository'
@@ -25,7 +26,7 @@ export class PlansRepository extends AbstractRepository<Plan> {
 			.take(limit)
 		if (keyword)
 			query.where(
-				'(plan.name ILIKE :keyword OR plan.displayName ILIKE :keyword)',
+				`(plan.name ${searchOperator} :keyword OR plan.displayName ${searchOperator} :keyword)`,
 				{ keyword: `%${keyword}%` }
 			)
 		return query.getManyAndCount()

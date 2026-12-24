@@ -28,5 +28,6 @@ export async function seedPlans(dataSource: DataSource): Promise<void> {
 			}
 		])
 		.orIgnore()
+		.updateEntity(false)
 		.execute()
 }

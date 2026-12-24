@@ -1,3 +1,4 @@
+import { LibraryModule } from './library/library.module'
 import { FeaturesModule } from './features/features.module'
 import { ProgressionModule } from './progression/progression.module'
 import { Module } from '@nestjs/common'
@@ -17,6 +18,7 @@ import { PlansModule } from './plans/plans.module'
 @Module({
 	imports: [
 		FeaturesModule,
+		LibraryModule,
 		ProgressionModule,
 		ProfileModule,
 		UsersModule,

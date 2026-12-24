@@ -79,13 +79,65 @@ async fn api(request: Value, state: tauri::State<'_, SharedBackend>) -> Result<V
     .map_err(|e| e.to_string())?
 }
 
+fn save_markdown(dir: &std::path::Path, stem: &str, content: &str) -> io::Result<String> {
+    let clean: String = stem.chars()
+        .filter(|c| c.is_alphanumeric() || " -_".contains(*c))
+        .take(48)
+        .collect();
+    let base = if clean.trim().is_empty() { "Note" } else { clean.trim() };
+    for i in 0..1000 {
+        let suffix = if i == 0 { String::new() } else { format!(" ({i})") };
+        let name = format!("intenti - {base}{suffix}.md");
+        let path = dir.join(&name);
+        let mut options = fs::OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600);
+        }
+        match options.open(&path) {
+            Ok(mut file) => {
+                if let Err(error) = file.write_all(content.as_bytes()).and_then(|_| file.sync_all()) {
+                    drop(file);
+                    let _ = fs::remove_file(&path);
+                    return Err(error);
+                }
+                return Ok(name);
+            }
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(error),
+        }
+    }
+    Err(io::ErrorKind::AlreadyExists.into())
+}
+
+#[tauri::command]
+async fn export_note(app: tauri::AppHandle, stem: String, content: String) -> Result<String, String> {
+    let dir = app.path().download_dir().map_err(|err| err.to_string())?;
+    tauri::async_runtime::spawn_blocking(move || save_markdown(&dir, &stem, &content))
+        .await.map_err(|err| err.to_string())?.map_err(|err| err.to_string())
+}
+
+#[test]
+fn export_preserves_content_and_never_overwrites() {
+    let dir = std::env::temp_dir().join(format!("intenti-test-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let first = save_markdown(&dir, "../Notes", "Résumé ✦").unwrap();
+    let second = save_markdown(&dir, "../Notes", "Another thought").unwrap();
+    assert_eq!(first, "intenti - Notes.md");
+    assert_ne!(first, second);
+    assert_eq!(fs::read_to_string(dir.join(first)).unwrap(), "Résumé ✦");
+    fs::remove_dir_all(dir).unwrap();
+}
+
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
             app.manage(Arc::new(Mutex::new(Backend::start(app)?)));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![api])
+        .invoke_handler(tauri::generate_handler![api, export_note])
         .run(tauri::generate_context!())
         .expect("Could not start lockedIn");
 }

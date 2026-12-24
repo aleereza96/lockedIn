@@ -9,4 +9,5 @@
  <include file="005-account-recovery.sql" relativeToChangelogFile="true"/>
  <include file="006-sync-metadata.sql" relativeToChangelogFile="true"/>
  <include file="007-feature-flags.sql" relativeToChangelogFile="true"/>
+ <include file="008-library.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>

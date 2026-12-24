@@ -23,7 +23,7 @@ for (const populated of [false, true]) {
           db.close()
           db = new Database(path)
           migrate(db)
-          assert.equal(db.pragma('user_version', { simple: true }), 2)
+          assert.equal(db.pragma('user_version', { simple: true }), 3)
           assert.deepEqual(db.pragma('foreign_key_check'), [])
         },
       })

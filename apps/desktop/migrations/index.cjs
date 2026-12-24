@@ -4,6 +4,7 @@ const { join } = require('node:path')
 const migrations = [
   db => db.exec(readFileSync(join(__dirname, '001.sql'), 'utf8')),
   require('./002-sync.cjs'),
+  db => db.exec(readFileSync(join(__dirname, "003-library.sql"), "utf8")),
 ]
 
 module.exports = function migrate(db) {

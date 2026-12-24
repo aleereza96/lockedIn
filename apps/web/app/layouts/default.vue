@@ -7,6 +7,7 @@ const search = ref('')
 const account = ref<HTMLDetailsElement>()
 const links = [
   { name: 'map', path: 'M7 7l10 4M7 17l10-4M7 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M7 19a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M22 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0' },
+  { name: 'library', path: 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14' },
   { name: 'history', path: 'M3 4v5h5M3 9a9 9 0 1 1 1 8M12 7v5l3 2' },
   { name: 'progress', path: 'M4 19V9m8 10V4m8 15v-7' },
 ]
@@ -40,7 +41,7 @@ watch(() => route.fullPath, closeMenu)
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
         </button>
       </div>
-      <nav :aria-label="$t('navigation.main')" class="fixed inset-x-0 bottom-0 grid grid-cols-3 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:static lg:mt-6 lg:shrink-0 lg:grid-cols-1 lg:gap-1 lg:border-0 lg:pb-0">
+      <nav :aria-label="$t('navigation.main')" class="fixed inset-x-0 bottom-0 grid grid-cols-4 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:static lg:mt-6 lg:shrink-0 lg:grid-cols-1 lg:gap-1 lg:border-0 lg:pb-0">
         <NuxtLink v-for="link in links" :key="link.name" :to="'/' + link.name" :title="$t('navigation.' + link.name)"
           class="flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium lg:h-11 lg:flex-row lg:gap-3 lg:rounded-md lg:text-sm"
           :class="[route.path === '/' + link.name ? 'bg-accent-soft text-accent' : 'text-slate-300 hover:bg-surface-raise', collapsed ? '' : 'lg:justify-start lg:px-3']">
@@ -78,7 +79,7 @@ watch(() => route.fullPath, closeMenu)
         </details>
       </div>
     </aside>
-    <main id="main-content" tabindex="-1" class="mb-16 min-h-0 min-w-0 flex-1 overflow-y-auto lg:mb-0" :class="{ 'flex flex-col': route.path === '/map' }">
+    <main id="main-content" tabindex="-1" class="mb-16 min-h-0 min-w-0 flex-1 overflow-y-auto lg:mb-0" :class="{ 'flex flex-col': ['/map', '/library'].includes(route.path) }">
       <SessionsRecoveryBanner class="shrink-0" />
       <slot />
     </main>

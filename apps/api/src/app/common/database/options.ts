@@ -9,6 +9,7 @@ export function databaseOptions(env: NodeJS.ProcessEnv): DataSourceOptions {
 			entities,
 			synchronize: false,
 			prepareDatabase(db) {
+				db.function('library_lower', (text: string) => text.toLowerCase())
 				const formats = new Map<string, Intl.DateTimeFormat>()
 				db.function('local_day', (zone: string, value: string) => {
 					if (!formats.has(zone))

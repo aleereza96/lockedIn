@@ -13,7 +13,7 @@ const { session, topic, loading, error, syncError, active, busy, elapsed, recove
 const { t } = useI18n()
 const { topicId: guideTopicId, dismiss: dismissGuide } = useFirstSessionGuide()
 const guided = computed(() => guideTopicId.value !== null && session.value?.topicId === guideTopicId.value)
-const mapDestination = computed(() => guided.value ? { path: '/map', query: { topic: guideTopicId.value } } : '/map')
+const mapDestination = computed(() => route.query.from === 'library' ? '/library' : guided.value ? { path: '/map', query: { topic: guideTopicId.value } } : '/map')
 useHead({ title: () => `${topic.value?.label ?? t('session.title')} · intenti` })
 onBeforeRouteLeave(async () => { if (!account.authenticated) return true; if (busy.value) return false; if (dirty.value && active.value) await workspace.saveNotes(); return true })
 </script>
@@ -24,7 +24,7 @@ onBeforeRouteLeave(async () => { if (!account.authenticated) return true; if (bu
     <template v-else>
       <header>
         <div class="flex items-center justify-between gap-4 border-b border-border pb-2">
-          <NuxtLink :to="mapDestination" class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded text-sm text-accent"><span aria-hidden="true">←</span>{{ t('session.backMap') }}</NuxtLink>
+          <NuxtLink :to="mapDestination" class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded text-sm text-accent"><span aria-hidden="true">←</span>{{ route.query.from === 'library' ? t('navigation.library') : t('session.backMap') }}</NuxtLink>
           <h1 class="min-w-0 text-right font-medium text-white [overflow-wrap:anywhere]">{{ topic?.label ?? t('session.title') }}</h1>
         </div>
         <div class="pt-5 text-center [@media(max-height:500px)]:pt-2">

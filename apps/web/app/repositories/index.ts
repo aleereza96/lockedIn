@@ -1,3 +1,4 @@
+import { createLibraryRepository } from "./library.repository"
 import { createFeaturesRepository } from './features.repository'
 import type { ApiClient } from '../utils/api/client'
 import { createAuthRepository } from './auth.repository'
@@ -13,6 +14,7 @@ import { createEdgesRepository } from './edges.repository'
 
 export function createRepositories(api: ApiClient) {
   return {
+    library: createLibraryRepository(api),
     features: createFeaturesRepository(api),
     auth: createAuthRepository(api),
     plans: createPlansRepository(api),

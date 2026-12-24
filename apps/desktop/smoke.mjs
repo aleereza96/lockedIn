@@ -62,6 +62,7 @@ async function launch(test) {
     assert.equal((await exit)[0], 0)
   }
 }
+let note, linked
 const login = { username: 'demo', password: 'Testing!123' }
 try {
   await launch(async (api) => {
@@ -78,12 +79,23 @@ try {
     for (const action of ['pause', 'resume', 'stop']) await api('/sessions/' + action, { sessionId: 1 })
     await api('/reflections', { sessionId: 1, body: 'More practice' })
     await api('/sessions/activity', undefined, { timeZone: 'Asia/Tehran' })
+    const library = await api('/library', undefined, { q: 'Integral' })
+    assert.equal(library.total, 1)
+    linked = await api('/library/' + library.items[0].id)
+    linked = await api('/library/' + linked.id, { revision: linked.revision, body: 'Integral notes', title: 'Calculus', sources: [{ url: 'https://example.org/math' }] }, undefined, undefined, 'PUT')
+    note = await api('/library', { body: 'Independent idea', sources: [] })
+    await api('/library/' + note.id + '/bookmark', { saved: true }, undefined, undefined, 'PUT')
     await api('/auth/logout', {})
     await api('/auth/me', undefined, undefined, 401)
   })
   await launch(async (api) => {
     await api('/auth/me', undefined, undefined, 401)
     await api('/auth/login', login)
+    const saved = await api('/library', undefined, { saved: '1' })
+    assert.equal(saved.items[0].id, note.id)
+    assert.equal(saved.items[0].sessionId, null)
+    assert.equal((await api('/library/' + linked.id)).sources[0].id, linked.sources[0].id)
+    assert.equal((await api('/library', undefined, { q: 'example.org' })).total, 1)
     const topics = await api('/topics', undefined, { keyword: 'math' })
     assert(JSON.stringify(topics).includes('Math'))
     assert.equal((await api('/sessions/1')).notes, 'Integral notes')

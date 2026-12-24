@@ -41,7 +41,7 @@ docker compose up --build -d
 docker compose down
 ```
 
-PostgreSQL and Redis retain their data in project-scoped named volumes across `down` and subsequent startup. Host ports bind to loopback; change `WEB_PORT`, `API_PORT`, `ADMIN_PORT`, `DB_PORT`, and `REDIS_PORT` in the root `.env` to avoid conflicts. The root `.env` configures Compose; `apps/api/.env` is used only when running the API directly on the host.
+PostgreSQL and Redis retain their data in project-scoped named volumes across `down` and subsequent startup. Host ports bind to loopback by default. For intentional LAN testing, set `WEB_BIND_ADDRESS` to the host LAN address in the root `.env`. To change port numbers, change `WEB_PORT`, `API_PORT`, `ADMIN_PORT`, `DB_PORT`, and `REDIS_PORT` in the root `.env`. The root `.env` configures Compose; `apps/api/.env` is used only when running the API directly on the host.
 
 ## Schema versioning
 

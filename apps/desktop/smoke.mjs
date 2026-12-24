@@ -37,8 +37,8 @@ async function launch(test) {
   })
   const exit = once(child, 'exit')
   const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]()
-  async function api(path, body, query, expected) {
-    child.stdin.write(JSON.stringify({ path, method: body ? 'POST' : 'GET', body, query }) + '\n')
+  async function api(path, body, query, expected, method = body ? 'POST' : 'GET') {
+    child.stdin.write(JSON.stringify({ path, method, body, query }) + '\n')
     for (;;) {
       const { value, done } = await lines.next()
       assert(!done, 'Sidecar terminated at ' + path)
@@ -71,7 +71,10 @@ try {
     await api('/plans/1', {})
     await api('/topics', { label: 'Math' })
     await api('/sessions/start', { topicId: 1, targetSecs: 600 })
+    await api('/sessions/notes', { sessionId: 1, notes: 'Integral notes' }, undefined, undefined, 'PUT')
+    await api('/dumps', { sessionId: 1, type: 'save', body: 'Review limits' })
     for (const action of ['pause', 'resume', 'stop']) await api('/sessions/' + action, { sessionId: 1 })
+    await api('/reflections', { sessionId: 1, body: 'More practice' })
     await api('/sessions/activity', undefined, { timeZone: 'Asia/Tehran' })
     await api('/auth/logout', {})
     await api('/auth/me', undefined, undefined, 401)
@@ -81,7 +84,9 @@ try {
     await api('/auth/login', login)
     const topics = await api('/topics', undefined, { keyword: 'math' })
     assert(JSON.stringify(topics).includes('Math'))
-    await api('/sessions/1')
+    assert.equal((await api('/sessions/1')).notes, 'Integral notes')
+    assert.equal((await api('/reflections/session/1')).body, 'More practice')
+    assert(JSON.stringify(await api('/dumps/1')).includes('Review limits'))
   })
   console.log('Desktop smoke test passed')
 } finally {

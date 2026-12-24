@@ -27,11 +27,18 @@ Milestone 5 remains unversioned until the earlier releases establish demand.
 - **Stretch goal for v1.0** — Evaluate packaging the existing PWA for the Apple App Store and Google Play. Pursue each independently if the benefits justify the maintenance. Store approval and platform-specific features can wait without delaying launch.
 - **v1.x and beyond** — Use feedback to prioritise mobile improvements such as widgets or shortcuts. Add pricing and account management if paid plans launch.
 
-### Sync planning — start before v0.5
+### Data ownership and sync delivery
 
-- Map desktop and PWA storage, account identity and record IDs before milestone 1. Define how to handle offline edits, duplicates, deletions and conflicts. Keep independent backups for recovery.
-- During beta, prototype capturing a thought on a phone and retrieving it on desktop. Edit on both devices offline, then reconnect and check that neither version is silently lost.
-- Before v1.0, decide whether basic text and session sync is ready for launch or needs a v1.x follow-up. Assess demand and cost separately from pricing. Managed sync and paid plans are outside the launch requirements.
+Follow the [sync architecture and ownership decisions](SYNC_ARCHITECTURE.md). Desktop remains usable offline indefinitely without a cloud account. Sync requires explicit consent. Aim to keep text and session sync free, subject to measured costs.
+
+| When | Deliverable |
+| --- | --- |
+| Before the v0.5 library | Migrate SQLite and PostgreSQL to stable sync identities and version metadata. Preserve existing numeric keys. Define note, bookmark and source identities. Verify the [beta checklist](V0.5_CHECKLIST.md). |
+| During v0.5 beta | Prototype device identity, change tracking and a transactional outbox. Design optional desktop device unlock with password fallback. |
+| v0.6–0.9 | Prototype opt-in desktop linking and exchange with the hosted PWA. Test retries, account isolation, conflicts, deletion recovery and independent backups. |
+| v1.0 or v1.x | Release basic sync when recovery tests and cost review support it. Keep the public launch independent of sync readiness. |
+| v1.x | Add offline PWA storage through IndexedDB. Verify two-device offline editing. Offer optional desktop unlock after platform testing. |
+| v2.0 | Evaluate attachment sync, longer version history and managed cloud backups separately from basic sync. |
 
 ### Beta feedback and launch decision
 
@@ -64,7 +71,7 @@ The knowledge library remains the highest priority. Plan native data handling al
 | 1 | P0 | Knowledge accessibility | Library, search, bookmarks, downloads, unfinished sessions and source links |
 | 2 | P1 | Organisation and identity | Projects and the minimal celestial Map |
 | 3 | P1, P2 for scoring | Understanding and storage | Visual statistics, optional weekly score, file attachments and attachment backup support |
-| 4 | P1 planning | Connectivity | Cross-device sync, managed storage and an optional subscription |
+| 4 | P1 planning | Connectivity | Attachment sync, managed backups and an optional subscription |
 | 5 | P2 | Intelligence | Retrospective AI insights, growth plans and semantic search |
 | Backlog | P3 | Social and engagement | Shared sessions, accountability groups and optional milestones |
 

@@ -36,3 +36,14 @@ Run the server integration tests from the repository root. They use a temporary 
 ```sh
 node --test apps/admin/server.test.mjs
 ```
+
+## Feature flags
+
+Apply Liquibase change 007 before deploying the updated API. Existing administrators can refresh the permission catalog by rerunning [administrator provisioning](../api/README.md#provision-the-first-administrator) for an existing administrator and signing in again. The screen requires `admin.features.read`. Saving also requires `admin.features.update`.
+
+1. Open **Feature flags** and choose the audience for `progress.reflection-count`. The initial setting is **Off for everyone**.
+2. For **Selected testers**, enter up to 100 existing hosted usernames separated by commas or newlines. The API resolves names to account IDs. An unknown username rejects the entire change.
+3. Save and reopen Progress as a tester. The count appears beneath Sessions saved. Other accounts see the normal page. **Everyone** enables the preview for all signed-in hosted accounts.
+4. Switch back to **Off for everyone** and save to stop access on the next request. Leave the tester list in the form to restore it later. Already rendered pages refresh when reopened.
+
+The desktop app uses no hosted rollout settings. This feature does not assign subscription entitlements or change focus plans.

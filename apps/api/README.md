@@ -190,3 +190,13 @@ Authentication endpoints enforce shared PostgreSQL-backed 15-minute limits: ten 
 The API deliberately does not trust `X-Forwarded-For`. Through Nuxt, the network limit sees the bridge's shared address, while account limits still isolate normalized usernames/emails. Configure stricter per-client limits at the trusted public ingress, and restrict direct API access to the bridge/internal network. Do not enable Express `trust proxy` globally or pass user-supplied forwarding headers without an explicit trusted-proxy deployment configuration. Public HTTPS, secret storage/rotation, Resend domain verification, backups and the real production delivery smoke test remain operator deployment tasks.
 
 Patched glob15 and minimatch11 are explicit dependency overrides while retaining the Nest11/TypeORM0.3 APIs. Their CommonJS `glob.sync`/`globSync` integrations are covered by the API build and real database tests. Reassess/remove the overrides when upstream releases adopt patched versions. A current npm audit reports no known API dependency vulnerabilities; this is a point-in-time check, not a substitute for ongoing updates.
+
+### Hosted feature rollouts
+
+Run change 007 and see [admin setup](../admin/README.md#feature-flags). Register each hosted flag in `src/app/modules/features/registry.ts` with a key, description and initial mode. Import `FeaturesModule` and call `await flags.requireEnabled(req.user.id, key)` before serving a gated operation. Keep account ownership checks in place.
+
+- `GET /api/features` returns only the caller's effective booleans. Desktop returns an empty object without querying PostgreSQL.
+- `GET /api/features/reflection-count` rechecks eligibility before counting the caller's reflections.
+- `GET /api/admin/features` returns registered definitions and current settings. `PUT /api/admin/features/:key` atomically replaces the audience and tester list. Example body: `{"mode":"testers","testers":["reader"]}`. The supported modes are `off`, `testers` and `everyone`.
+
+The server reads current membership on each request. An absent row uses the registered default. A disabled or unknown capability cannot grant access. The web client hides an unavailable preview independently of core workflows.

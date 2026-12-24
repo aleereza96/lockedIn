@@ -16,6 +16,8 @@ export const ADMIN_PERMISSIONS = [
 	...['create', 'read', 'update', 'delete'].map(
 		(action) => `admin.dumps.${action}`
 	),
+	'admin.features.read',
+	'admin.features.update',
 	'admin.roles.assign'
 ]
 // Explicit operator action only. No account is created and no public route grants privileges.

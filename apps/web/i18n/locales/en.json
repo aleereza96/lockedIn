@@ -414,6 +414,7 @@
       "hour": "60+"
     },
     "hint": "Completed and saved sessions across your current topics. Active sessions are excluded. Times use MM:SS or H:MM:SS.",
+    "reflectionCount": "{count} reflection | {count} reflections",
     "metrics": {
       "focus": "Total focused time",
       "sessions": "Sessions saved",

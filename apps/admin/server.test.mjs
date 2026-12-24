@@ -23,6 +23,7 @@ test('serves the admin shell and exposes only known assets', async (t) => {
   assert.match(response.headers.get('content-security-policy'), /frame-ancestors 'none'/)
   assert.match(await response.text(), /<html\b/i)
 
+  assert.equal((await fetch(base + '/features.js')).status, 200)
   const head = await fetch(base + '/app.js', { method: 'HEAD' })
   assert.equal(head.status, 200)
   assert.match(head.headers.get('content-type'), /^text\/javascript/)

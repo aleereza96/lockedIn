@@ -68,6 +68,8 @@ try {
     await api('/health')
     await api('/auth/register', { ...login, email: 'demo@example.com', confirmPassword: login.password })
     await api('/auth/me')
+    assert.deepEqual(await api('/features'), {})
+    await api('/features/reflection-count', undefined, undefined, 403)
     await api('/plans/1', {})
     await api('/topics', { label: 'Math' })
     await api('/sessions/start', { topicId: 1, targetSecs: 600 })

@@ -57,9 +57,11 @@ jobs:
         run: npm test --prefix apps/api -- --runInBand
       - name: Test SQLite migrations
         run: node --test apps/desktop/migrations.test.cjs
-      - name: Test PostgreSQL migrations
+      - name: Test PostgreSQL migrations and hosted rollouts
         if: runner.os == 'Linux'
-        run: npm run test:e2e --prefix apps/api -- --runInBand sync-migration
+        run: npm run test:e2e --prefix apps/api -- --runInBand sync-migration features
+      - name: Test admin server
+        run: node --test apps/admin/server.test.mjs
       - name: Check shared Nuxt app
         run: npm run check --prefix apps/web
       - name: Build standard web deployment

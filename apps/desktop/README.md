@@ -48,4 +48,4 @@ Register a local account and select a plan. Desktop operation needs no Docker se
 | Windows | `%APPDATA%\dev.lockedin.desktop\lockedIn.db` |
 | Linux | `$XDG_DATA_HOME/dev.lockedin.desktop/lockedIn.db` (usually `~/.local/share/dev.lockedin.desktop/lockedIn.db`) |
 
-Append numbered migration files in `migrations/` and add each filename to the ordered list in `sidecar.cjs`. The sidecar uses SQLite user_version and an immediate transaction. Maintain the PostgreSQL Liquibase changelog separately. The normal web build uses SSR, the Nuxt cookie proxy, PostgreSQL and Redis. The desktop scripts scope LOCKEDIN_DESKTOP to their child processes.
+Append numbered migration files in `migrations/` and register each migration in the ordered list in `migrations/index.cjs`. The sidecar uses SQLite user_version and an immediate transaction. Maintain the PostgreSQL Liquibase changelog separately. The normal web build uses SSR, the Nuxt cookie proxy, PostgreSQL and Redis. The desktop scripts scope LOCKEDIN_DESKTOP to their child processes.

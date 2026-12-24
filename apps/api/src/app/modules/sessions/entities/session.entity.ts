@@ -1,7 +1,7 @@
 import { timestamp, enumType } from '../../../common/database/dialect'
 import { Entity, Index } from 'typeorm'
 import { Column, ManyToOne, OneToMany, OneToOne, JoinColumn } from 'typeorm'
-import { AbstractEntity } from '../../../common/database/abstract.entity'
+import { SyncEntity, syncIdentity } from '../../../common/database/sync.entity'
 import { FocusRating, SessionStatus } from '../sessions.types'
 import { User } from '../../users/entities/user.entity'
 import { DumpItem } from '../../dumps/entities/dump.entity'
@@ -15,7 +15,7 @@ import { Reflection } from '../../reflections/entities/reflection.entity'
 	where: `"status" = 'active'`
 })
 @Index('IDX_sessions_owner_history', ['userId', 'status', 'endedAt'])
-export class Session extends AbstractEntity {
+export class Session extends SyncEntity {
 	@ManyToOne(() => User, (user) => user.sessions, { onDelete: 'CASCADE' })
 	@JoinColumn({ name: 'userId' })
 	user: User
@@ -68,6 +68,20 @@ export class Session extends AbstractEntity {
 
 	@Column({ type: 'text', nullable: true })
 	notes: string | null
+
+	@Column({ ...syncIdentity, name: 'note_sync_id' })
+	noteSyncId: string
+
+	@Column({ name: 'note_version', type: 'int', default: 0, select: false })
+	noteVersion: number
+
+	@Column({
+		name: 'note_deleted_at',
+		type: timestamp,
+		nullable: true,
+		select: false
+	})
+	noteDeletedAt: Date | null
 
 	@Column({
 		name: 'focus_rating',

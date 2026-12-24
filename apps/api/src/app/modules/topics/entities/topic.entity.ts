@@ -1,12 +1,12 @@
 import { Entity } from 'typeorm'
 import { Column, ManyToOne, OneToMany, JoinColumn } from 'typeorm'
-import { AbstractEntity } from '../../../common/database/abstract.entity'
+import { SyncEntity } from '../../../common/database/sync.entity'
 import { User } from '../../users/entities/user.entity'
 import { Session } from '../../sessions/entities/session.entity'
 import { Edge } from '../../edges/entities/edge.entity'
 
 @Entity('topics')
-export class Topic extends AbstractEntity {
+export class Topic extends SyncEntity {
 	// Computed by topic queries, never persisted as columns.
 	sessionCount = 0
 	totalFocusSecs = 0

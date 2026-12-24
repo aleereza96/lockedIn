@@ -54,7 +54,8 @@ describe('Progression suggestions', () => {
 				'002-edge-constraints',
 				'003-session-lifecycle',
 				'004-progression-settings',
-				'005-account-recovery'
+				'005-account-recovery',
+				'006-sync-metadata'
 			])
 				await applyChangelog(runner, name)
 		} finally {

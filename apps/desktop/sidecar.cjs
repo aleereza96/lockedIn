@@ -2,7 +2,7 @@
 // Credentials stay in this process and expire when the application closes.
 const { randomBytes } = require('node:crypto')
 const { createInterface } = require('node:readline')
-const { readFileSync } = require('node:fs')
+const migrate = require('./migrations/index.cjs')
 const { join } = require('node:path')
 const Database = require('better-sqlite3')
 
@@ -12,25 +12,13 @@ process.env.TOKEN_SECRET = randomBytes(32).toString('hex')
 process.env.LOG_LEVEL = 'error'
 process.env.DB_NAME = join(process.argv[2], 'lockedIn.db')
 
-function migrate() {
+async function main() {
   const db = new Database(process.env.DB_NAME)
   try {
-    db.transaction(() => {
-      const files = ['001.sql']
-      const version = db.pragma('user_version', { simple: true })
-      if (version > files.length) throw new Error('Database requires a newer lockedIn version')
-      for (const file of files.slice(version)) {
-        db.exec(readFileSync(join(__dirname, 'migrations', file), 'utf8'))
-      }
-      db.pragma('user_version = ' + files.length)
-    }).immediate()
+    migrate(db)
   } finally {
     db.close()
   }
-}
-
-async function main() {
-  migrate()
   const { NestFactory } = require('@nestjs/core')
   const { DataSource } = require('typeorm')
   const { AppModule } = require('./dist/app/app.module')

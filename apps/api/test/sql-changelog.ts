@@ -1,10 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { QueryRunner } from 'typeorm'
 
 // Exercise the canonical SQL files; Liquibase tracking is verified by the container smoke test.
 export async function applyChangelog(
-	runner: Pick<QueryRunner, 'query'>,
+	runner: { query(sql: string): Promise<unknown> },
 	name: string,
 	rollback = false
 ): Promise<void> {

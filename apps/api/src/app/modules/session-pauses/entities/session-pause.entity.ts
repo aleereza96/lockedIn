@@ -1,7 +1,7 @@
 import { timestamp } from '../../../common/database/dialect'
 import { Entity, Index } from 'typeorm'
 import { Column, ManyToOne, JoinColumn } from 'typeorm'
-import { AbstractEntity } from '../../../common/database/abstract.entity'
+import { SyncEntity } from '../../../common/database/sync.entity'
 import { Session } from '../../sessions/entities/session.entity'
 
 @Entity('session_pauses')
@@ -12,7 +12,7 @@ import { Session } from '../../sessions/entities/session.entity'
 @Index('IDX_session_pauses_expiry', ['pausedAt', 'sessionId'], {
 	where: '"resumed_at" IS NULL AND "duration_secs" IS NULL'
 })
-export class SessionPause extends AbstractEntity {
+export class SessionPause extends SyncEntity {
 	@ManyToOne(() => Session, (session) => session.pauses, {
 		onDelete: 'CASCADE'
 	})

@@ -55,6 +55,11 @@ jobs:
 
       - name: Test NestJS
         run: npm test --prefix apps/api -- --runInBand
+      - name: Test SQLite migrations
+        run: node --test apps/desktop/migrations.test.cjs
+      - name: Test PostgreSQL migrations
+        if: runner.os == 'Linux'
+        run: npm run test:e2e --prefix apps/api -- --runInBand sync-migration
       - name: Check shared Nuxt app
         run: npm run check --prefix apps/web
       - name: Build standard web deployment

@@ -45,6 +45,7 @@ describe('Topics and edges API', () => {
 		try {
 			await applyChangelog(runner, '001-initial-schema')
 			await applyChangelog(runner, '005-account-recovery')
+			await applyChangelog(runner, '006-sync-metadata')
 			await applyChangelog(runner, '002-edge-constraints')
 		} finally {
 			await runner.release()

@@ -1,13 +1,13 @@
 import { enumType } from '../../../common/database/dialect'
 import { Entity } from 'typeorm'
 import { Column, ManyToOne, JoinColumn } from 'typeorm'
-import { AbstractEntity } from '../../../common/database/abstract.entity'
+import { SyncEntity } from '../../../common/database/sync.entity'
 import { Session } from '../../sessions/entities/session.entity'
 import { User } from '../../users/entities/user.entity'
 import { DumpType } from '../dumps.types'
 
 @Entity('dump_items')
-export class DumpItem extends AbstractEntity {
+export class DumpItem extends SyncEntity {
 	@ManyToOne(() => Session, (session) => session.dumpItems, {
 		onDelete: 'CASCADE'
 	})

@@ -49,6 +49,7 @@ describe('Accounts and plans API', () => {
 		try {
 			await applyChangelog(runner, '001-initial-schema')
 			await applyChangelog(runner, '005-account-recovery')
+			await applyChangelog(runner, '006-sync-metadata')
 		} finally {
 			await runner.release()
 		}

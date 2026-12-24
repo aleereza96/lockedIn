@@ -21,6 +21,10 @@ Configuration is validated at startup. JWT expiration (`ACCESS_TOKEN_EXPIRES_IN`
 
 Liquibase owns schema versioning in `database/changelog/` at the repository root. TypeORM migration classes and commands have been replaced with canonical SQL changesets and explicit SQL rollback statements. Entity registration remains in `src/app/common/database/entities.ts` for application access and reference-data seeds.
 
+Apply change 006 before running the updated API. It assigns independent UUIDs to topics, edges, sessions, notes, pauses, dumps and reflections. Numeric keys remain local. Versions start at zero and represent acknowledged revisions, so ordinary saves leave them unchanged. The API still physically removes records. Triggers retain owner-scoped deletion metadata in `sync_tombstones` without copying content. Clearing an embedded note instead sets `sessions.note_deleted_at`. No cloud transfer occurs.
+
+Back up the database before upgrading. Repeating an update preserves IDs. Rolling back 006 removes the sync fields and tombstones, so reapplying after rollback generates new UUIDs. Preserve a full backup of the upgraded database before any downgrade if the IDs have been shared.
+
 From the root, use `docker compose run --rm liquibase validate`, `update-sql`, or `update`. Add new SQL changesets and ordered includes instead of modifying applied changesets. See the root README for safe adoption of an existing TypeORM-created database; the initial changeset does not automatically baseline existing tables.
 
 The schema contains 12 entity tables, two relation tables, enum types, foreign keys and edge constraints. `User.profileId` owns the optional profile relation; `User.planId` is optional until onboarding chooses a plan. Roles own the role/permission join table, and users own the user/role join table.

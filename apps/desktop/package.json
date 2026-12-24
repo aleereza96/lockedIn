@@ -6,7 +6,7 @@
     "prepare:app": "node prepare.mjs",
     "build": "tauri build",
     "dev": "tauri dev",
-    "test": "node prepare.mjs --api-only && node smoke.mjs"
+    "test": "node --test migrations.test.cjs && node prepare.mjs --api-only && node smoke.mjs"
   },
   "dependencies": {
     "@tauri-apps/cli": "^2.13.1",

@@ -70,6 +70,7 @@ services:
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       AUTH_MAIL_FROM: ${AUTH_MAIL_FROM:-}
       AUTH_PUBLIC_WEB_URL: ${AUTH_PUBLIC_WEB_URL:-http://localhost:3000}
+      PRIVATE_BETA: ${PRIVATE_BETA:-true}
     depends_on:
       liquibase:
         condition: service_completed_successfully
@@ -116,6 +117,7 @@ services:
       PORT: '3000'
       NUXT_API_BASE: http://api:3001
       NUXT_PUBLIC_API_BASE: /api
+      NUXT_PUBLIC_DESKTOP_RELEASE: ${NUXT_PUBLIC_DESKTOP_RELEASE:-}
     ports:
       - '${WEB_BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-3000}:3000'
     depends_on:

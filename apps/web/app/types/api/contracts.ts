@@ -9,7 +9,7 @@ export interface UserDto { id: string; username: string; email: string; emailVer
 /** Browser auth response intentionally excludes the upstream bearer token. */
 export interface AuthDto { user: UserDto; permissions: string[] }
 export interface LoginInput { username: string; password: string }
-export interface RegisterInput extends LoginInput { email: string; confirmPassword: string }
+export interface RegisterInput extends LoginInput { email: string; confirmPassword: string; invitation?: string }
 export interface TopicInput { label: string; color?: string | null; parentId?: number | null }
 export interface TopicDto { id: number; label: string; color: string | null; parentId: number | null; sessionCount: number; totalFocusSecs: number; lastStudiedAt: ISODateString | null; latestReflectionSnippet: string | null; createdAt: ISODateString }
 export interface EdgeInput { fromTopicId: number; toTopicId: number }

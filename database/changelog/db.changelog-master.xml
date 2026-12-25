@@ -10,4 +10,5 @@
  <include file="006-sync-metadata.sql" relativeToChangelogFile="true"/>
  <include file="007-feature-flags.sql" relativeToChangelogFile="true"/>
  <include file="008-library.sql" relativeToChangelogFile="true"/>
+ <include file="009-beta.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>

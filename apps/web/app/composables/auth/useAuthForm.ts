@@ -8,7 +8,7 @@ import type { AuthField, AuthValidationKey } from '../../utils/auth/validation'
 export function useAuthForm(mode: 'login' | 'register') {
   const auth = useAuth(), errors = useApiError(), route = useRoute(), router = useRouter()
   const { t } = useI18n()
-  const fields = reactive({ username: '', email: '', password: '', confirmPassword: '' })
+  const fields = reactive({ username: '', email: '', password: '', confirmPassword: '', invitation: '' })
   const touched = reactive<Partial<Record<AuthField, boolean>>>({})
   const submitted = ref(false), error = ref<string | null>(null)
   const returnTo = computed(() => safeReturnTo(route.query.returnTo))
@@ -26,15 +26,16 @@ export function useAuthForm(mode: 'login' | 'register') {
     if (Object.keys(validation.value).length) return false
     try {
       const accepted = mode === 'register'
-        ? await auth.register({ username: fields.username.trim().toLowerCase(), email: fields.email.trim().toLowerCase(), password: fields.password, confirmPassword: fields.confirmPassword })
+        ? await auth.register({ username: fields.username.trim().toLowerCase(), email: fields.email.trim().toLowerCase(), password: fields.password, confirmPassword: fields.confirmPassword, ...(fields.invitation.trim() ? { invitation: fields.invitation.trim().toLowerCase() } : {}) })
         : await auth.login({ username: fields.username.trim(), password: fields.password })
       if (!accepted) return false
-      fields.password = ''; fields.confirmPassword = ''
+      fields.invitation = ''; fields.password = ''; fields.confirmPassword = ''
       await router.replace(afterAuthentication(Boolean(auth.user.value?.plan), returnTo.value))
       return true
     } catch (failure) {
       const normalized = normalizeApiError(failure)
       error.value = normalized.kind === 'unauthenticated' ? t('auth.invalidCredentials')
+        : normalized.kind === 'forbidden' && mode === 'register' ? 'Check your invitation code and email address. Codes expire after seven days.'
         : normalized.kind === 'conflict' && mode === 'register' ? t('auth.registrationConflict')
         : errors.message(failure)
       return false

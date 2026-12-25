@@ -17,6 +17,8 @@ export const ADMIN_PERMISSIONS = [
 		(action) => `admin.dumps.${action}`
 	),
 	'admin.features.read',
+	'admin.beta.read',
+	'admin.beta.invite',
 	'admin.features.update',
 	'admin.roles.assign'
 ]

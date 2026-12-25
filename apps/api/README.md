@@ -52,7 +52,7 @@ Backend foundation, accounts/plans, topic/edge management, and session lifecycle
 
 ## Accounts and plans
 
-Successful responses use `{ payload, timestamp }`. Register with `POST /api/auth/register`:
+Successful responses use `{ payload, timestamp }`. During the hosted private beta, include the emailed 32-character `invitation` code and the matching email address in `POST /api/auth/register`. The example below is for open development registration.
 
 ```json
 {
@@ -147,7 +147,7 @@ Admin reflection list/detail/update/delete retain `admin.reflection.read/update/
 
 ### Provision the first administrator
 
-Register an account normally, then explicitly promote that existing account through the operator-only command:
+Use an existing account or follow the [private beta bootstrap steps](../admin/README.md#private-beta) on an isolated fresh installation. Promote the account with the operator-only command below.
 
 ```sh
 docker compose exec -e BOOTSTRAP_ADMIN_USERNAME=your_username api npm run bootstrap:admin:prod

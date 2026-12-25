@@ -42,3 +42,15 @@ describe('account-backed route gates', () => {
     expect(await guard(route('/connection'))).toBeUndefined()
   })
 })
+
+it('serves the public page on web only and preserves returning account routes', async () => {
+  vi.stubGlobal('useRuntimeConfig', () => ({ public: { desktop: false } }))
+  expect(await guard(route('/'))).toBeUndefined()
+  auth.user.value = { plan: { id: 1 } }
+  expect(await guard(route('/'))).toBe('/map')
+  auth.user.value = null
+  auth.restore.mockRejectedValueOnce(new Error('offline'))
+  expect(await guard(route('/'))).toBeUndefined()
+  vi.stubGlobal('useRuntimeConfig', () => ({ public: { desktop: true } }))
+  expect(await guard(route('/'))).toMatchObject({ path: '/auth/login' })
+})

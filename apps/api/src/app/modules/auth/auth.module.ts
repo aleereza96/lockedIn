@@ -1,3 +1,5 @@
+import { desktop } from '../../common/database/dialect'
+import { BetaController, AdminBetaController } from './beta.controller'
 import { APP_GUARD } from '@nestjs/core'
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard'
 import { PermissionsGuard } from '../permissions/guards/permissions.guard'
@@ -30,7 +32,10 @@ import { TokenService } from './services/token.service'
 			inject: [ConfigService]
 		})
 	],
-	controllers: [AuthController],
+	controllers: [
+		AuthController,
+		...(desktop ? [] : [BetaController, AdminBetaController])
+	],
 	providers: [
 		AuthService,
 		AccountRecoveryService,

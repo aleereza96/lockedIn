@@ -10,7 +10,7 @@ export default defineNuxtConfig({
 	devtools: { enabled: false },
 	runtimeConfig: {
 		apiBase: 'http://localhost:3001',
-		public: { apiBase: '/api', desktop }
+		public: { apiBase: '/api', desktop, desktopRelease: '' }
 	},
 	modules: ['@pinia/nuxt', '@nuxtjs/i18n'],
 	typescript: { strict: true },

@@ -7,14 +7,16 @@ export default defineNuxtRouteMiddleware(async to => {
     if (useRuntimeConfig().public.desktop) return navigateTo('/auth/login', { replace: true })
     return
   }
+  const landing = to.path === '/' && !useRuntimeConfig().public.desktop
   const auth = useAuth()
   if (auth.pending.value) return false
   try { await auth.restore() }
   catch {
+    if (landing && !auth.user.value) return
     return navigateTo({ path: '/connection', query: { returnTo: to.fullPath } }, { replace: true })
   }
   if (!auth.user.value) {
-    if (to.meta.guestOnly) return
+    if (landing || to.meta.guestOnly) return
     const returnTo = safeReturnTo(to.fullPath)
     return navigateTo({ path: '/auth/login', query: returnTo && returnTo !== '/' ? { returnTo } : {} }, { replace: true })
   }

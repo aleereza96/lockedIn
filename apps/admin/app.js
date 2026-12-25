@@ -3,6 +3,7 @@ const pages = [
   { id: 'users', name: 'Users', permissions: ['admin.users.read'], module: './access.js', render: 'renderAccess' },
   { id: 'access', name: 'Access', permissions: ['admin.roles.read', 'admin.permissions.read'], module: './access.js', render: 'renderAccess' },
   { id: 'features', name: 'Feature flags', permissions: ['admin.features.read'], module: './features.js', render: 'renderFeatures' },
+  { id: 'beta', name: 'Private beta', permissions: ['admin.beta.read'], module: './beta.js', render: 'renderBeta' },
   { id: 'plans', name: 'Plans', permissions: ['admin.plans.read'], module: './catalog.js', render: 'renderCatalog' },
   { id: 'topics', name: 'Topics', permissions: ['admin.topics.read'], module: './catalog.js', render: 'renderCatalog' }
 ]

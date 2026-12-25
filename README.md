@@ -30,6 +30,10 @@ API and web use multi-stage builds and run as non-root users. Only the applicati
 
 ## Admin panel
 
+### Private beta
+
+Signed-out web visitors can request an invitation or send feedback at `/`. Existing users can still sign in. Local desktop registration is independent. Apply Liquibase 009 before publishing the site. Follow the [beta operator guide](apps/admin/README.md#private-beta) for first administrator setup, invitation delivery and installer links.
+
 Docker Compose starts [lockedIn Admin](http://127.0.0.1:3002) alongside the web app. To build or update just the admin service and start its dependencies, run `docker compose up --build -d admin`. See the [admin setup guide](apps/admin/README.md) for account provisioning, permissions, and API configuration.
 
 ## Everyday commands

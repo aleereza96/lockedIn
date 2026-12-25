@@ -40,7 +40,9 @@ export class AuthService {
 
 	public async register(registerDto: RegisterDto): Promise<AuthResponseDto> {
 		const createUserDto = AuthMapper.toCreateUserDto(registerDto)
-		const user = await this.userService.create(createUserDto)
+		const user = await this.userService.create(createUserDto, {
+			invitation: registerDto.invitation
+		})
 		const payload: JwtPayload = {
 			id: `${user.id}`,
 			username: user.username,

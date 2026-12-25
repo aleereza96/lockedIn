@@ -1,3 +1,4 @@
+import { acceptInvitation } from '../auth/beta'
 import { writeLock, uniqueViolation } from '../../common/database/dialect'
 import {
 	ConflictException,
@@ -24,11 +25,16 @@ export class UsersService {
 		private readonly dataSource: DataSource,
 		private readonly mapper: UserMapper
 	) {}
-	async create(dto: CreateUserDto): Promise<UserResponseDto> {
+	async create(
+		dto: CreateUserDto,
+		signup?: { invitation?: string }
+	): Promise<UserResponseDto> {
 		const entity = this.mapper.toCreateEntity(dto)
 		entity.password = await HashHelper.encrypt(entity.password)
 		try {
 			return await this.dataSource.transaction(async (manager) => {
+				if (signup)
+					await acceptInvitation(manager, entity.email, signup.invitation)
 				const profile = await manager.save(
 					Profile,
 					manager.create(Profile, {

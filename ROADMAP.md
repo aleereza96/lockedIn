@@ -90,6 +90,14 @@ The knowledge library remains the highest priority. Plan native data handling al
 - Apply the [minimal celestial visual identity](VISUAL_IDENTITY.md) to the existing Map graph. Follow the [selected mockup](design-plans/map-minimal-celestial.png) for the quiet background, warm stars, fine connections and violet selection ring. Preserve graph behaviour and keep the activity heatmap separate.
 - Let focus time gently brighten topic stars. Test how project context helps users understand relationships without adding clutter.
 
+#### v0.6 — Prototype the optional Unfinished constellation
+
+Add an **Unfinished** view to the Map. Keep Topics as the default and preserve its star positions and brightness. In Unfinished, show each automatically saved session as a dim, hollow star. Use faint dotted lines to group sessions on the same topic. Keep running and paused sessions in their existing resumable flow.
+
+Selecting a star reveals its date, recorded focus time and a note preview. Offer **View saved work** and **Start a new session** on the same topic. Keep the original record and heatmap totals intact. Stars never fade with age.
+
+During beta, compare this view with Unfinished history on desktop and phone. Can people distinguish sessions from topics and find work worth revisiting more easily? Keep the view optional and revisit its value before expanding it.
+
 **Check** whether people can reopen a project, find a familiar topic and start work quickly, even on a crowded Map.
 
 ### Milestone 3 — Understanding and storage

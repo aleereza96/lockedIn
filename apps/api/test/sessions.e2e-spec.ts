@@ -87,7 +87,8 @@ describe('Session lifecycle API', () => {
 				'002-edge-constraints',
 				'003-session-lifecycle',
 				'005-account-recovery',
-				'006-sync-metadata'
+				'006-sync-metadata',
+				'008-library'
 			])
 				await applyChangelog(runner, file)
 		} finally {
@@ -491,6 +492,16 @@ describe('Session lifecycle API', () => {
 		}
 		now = new Date('2030-03-11T03:59:59Z')
 		const paused = await begin()
+		await api()
+			.put('/sessions/notes')
+			.auth(token, { type: 'bearer' })
+			.send({ sessionId: paused, notes: 'Retained notes' })
+			.expect(200)
+		await api()
+			.post('/dumps')
+			.auth(token, { type: 'bearer' })
+			.send({ sessionId: paused, type: 'save', body: 'Retained thought' })
+			.expect(201)
 		advance(3000)
 		await act('pause', { sessionId: paused }).expect(201)
 		advance(PAUSE_TIMEOUT_MS)
@@ -498,10 +509,50 @@ describe('Session lifecycle API', () => {
 		expect(payload.through).toBe('2030-03-11')
 		expect(payload.seconds).toHaveLength(78)
 		expect(payload.seconds.slice(-3)).toEqual([2, 16, 0])
-		await begin()
+		expect(payload.unfinished.slice(-3)).toEqual([0, 1, 0])
+		const history = (status: string, page = 1) =>
+			api()
+				.get('/sessions')
+				.query({ status, keyword: 'Calendar', page, limit: 2 })
+				.auth(token, { type: 'bearer' })
+		await history('invalid').expect(400)
+		expect(
+			(await history('completed', 2).expect(200)).body.payload
+		).toMatchObject({ count: 14, totalPages: 7, currentPage: 2 })
+		expect((await history('saved').expect(200)).body.payload).toMatchObject({
+			count: 1,
+			content: [{ id: paused, netFocusSecs: 3 }]
+		})
+		await api()
+			.post('/reflections')
+			.auth(token, { type: 'bearer' })
+			.send({ sessionId: paused, body: 'Retained reflection' })
+			.expect(201)
+		expect(sessionOf(await read(paused).expect(200))).toMatchObject({
+			notes: 'Retained notes',
+			netFocusSecs: 3
+		})
+		const library = await api()
+			.get('/library?q=Retained')
+			.auth(token, { type: 'bearer' })
+			.expect(200)
+		expect(library.body.payload.items.map((item) => item.kind).sort()).toEqual([
+			'braindump',
+			'note',
+			'reflection'
+		])
+		const live = await begin()
+		expect(
+			(await history('active').expect(200)).body.payload.content[0].id
+		).toBe(live)
 		advance(10000)
 		expect((await totals()).seconds).toEqual(payload.seconds)
 		expect((await totals(otherToken)).seconds.slice(-3)).toEqual([0, 0, 0])
+		await act('pause', { sessionId: live }).expect(201)
+		advance(PAUSE_TIMEOUT_MS)
+		const savedDay = await totals()
+		expect(savedDay.unfinished.slice(-3)).toEqual([0, 1, 1])
+		expect(savedDay.seconds.slice(-3)).toEqual([2, 16, 10])
 		await api()
 			.delete('/topics/' + id)
 			.auth(token, { type: 'bearer' })

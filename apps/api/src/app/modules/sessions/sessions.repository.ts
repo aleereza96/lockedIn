@@ -1,5 +1,5 @@
 import { desktop, searchOperator } from '../../common/database/dialect'
-import { Injectable } from '@nestjs/common'
+import { BadRequestException, Injectable } from '@nestjs/common'
 import { DataSource } from 'typeorm'
 import { AbstractRepository } from '../../common/database/abstract.repository'
 import { SessionStatus } from './sessions.types'
@@ -30,6 +30,11 @@ export class SessionsRepository extends AbstractRepository<Session> {
 				'offset'
 			)
 			.addSelect('SUM(session.netFocusSecs)', 'seconds')
+			.addSelect(
+				'SUM(CASE WHEN session.status = :saved THEN 1 ELSE 0 END)',
+				'unfinished'
+			)
+			.setParameter('saved', SessionStatus.SAVED)
 			.where('session.userId = :userId AND topic.userId = :userId', { userId })
 			.andWhere('session.status IN (:...statuses)', {
 				statuses: [SessionStatus.COMPLETED, SessionStatus.SAVED]
@@ -40,7 +45,7 @@ export class SessionsRepository extends AbstractRepository<Session> {
 				through
 			})
 			.groupBy('1')
-			.getRawMany<{ offset: number; seconds: string }>()
+			.getRawMany<{ offset: number; seconds: string; unfinished: string }>()
 	}
 
 	async findAllSessionsAndCount(
@@ -62,6 +67,12 @@ export class SessionsRepository extends AbstractRepository<Session> {
 		if (sortBy !== 'id') query.addOrderBy('session.id', sortOrder)
 		if (userId !== undefined)
 			query.where('session.userId = :userId', { userId })
+		const status = input.params?.status
+		if (userId !== undefined && status !== undefined) {
+			if (!Object.values(SessionStatus).includes(status))
+				throw new BadRequestException('Invalid session status')
+			query.andWhere('session.status = :status', { status })
+		}
 		if (keyword)
 			query.andWhere(
 				`(topic.label ${searchOperator} :keyword OR session.notes ${searchOperator} :keyword)`,

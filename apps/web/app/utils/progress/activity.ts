@@ -7,7 +7,9 @@ export function validActivity(value: unknown, zone: string): value is ActivityDt
   const start = new Date(value.from + 'T00:00:00Z')
   if (start.getUTCDay() !== 1 || start.toISOString().slice(0, 10) !== value.from) return false
   const seconds = value.seconds
-  return Array.isArray(seconds) && seconds.length >= 78 && seconds.length <= 84
+  const counts = value.unfinished
+  return Array.isArray(seconds)
+    && (counts === undefined || (Array.isArray(counts) && counts.length === seconds.length && counts.every(n => Number.isSafeInteger(n) && n >= 0))) && seconds.length >= 78 && seconds.length <= 84
     && new Date(start.getTime() + (seconds.length - 1) * dayMs).toISOString().slice(0, 10) === value.through
     && seconds.every(n => Number.isSafeInteger(n) && n >= 0)
 }
@@ -19,6 +21,7 @@ export function activityDays(data: ActivityDto) {
   return data.seconds.map((seconds, index) => ({
     date: new Date(start + index * dayMs),
     seconds,
+    unfinished: Boolean(data.unfinished?.[index]),
     level: seconds === 0 ? 0 : seconds < 900 ? 1 : seconds < 1800 ? 2 : seconds < 3600 ? 3 : 4,
   }))
 }

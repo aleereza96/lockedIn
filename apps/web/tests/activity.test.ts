@@ -66,3 +66,12 @@ it.each([
 it('renders no month captions for an empty calendar', () => {
   expect(activityMonths([])).toEqual([])
 })
+
+it('marks unfinished work independently of the daily focus scale', () => {
+  const unfinished = calendar.seconds.map((_, i) => i < 2 ? 1 : 0)
+  const data = { ...calendar, unfinished }
+  expect(validActivity(data, zone)).toBe(true)
+  expect(validActivity({ ...data, unfinished: [-1] }, zone)).toBe(false)
+  expect(activityDays(data)[0]).toMatchObject({ level: 0, unfinished: true })
+  expect(activityDays(data)[2]?.unfinished).toBe(false)
+})

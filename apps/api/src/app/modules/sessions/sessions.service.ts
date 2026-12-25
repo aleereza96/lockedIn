@@ -169,8 +169,12 @@ export class SessionsService {
 			through
 		)
 		const seconds = Array<number>(distance + 1).fill(0)
-		for (const row of rows) seconds[row.offset] = Number(row.seconds)
-		return { from, through, timeZone, seconds }
+		const unfinished = Array<number>(distance + 1).fill(0)
+		for (const row of rows) {
+			seconds[row.offset] = Number(row.seconds)
+			unfinished[row.offset] = Number(row.unfinished)
+		}
+		return { from, through, timeZone, seconds, unfinished }
 	}
 
 	async findAllByUser(user: User, pagination: PaginationRequest) {

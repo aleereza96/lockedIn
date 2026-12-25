@@ -19,7 +19,7 @@ afterEach(() => vi.unstubAllGlobals())
 describe('paginated session history', () => {
   it('uses server-supported search and newest-first pagination without fetching all history', async () => {
     const history = useSessionHistory(); history.search.value = '  oscillator  '; await history.find()
-    expect(list).toHaveBeenCalledWith({ page: 1, limit: 12, keyword: 'oscillator', sortBy: 'startedAt', sortOrder: 'DESC' })
+    expect(list).toHaveBeenCalledWith({ status: 'completed', page: 1, limit: 12, keyword: 'oscillator', sortBy: 'startedAt', sortOrder: 'DESC' })
     list.mockResolvedValue(result(2, 2)); await history.load(2)
     expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2, keyword: 'oscillator' }))
     expect(history.page.value).toBe(2); expect(history.labels.value).toEqual({ 2: 'Topic 2' }); expect(get).toHaveBeenCalledTimes(2)
@@ -51,4 +51,14 @@ describe('paginated session history', () => {
     const history = useSessionHistory(); await history.load(2)
     expect(list).toHaveBeenCalledTimes(2); expect(history.page.value).toBe(1); expect(history.loading.value).toBe(false)
   })
+})
+
+it('changes outcome without carrying over pages or stale results', async () => {
+  const history = useSessionHistory()
+  history.search.value = 'draft'
+  await history.load(2)
+  const pending = history.selectStatus('saved')
+  expect(history.items.value).toEqual([])
+  await pending
+  expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'saved', page: 1, keyword: 'draft' }))
 })

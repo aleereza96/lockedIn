@@ -336,7 +336,15 @@
     "loading": "Loading…",
     "backMap": "Back to map",
     "returnToSession": "Return to session",
-    "hint": "Return to your notes, saved thoughts and reflections. Sessions saved automatically after a long pause are here too.",
+    "hint": "Return to your notes, saved thoughts and reflections.",
+    "outcome": "Session outcome",
+    "groups": { "completed": "Completed", "saved": "Unfinished", "active": "In progress" },
+    "emptyByStatus": { "completed": "No completed sessions yet", "saved": "No unfinished sessions", "active": "No session in progress" },
+    "hints": {
+      "completed": "Sessions you finish or stop appear here, even if you stop early.",
+      "saved": "After a long pause, intenti saves your work here and keeps the time you focused.",
+      "active": "You can return to a running or paused session here."
+    },
     "refresh": "Refresh history",
     "searchLabel": "Search topics or session notes",
     "searchHint": "A topic name or something you wrote",
@@ -405,6 +413,7 @@
     "title": "Your progress",
     "activity": {
       "title": "Daily focus",
+      "unfinished": "Includes unfinished work",
       "hint": "12 weeks · Sessions count toward the day they started in {zone}.",
       "error": "Daily focus could not be loaded.",
       "legend": "Minutes",

@@ -17,4 +17,9 @@ export class ActivityDto {
 			'Seconds per local start date, from Monday through today inclusive'
 	})
 	seconds: number[]
+	@ApiProperty({
+		type: [Number],
+		description: 'Auto-closed session count per local start date'
+	})
+	unfinished: number[]
 }

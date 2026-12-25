@@ -16,7 +16,7 @@ const weekday = computed(() => new Intl.DateTimeFormat(locale.value, { weekday: 
 const month = computed(() => new Intl.DateTimeFormat(locale.value, { month: 'short', timeZone: 'UTC' }))
 function description(index: number) {
   const day = days.value[index]
-  return day ? date.value.format(day.date) + ' · ' + clockText(day.seconds) : ''
+  return day ? date.value.format(day.date) + ' · ' + clockText(day.seconds) + (day.unfinished ? ' · ' + t('progress.activity.unfinished') : '') : ''
 }
 function move(event: KeyboardEvent, index: number) {
   const offsets: Record<string, number> = { ArrowLeft: -7, ArrowRight: 7, ArrowDown: 1, ArrowUp: -1 }
@@ -57,10 +57,12 @@ function move(event: KeyboardEvent, index: number) {
           <span v-for="(day, i) in days.slice(0, 7)" :key="i">{{ i % 2 ? '' : weekday.format(day.date) }}</span>
         </div>
         <div class="grid grid-flow-col grid-cols-12 grid-rows-7 gap-0.5 sm:gap-1">
-          <button v-for="(day, i) in days" :key="i" class="h-6 rounded-xs hover:ring-1 hover:ring-white"
+          <button v-for="(day, i) in days" :key="i" class="grid h-6 place-items-center rounded-xs hover:ring-1 hover:ring-white"
             :class="[colors[day.level], { 'ring-1 ring-white': current === i }]"
             :title="description(i)" :aria-label="description(i)" :tabindex="current === i ? 0 : -1"
-            @keydown="move($event, i)" @focus="selected = i" @click="selected = i" />
+            @keydown="move($event, i)" @focus="selected = i" @click="selected = i">
+            <span v-if="day.unfinished" aria-hidden="true" class="size-1.5 rounded-full bg-amber-300 ring-1 ring-black/60" />
+          </button>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
@@ -68,6 +70,7 @@ function move(event: KeyboardEvent, index: number) {
         <span v-for="(band, i) in bands" :key="band" class="inline-flex items-center gap-1">
           <span class="size-3 rounded-xs" :class="colors[i]" />{{ t('progress.activity.' + band) }}
         </span>
+        <span class="inline-flex items-center gap-1"><span class="size-1.5 rounded-full bg-amber-300" />{{ t('progress.activity.unfinished') }}</span>
       </div>
       <p class="text-xs leading-5 text-muted">{{ t('progress.activity.hint', { zone: data.timeZone }) }}</p>
     </template>

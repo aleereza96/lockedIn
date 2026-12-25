@@ -37,4 +37,5 @@ export interface ActivityDto {
   from: string
   through: string
   seconds: number[]
+  unfinished?: number[]
 }

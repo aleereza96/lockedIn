@@ -8,7 +8,7 @@ export function createSessionsRepository(api: ApiClient) {
       '/sessions/activity', { query: { timeZone }, signal },
       (value): value is ActivityDto => validActivity(value, timeZone),
     ),
-    list: (query?: PaginationQuery, signal?: AbortSignal) => api.request<Page<SessionDto>>('/sessions', { query, signal }),
+    list: (query?: PaginationQuery & { status?: SessionDto['status'] }, signal?: AbortSignal) => api.request<Page<SessionDto>>('/sessions', { query, signal }),
     get: (id: number, signal?: AbortSignal) => api.request<SessionDto>(`/sessions/${id}`, { signal }),
     active: (signal?: AbortSignal) => api.request<SessionDto | null>('/sessions/active-session', { signal }),
     start: (body: StartSessionInput) => api.request<SessionDto>('/sessions/start', { method: 'POST', body }),

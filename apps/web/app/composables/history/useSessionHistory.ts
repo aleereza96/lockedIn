@@ -9,13 +9,25 @@ export function useSessionHistory() {
   const sessions = useSessionsApi(), topics = useTopicsApi(), failures = useApiError(), account = useAuthStore()
   const items = ref<Session[]>([]), labels = ref<Record<number, string>>({}), page = ref(1), totalPages = ref(0), count = ref(0)
   const search = ref(''), appliedSearch = ref(''), loading = ref(false), loaded = ref(false), error = ref<string | null>(null), labelsFailed = ref(false)
+  const status = ref<Session['status']>('completed')
+  function selectStatus(next: Session['status']) {
+    if (status.value === next) return
+    status.value = next
+    loaded.value = false
+    labelsFailed.value = false
+    items.value = []
+    totalPages.value = count.value = 0
+    page.value = 1
+    appliedSearch.value = search.value.trim()
+    return load()
+  }
   let request = 0, alive = true
   async function load(nextPage = page.value, keyword = appliedSearch.value) {
     const version = ++request, generation = account.generation
     const valid = () => alive && version === request && generation === account.generation
     loading.value = true; error.value = null
     try {
-      const result = await sessions.list({ page: Math.max(1, Math.floor(nextPage)), limit: 12, keyword: keyword.trim() || undefined, sortBy: 'startedAt', sortOrder: 'DESC' })
+      const result = await sessions.list({ status: status.value, page: Math.max(1, Math.floor(nextPage)), limit: 12, keyword: keyword.trim() || undefined, sortBy: 'startedAt', sortOrder: 'DESC' })
       if (!valid()) return
       // Deletions in another tab can remove the final page. Reconcile once with its new bound.
       if (result.totalPages > 0 && nextPage > result.totalPages) { await load(result.totalPages, keyword); return }
@@ -36,5 +48,5 @@ export function useSessionHistory() {
   function refresh() { return load() }
   onMounted(refresh)
   onScopeDispose(() => { alive = false; ++request })
-  return { items, labels, page, totalPages, count, search, appliedSearch, loading, loaded, error, labelsFailed, load, find, refresh }
+  return { status, selectStatus, items, labels, page, totalPages, count, search, appliedSearch, loading, loaded, error, labelsFailed, load, find, refresh }
 }

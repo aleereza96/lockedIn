@@ -28,11 +28,20 @@ npm run build
 
 Find installers under `apps/desktop/src-tauri/target/release/bundle/`. For faster iteration, `npm run build -- --debug` writes to `target/debug/bundle/`. Use `npm run dev` to run a development build. Restart it to pick up changes to the staged API and static UI.
 
-The smoke test creates a temporary database, registers an account, chooses a plan, creates a topic, starts, pauses, resumes and stops a session, checks activity and logs out. It restarts the backend, verifies the new process starts signed out, signs back in and checks the saved topic and session. To run against a packaged build, set both `LOCKEDIN_TEST_NODE` (the packaged lockedin-node executable) and `LOCKEDIN_TEST_RUNTIME` (the directory containing sidecar.cjs), then run `node smoke.mjs`. Relative paths resolve from apps/desktop.
+The smoke test creates a temporary database, registers an account, chooses a plan, creates a topic, starts, pauses, resumes and stops a session, checks activity and logs out. It restarts the backend, verifies the new process starts signed out, signs back in and checks the saved topic and session. To run against a packaged build, set both `LOCKEDIN_TEST_NODE` (the packaged intenti-node executable) and `LOCKEDIN_TEST_RUNTIME` (the directory containing sidecar.cjs), then run `node smoke.mjs`. Relative paths resolve from apps/desktop.
+
+## Offline installer check
+
+Use a fresh OS profile or disposable machine. The previous lockedIn build shares the same data directory and identifier. Quit any other builds, verify the installer checksum and launch the installed copy by its full path.
+
+1. With external networking blocked and loopback available, create a local account and topic. Complete a session with a distinctive note, add a source link and bookmark a standalone note.
+2. Quit the whole app and reopen it. Expect a sign-in prompt. Use the same local account and check the topic, session, note text, source and bookmark.
+3. In Library, open the session note and choose **Download Markdown** twice. Open both files outside intenti. Check the title, Unicode text and source URL. The second file should have a numbered suffix and leave the first intact.
+4. Record the installer hash, platform, version, network restrictions and results in the release checklist. Keep the candidate sign-off separate from local build rehearsals.
 
 ## Private beta packaging
 
-The [Desktop workflow](../../.github/workflows/desktop.yml) runs on main, desktop branch pushes, pull requests, manual dispatch and matching version tags. It builds all three native targets. Windows uses the current-user NSIS installer. Linux tests both extracted packages. macOS verifies the DMG. The automated checks run the packaged backend, so test each graphical application on a clean device as well.
+The [Desktop workflow](../../.github/workflows/desktop.yml) runs on main, desktop branch pushes, pull requests, manual dispatch and matching version tags. It builds all three native targets. Windows uses the current-user NSIS installer. Linux tests both extracted packages. macOS verifies the DMG, copies the app from the mounted image into a temporary directory, ejects the image and checks the installed version. Each platform runs the native Markdown export test. The automated checks run the packaged backend, so test each graphical application on a clean device as well.
 
 1. Run `node apps/desktop/release.mjs` from the repository root to check versions, the desktop identifier and the shared icon. Keep the root, API, web and desktop npm manifests and lockfiles, Cargo package and lockfile, API version default and Compose version aligned.
 2. Check the jobs for the exact candidate commit. Download the **intenti-beta-downloads** Actions artifact within 14 days. It contains four installers and `SHA256SUMS`. Verify the extracted files from that directory with `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum --check SHA256SUMS` on Linux. On Windows compare `Get-FileHash -Algorithm SHA256 .\intenti-0.5.0-windows-x64.exe` with the matching entry.

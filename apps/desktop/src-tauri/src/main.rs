@@ -80,6 +80,14 @@ async fn api(request: Value, state: tauri::State<'_, SharedBackend>) -> Result<V
 }
 
 fn save_markdown(dir: &std::path::Path, stem: &str, content: &str) -> io::Result<String> {
+    // A fresh profile may have a configured Downloads path but no folder yet.
+    // Only create the final directory. Never recreate a missing parent volume.
+    if !dir.try_exists()? {
+        match fs::create_dir(dir) {
+            Err(err) if err.kind() == io::ErrorKind::AlreadyExists && dir.is_dir() => {}
+            result => result?,
+        }
+    }
     let clean: String = stem.chars()
         .filter(|c| c.is_alphanumeric() || " -_".contains(*c))
         .take(48)
@@ -121,14 +129,18 @@ async fn export_note(app: tauri::AppHandle, stem: String, content: String) -> Re
 
 #[test]
 fn export_preserves_content_and_never_overwrites() {
-    let dir = std::env::temp_dir().join(format!("intenti-test-{}", std::process::id()));
-    fs::create_dir(&dir).unwrap();
+    let root = std::env::temp_dir().join(format!("intenti-test-{}", std::process::id()));
+    fs::create_dir(&root).unwrap();
+    let dir = root.join("Downloads");
     let first = save_markdown(&dir, "../Notes", "Résumé ✦").unwrap();
     let second = save_markdown(&dir, "../Notes", "Another thought").unwrap();
     assert_eq!(first, "intenti - Notes.md");
     assert_ne!(first, second);
     assert_eq!(fs::read_to_string(dir.join(first)).unwrap(), "Résumé ✦");
-    fs::remove_dir_all(dir).unwrap();
+    assert_eq!(fs::read_to_string(dir.join(second)).unwrap(), "Another thought");
+    assert!(save_markdown(&root.join("missing/Downloads"), "Note", "text").is_err());
+    assert!(!root.join("missing").exists());
+    fs::remove_dir_all(root).unwrap();
 }
 
 fn main() {

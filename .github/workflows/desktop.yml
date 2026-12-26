@@ -81,13 +81,28 @@ jobs:
         working-directory: apps/desktop
         run: npm run build
 
-      - name: Test macOS app runtime and check disk image
+      - name: Test native Markdown export
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked --release
+
+      - name: Install and test macOS disk image
         if: runner.os == 'macOS'
         working-directory: apps/desktop
         run: |
-          bundle=src-tauri/target/release/bundle
-          hdiutil verify "$bundle"/dmg/*.dmg
-          app="$bundle/macos/intenti.app/Contents"
+          set -euo pipefail
+          images=(src-tauri/target/release/bundle/dmg/*.dmg)
+          test "${#images[@]}" -eq 1
+          hdiutil verify "${images[0]}"
+          dest=$(mktemp -d "$RUNNER_TEMP/intenti-install.XXXXXX")
+          mkdir "$dest/image"
+          hdiutil attach -readonly -nobrowse -mountpoint "$dest/image" "${images[0]}"
+          trap 'hdiutil detach "$dest/image"' EXIT
+          ditto "$dest/image/intenti.app" "$dest/intenti.app"
+          hdiutil detach "$dest/image"
+          trap - EXIT
+          app="$dest/intenti.app/Contents"
+          test -x "$app/MacOS/intenti"
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")" = "$(node -p "require('./package.json').version")"
           export LOCKEDIN_TEST_RUNTIME="$app/Resources/runtime"
           export LOCKEDIN_TEST_NODE="$app/MacOS/intenti-node"
           node smoke.mjs

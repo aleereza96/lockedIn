@@ -1,7 +1,8 @@
 [package]
-name = "lockedin-desktop"
-version = "0.1.0"
+name = "intenti"
+version = "0.5.0"
 edition = "2021"
+description = "Focus sessions and a searchable library of notes, thoughts and reflections"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

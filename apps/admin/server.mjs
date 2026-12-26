@@ -48,7 +48,7 @@ function proxyApi(req, res, route, upstream) {
       return
     }
     res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' })
-    res.end(JSON.stringify({ message: 'The lockedIn API is unavailable.' }))
+    res.end(JSON.stringify({ message: 'The intenti API is unavailable.' }))
   })
   res.on('close', () => proxy.destroy())
   req.pipe(proxy)
@@ -111,6 +111,6 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   server.listen(port, host, () => {
     const address = server.address()
     const urlHost = address.family === 'IPv6' ? '[' + host + ']' : host
-    console.log('lockedIn admin is available at http://' + urlHost + ':' + address.port)
+    console.log('intenti admin is available at http://' + urlHost + ':' + address.port)
   })
 }

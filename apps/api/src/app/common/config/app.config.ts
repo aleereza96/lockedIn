@@ -7,5 +7,5 @@ export default registerAs('app', () => ({
 		.split(',')
 		.map((value) => value.trim())
 		.filter(Boolean),
-	version: process.env.APP_VERSION ?? '0.1.0'
+	version: process.env.APP_VERSION ?? '0.5.0'
 }))

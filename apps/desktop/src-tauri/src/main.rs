@@ -24,7 +24,7 @@ impl Backend {
         let data = app.path().app_data_dir().map_err(io::Error::other)?;
         fs::create_dir_all(&data)?;
         let executable = std::env::current_exe()?
-            .with_file_name(format!("lockedin-node{}", std::env::consts::EXE_SUFFIX));
+            .with_file_name(format!("intenti-node{}", std::env::consts::EXE_SUFFIX));
         let mut command = Command::new(executable);
         command.env_clear();
         #[cfg(windows)]
@@ -139,5 +139,5 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![api, export_note])
         .run(tauri::generate_context!())
-        .expect("Could not start lockedIn");
+        .expect("Could not start intenti");
 }

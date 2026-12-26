@@ -14,7 +14,7 @@ const executable = process.env.LOCKEDIN_TEST_NODE
   ? resolve(root, process.env.LOCKEDIN_TEST_NODE)
   : join(
       root,
-      'src-tauri/binaries/lockedin-node-' +
+      'src-tauri/binaries/intenti-node-' +
         execFileSync('rustc', ['--print', 'host-tuple'], { encoding: 'utf8' }).trim() +
         suffix,
     )
@@ -26,7 +26,7 @@ if (process.platform === 'win32') {
     if (process.env[key]) env[key] = process.env[key]
   }
 }
-const dir = mkdtempSync(join(tmpdir(), 'lockedIn test-'))
+const dir = mkdtempSync(join(tmpdir(), 'intenti test-'))
 async function launch(test, dataDir = dir) {
   const child = spawn(executable, ['--require', join(root, 'smoke-offline.cjs'), 'sidecar.cjs', dataDir], {
     cwd,

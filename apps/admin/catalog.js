@@ -38,7 +38,7 @@ const catalogs = {
   topics: {
     title: 'Topics',
     singular: 'topic',
-    description: 'Manage topics belonging to lockedIn users.',
+    description: 'Manage topics belonging to intenti users.',
     searchLabel: 'Search topics by label',
     fields: topicFields,
     columns: ['Topic', 'Owner user ID', 'Parent topic ID'],

@@ -1,4 +1,4 @@
-# lockedIn desktop
+# intenti desktop
 
 Tauri runs a static build of the shared Nuxt app. Each package includes a native Node executable, NestJS and the matching SQLite addon. The renderer sends requests through a Tauri command. The child owns the bearer token and forwards requests to Nest on a random loopback port protected by a per-launch key. Closing the parent pipe shuts down Nest. The desktop build uses an in-memory cache and rotates the JWT signing key at launch, so sign in again after quitting.
 
@@ -30,14 +30,23 @@ Find installers under `apps/desktop/src-tauri/target/release/bundle/`. For faste
 
 The smoke test creates a temporary database, registers an account, chooses a plan, creates a topic, starts, pauses, resumes and stops a session, checks activity and logs out. It restarts the backend, verifies the new process starts signed out, signs back in and checks the saved topic and session. To run against a packaged build, set both `LOCKEDIN_TEST_NODE` (the packaged lockedin-node executable) and `LOCKEDIN_TEST_RUNTIME` (the directory containing sidecar.cjs), then run `node smoke.mjs`. Relative paths resolve from apps/desktop.
 
-## GitHub Actions rollout
+## Private beta packaging
 
-1. Push the desktop branch to start the [Desktop workflow](../../.github/workflows/desktop.yml). It also runs on pull requests and pushes to main. Manual dispatch is available once the workflow is on the default branch.
-2. Check each native job independently. Each runs the API tests and web checks, builds release packages and tests packaged Node and SQLite. Linux also builds the ordinary SSR web deployment. macOS verifies the disk image and exercises the app. Windows installs NSIS silently. Linux extracts and tests both formats.
-3. Download the artifacts from the successful jobs within 14 days. Before distribution, open each app on a clean machine, register offline, complete a session, quit, reopen and confirm history. The automated tests exercise the packaged backend without driving the graphical window.
-4. To publish, update the desktop Cargo.toml version and Cargo.lock, commit the changes, then push a matching tag (for example, `git tag v0.2.0` followed by `git push origin v0.2.0`). The tag starts its own three-platform build. Branch pushes, pull requests and manual dispatches never publish.
+The [Desktop workflow](../../.github/workflows/desktop.yml) runs on main, desktop branch pushes, pull requests, manual dispatch and matching version tags. It builds all three native targets. Windows uses the current-user NSIS installer. Linux tests both extracted packages. macOS verifies the DMG. The automated checks run the packaged backend, so test each graphical application on a clean device as well.
 
-Only the release job has write permission. After all three tag builds pass, it verifies the tag matches the app version, checks all four installer formats, and publishes the installers and SHA256SUMS to GitHub Releases. Release assets are independent of the 14-day Actions artifacts. The builds are unsigned and macOS notarization is not configured.
+1. Run `node apps/desktop/release.mjs` from the repository root to check versions, the desktop identifier and the shared icon. Keep the root, API, web and desktop npm manifests and lockfiles, Cargo package and lockfile, API version default and Compose version aligned.
+2. Check the jobs for the exact candidate commit. Download the **intenti-beta-downloads** Actions artifact within 14 days. It contains four installers and `SHA256SUMS`. Verify the extracted files from that directory with `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum --check SHA256SUMS` on Linux. On Windows compare `Get-FileHash -Algorithm SHA256 .\intenti-0.5.0-windows-x64.exe` with the matching entry.
+3. Check the app name, icon, version and data retention on each platform. Record installer hashes and results in the [beta checklist](../../V0.5_CHECKLIST.md). These packages are unsigned and the macOS build is not notarized.
+4. Only a matching version tag such as `v0.5.0` triggers the draft prerelease job. The job verifies draft status and attachment sizes. Branch builds never publish releases. A draft is for maintainer review. It is not a tester download page.
+5. Distribute approved installers through an access-controlled destination. A prerelease label alone does not restrict downloads. Actions artifact visibility follows repository permissions. Leave `NUXT_PUBLIC_DESKTOP_RELEASE` empty until the intended recipients can reach the verified HTTPS download page. Never place credentials or private tokens in this public setting.
+
+## Upgrading from lockedIn
+
+Quit the old app and [back up the entire data folder](#back-up-and-restore-local-work) first. Install intenti and sign in with the existing local credentials. The name of the executable and launcher changed. The app identifier `dev.lockedin.desktop` and database filename `lockedIn.db` stay the same. Existing users do not need to move files or create accounts. The new runtime upgrades the database in place.
+
+If both apps appear in the launcher, use only intenti. Do not run both against the same profile. To go back, quit intenti and restore a pre-upgrade backup before opening the older version. When removing an old installation, preserve its user data.
+
+The hosted session cookie, browser draft storage keys, database configuration and internal desktop bridge identifiers also retain their previous names so the rebrand does not invalidate stored state. Check the configured sender display name in `AUTH_MAIL_FROM` before sending invitations.
 
 ## Local accounts and data
 

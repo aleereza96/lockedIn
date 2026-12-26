@@ -102,7 +102,10 @@ try {
 	assert.equal(await label('Sort order').inputValue(), 'oldest')
 	assert.equal(await label('Topic').inputValue(), '1')
 	assert.equal(await search.inputValue(), 'a')
-	assert.equal(await list.evaluate((el) => el.scrollTop), position)
+	await page.waitForFunction(
+		(offset) => document.querySelector('.lib-list')?.scrollTop === offset,
+		position
+	)
 	await btn('Reset').click()
 	await rows.first().getByText('Sample 24', { exact: true }).waitFor()
 	await search.fill('Contrast')

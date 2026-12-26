@@ -1,6 +1,6 @@
-# lockedIn Admin
+# intenti Admin
 
-The admin UI lives in `apps/admin` and runs on Node.js 22. It uses the lockedIn API and the same account credentials as the main web app.
+The admin UI lives in `apps/admin` and runs on Node.js 22. It uses the intenti API and the same account credentials as the main web app.
 
 ## Run with Docker Compose
 

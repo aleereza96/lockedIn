@@ -10,7 +10,7 @@ describe('Account mail transport', () => {
 		new AuthMailService(
 			new ConfigService({
 				RESEND_API_KEY: 'test-key',
-				AUTH_MAIL_FROM: 'lockedIn <test@example.com>',
+				AUTH_MAIL_FROM: 'intenti <test@example.com>',
 				AUTH_PUBLIC_WEB_URL: 'https://app.example.com',
 				app: { env: 'production' },
 				...extra
@@ -56,7 +56,8 @@ describe('Account mail transport', () => {
 			subject: string
 			text: string
 		}
-		expect(body.from).toBe('lockedIn <test@example.com>')
+		expect(body.from).toBe('intenti <test@example.com>')
+		expect(body.subject).toBe('Reset your intenti password')
 		expect(body.to).toEqual(['person@example.com'])
 		expect(body.text).toContain(
 			`https://app.example.com/auth/reset-password#token=${token}`

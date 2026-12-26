@@ -18,7 +18,7 @@ async function bootstrap() {
 	app.enableCors({ origin: allowedOrigins })
 
 	const options = new DocumentBuilder()
-		.setTitle('lockedIn Backend API')
+		.setTitle('intenti Backend API')
 		.setVersion(configService.get('app.version') as string)
 		.addBearerAuth()
 		.build()

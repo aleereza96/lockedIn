@@ -163,7 +163,12 @@ export function useLibrary() {
   function unload(event: BeforeUnloadEvent) {
     if (dirty.value) { event.preventDefault(); event.returnValue = true }
   }
-  onBeforeRouteLeave(() => { remember(); return allowLeave() })
+  onBeforeRouteLeave(() => {
+    // Opening a reader changes the list width and can clamp its scroll offset.
+    // Keep the original browse position when following a session link.
+    if (!selected.value) remember()
+    return allowLeave()
+  })
   onBeforeRouteUpdate((to, from) => to.query.entry === from.query.entry || allowLeave())
   onMounted(() => { void load(); if (selected.value) void read(); window.addEventListener('beforeunload', unload) })
   watch(selected, read)

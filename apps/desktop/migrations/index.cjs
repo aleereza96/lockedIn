@@ -10,7 +10,7 @@ const migrations = [
 module.exports = function migrate(db) {
   db.transaction(() => {
     const version = db.pragma('user_version', { simple: true })
-    if (version < 0 || version > migrations.length) throw new Error('Unsupported lockedIn database version')
+    if (version < 0 || version > migrations.length) throw new Error('Unsupported intenti database version')
     for (const apply of migrations.slice(version)) apply(db)
     if (version !== migrations.length) db.pragma('user_version = ' + migrations.length)
   }).immediate()

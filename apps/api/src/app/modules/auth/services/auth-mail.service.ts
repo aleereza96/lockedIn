@@ -44,8 +44,8 @@ export class AuthMailService {
 			purpose === 'invite'
 				? 'Your private beta invitation to intenti'
 				: purpose === 'reset'
-					? 'Reset your lockedIn password'
-					: 'Verify your lockedIn email'
+					? 'Reset your intenti password'
+					: 'Verify your intenti email'
 		const text =
 			purpose === 'invite'
 				? `Welcome to intenti. Create your account at ${origin}/auth/register using this email address and the invitation code below. The code expires in seven days and can be used once.\n\n${token}\n\nIf you did not request access, ignore this message.`

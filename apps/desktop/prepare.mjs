@@ -34,7 +34,7 @@ if (
 }
 const suffix = process.platform === 'win32' ? '.exe' : ''
 mkdirSync('src-tauri/binaries', { recursive: true })
-copyFileSync(process.execPath, 'src-tauri/binaries/lockedin-node-' + target + suffix)
+copyFileSync(process.execPath, 'src-tauri/binaries/intenti-node-' + target + suffix)
 for (const file of ['../api/dist', 'sidecar.cjs', 'migrations']) {
   const dest = runtime + '/' + file.split('/').pop()
   rmSync(dest, { recursive: true, force: true })

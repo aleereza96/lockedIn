@@ -1,4 +1,4 @@
-# lockedIn web
+# intenti web
 
 Nuxt, Vue, Pinia, Tailwind and Nuxt i18n. Start with the [architecture guide](docs/architecture.md) for directory conventions, layer responsibilities, authentication and the screen migration plan.
 
@@ -21,7 +21,7 @@ npm run preview
 
 The service worker registers in the production build on HTTPS or loopback. Use the preview on localhost to test in desktop Chrome. For a phone, serve the production build on an HTTPS URL with the same-origin `/api` bridge. On Android Chrome, use the browser’s install menu. On iPhone Safari, use Share → Add to Home Screen.
 
-Open lockedIn once while connected, then disconnect and reload to check the offline screen. Reconnect and tap **Try again** to return to the same URL. The worker caches only the offline screen. Account data and session writes require a connection. Bump the offline cache version in `public/sw.js` when changing the offline screen.
+Open intenti once while connected, then disconnect and reload to check the offline screen. Reconnect and tap **Try again** to return to the same URL. The worker caches only the offline screen. Account data and session writes require a connection. Bump the offline cache version in `public/sw.js` when changing the offline screen.
 
 ## App features
 

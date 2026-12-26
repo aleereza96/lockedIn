@@ -83,7 +83,7 @@ function showSignIn(message = '') {
   }, el('label', { for: 'username' }, 'Username or email'), username,
   el('label', { for: 'password' }, 'Password'), password, feedback, submit)
   app.replaceChildren(el('main', { class: 'sign-in' }, el('section', { class: 'sign-in-card' },
-    el('div', { class: 'wordmark' }, 'lockedIn'), el('h1', {}, 'Admin sign in'), form)))
+    el('div', { class: 'wordmark' }, 'intenti'), el('h1', {}, 'Admin sign in'), form)))
 }
 
 async function showAdmin() {
@@ -111,7 +111,7 @@ async function showAdmin() {
   }, 'Sign out')
 
   app.replaceChildren(el('div', { class: 'workspace' },
-    el('aside', { class: 'sidebar' }, el('div', { class: 'wordmark' }, 'lockedIn'),
+    el('aside', { class: 'sidebar' }, el('div', { class: 'wordmark' }, 'intenti'),
       el('span', { class: 'muted' }, 'Administration'), nav,
       el('div', { class: 'account' }, el('span', {}, session.username), signOut)),
     el('main', { class: 'workspace-main' }, el('h1', {}, selected.name), feedback, content)))

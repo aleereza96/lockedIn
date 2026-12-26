@@ -1,4 +1,4 @@
-# lockedIn backend
+# intenti backend
 
 NestJS 11, TypeORM, PostgreSQL, Redis and Winston. Use Node.js 22.23.5 (`nvm use` from the repository root); containers pin the same version. The supported engine range is recorded in package.json.
 

@@ -80,7 +80,8 @@ export function useLibrary() {
     clearTimeout(timer)
     timer = setTimeout(() => changePage(1), next.q === old.q ? 0 : 180)
   })
-  function reset() { Object.assign(filters, initial()); changePage(1) }
+  // The filter watcher already resets pagination and performs the search.
+  function reset() { Object.assign(filters, initial()) }
   function edit() {
     const e = current.value
     draft.value = { title: e?.title ?? '', body: e?.body ?? '', topicId: e?.topicId ?? null,

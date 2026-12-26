@@ -29,7 +29,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version-file: apps/desktop/.nvmrc
           cache: npm
           cache-dependency-path: |
             apps/api/package-lock.json
@@ -67,6 +67,10 @@ jobs:
       - name: Build standard web deployment
         if: runner.os == 'Linux'
         run: npm run build --prefix apps/web
+
+      - name: Test Library in Chrome
+        if: runner.os == 'Linux'
+        run: npm run test:library-browser --prefix apps/api
 
       - name: Build native packages
         working-directory: apps/desktop

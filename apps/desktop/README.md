@@ -10,13 +10,14 @@ Tauri runs a static build of the shared Nuxt app. Each package includes a native
 | Windows Server 2022 | x64 | Per-user NSIS .exe | MSVC C++ Build Tools, Windows SDK and WebView2 |
 | Ubuntu 22.04 | x64 | .deb and .AppImage | WebKitGTK 4.1 and the packages in the workflow's Linux setup step |
 
-Install rustup and Node 24.15 or newer on the 24.x line. The desktop directory pins Rust in rust-toolchain.toml. Build on the target OS with Node and Rust matching the target CPU. Reinstall dependencies after switching Node versions or architectures. The build needs network access for downloads. A Linux AppImage downloaded from an Actions artifact may need `chmod +x` before launching.
+Install rustup and Node 24.15.0 for desktop builds. Desktop CI reads [the same pin](.nvmrc). The native package embeds the Node executable used for the build. The desktop directory pins Rust in rust-toolchain.toml. Build on the target OS with Node and Rust matching the target CPU. Reinstall dependencies after switching Node versions or architectures. The build needs network access for downloads. A Linux AppImage downloaded from an Actions artifact may need `chmod +x` before launching.
 
 ## Build and test locally
 
-From the repository root run
+For hosted web and API development the repository root pins Node 22.23.5. For the desktop pipeline, use Node 24.15.0 for all three installs so the bundled runtime and native SQLite addon share the same ABI. With nvm, start in the repository root and run
 
 ```sh
+nvm install "$(cat apps/desktop/.nvmrc)"
 npm ci --prefix apps/api
 npm ci --prefix apps/web
 cd apps/desktop
@@ -47,5 +48,18 @@ Register a local account and select a plan. Desktop operation needs no Docker se
 | macOS | `~/Library/Application Support/dev.lockedin.desktop/lockedIn.db` |
 | Windows | `%APPDATA%\dev.lockedin.desktop\lockedIn.db` |
 | Linux | `$XDG_DATA_HOME/dev.lockedin.desktop/lockedIn.db` (usually `~/.local/share/dev.lockedin.desktop/lockedIn.db`) |
+
+## Back up and restore local work
+
+The database contains all local accounts and their work on this computer. Anyone who can read the files can read the notes. Keep your device account private and store backups on encrypted storage. Using the same email on the web does not link accounts or create a backup. Markdown downloads preserve individual notes and links, but omit account and session history.
+
+1. Save any open draft, quit the app completely and wait for its background process to exit. Closing a window may leave the app running.
+2. Copy the entire folder containing `lockedIn.db` from the table above to a new dated backup folder. Include any SQLite companion files. Keep the files from each backup together.
+3. To restore, quit the app and move the current data folder aside intact. Copy the backup into the original location so `lockedIn.db` is directly inside `dev.lockedin.desktop`. Use the same app version for the first restore. Never merge database files from separate copies.
+4. Open the app, sign in with the local credentials from the backup and check session history, notes, bookmarks and links. If anything is missing, quit, move the restored folder aside and put the original folder back. Keep both copies until you have verified the result.
+
+The [smoke test](smoke.mjs) rehearses this with synthetic accounts and a separate restore directory. A test-only preload rejects outbound TCP while allowing the local bridge. This covers the backend. Also exercise the graphical app on an offline device before distribution.
+
+## Schema changes
 
 Append numbered migration files in `migrations/` and register each migration in the ordered list in `migrations/index.cjs`. The sidecar uses SQLite user_version and an immediate transaction. Maintain the PostgreSQL Liquibase changelog separately. The normal web build uses SSR, the Nuxt cookie proxy, PostgreSQL and Redis. The desktop scripts scope LOCKEDIN_DESKTOP to their child processes.

@@ -167,4 +167,36 @@ describe('Knowledge library', () => {
 			excerpt: 'Check line lengths.'
 		})
 	})
+	it('orders a mixed timeline across pages even when timestamps tie', async () => {
+		await ctx.db.exec(`
+ INSERT INTO topics ("userId",label) VALUES (1,'Timeline');
+ INSERT INTO sessions ("userId","topicId",status,target_secs,started_at,created_at,notes)
+ SELECT 1,3,'completed',600,now(),'2025-03-09 05:00:00+00','Timeline note '||n FROM generate_series(1,8) n;
+ INSERT INTO dump_items ("sessionId","userId",type,body,created_at)
+ SELECT id,1,'save','Timeline thought '||id,'2025-03-10 03:59:59.999+00' FROM sessions WHERE "topicId"=3;
+ INSERT INTO reflections ("sessionId","userId",body,created_at)
+ SELECT id,1,'Timeline reflection '||id,'2025-03-10 04:00:00+00' FROM sessions WHERE "topicId"=3;
+ INSERT INTO library_notes(sync_id,owner_id,body,created_at)
+ VALUES(gen_random_uuid(),1,'Timeline standalone','2025-03-09 04:59:59.999+00');`)
+		const timeline = async (params: string) =>
+			(await get('?q=Timeline&' + params).expect(200)).body.payload
+		const pages = async (sort: string) => {
+			const first = await timeline('sort=' + sort)
+			const second = await timeline('sort=' + sort + '&page=2')
+			expect(first.total).toBe(25)
+			expect(first.items).toHaveLength(20)
+			expect(second.items).toHaveLength(5)
+			return [...first.items, ...second.items].map((i) => i.id)
+		}
+		const ids = await pages('oldest')
+		expect(new Set(ids).size).toBe(25)
+		expect(await pages('newest')).toEqual(ids.reverse())
+		const span = 'from=2025-03-09T05:00:00Z&until=2025-03-10T04:00:00Z'
+		expect((await timeline(span)).total).toBe(16)
+		expect((await timeline('topic=3')).total).toBe(24)
+		expect((await timeline('kind=reflection')).total).toBe(8)
+		expect((await timeline(span + '&topic=3&kind=braindump')).total).toBe(8)
+		expect((await timeline(span + '&topic=3&kind=reflection')).total).toBe(0)
+		expect((await get('?q=Timeline', other)).body.payload.total).toBe(0)
+	})
 })

@@ -14,7 +14,7 @@ import { LoggerService } from '../src/app/common/logger/logger.service'
 import { SessionClock } from '../src/app/modules/sessions/session-clock'
 import { pgliteDataSource } from './pglite-data-source'
 import { applyChangelog } from './sql-changelog'
-export async function backendTest(clock?: { now(): Date }) {
+export async function backendTest(clock?: { now(): Date }, prefix = '') {
 	const db = new PGlite(),
 		source = pgliteDataSource(db)
 	await source.initialize()
@@ -48,11 +48,12 @@ export async function backendTest(clock?: { now(): Date }) {
 	const fixture = await builder.compile(),
 		app = fixture.createNestApplication()
 	app.useLogger(false)
+	if (prefix) app.setGlobalPrefix(prefix)
 	await app.init()
 	const api = () => request(app.getHttpServer())
 	const register = async (name: string) => {
 		const response = await api()
-			.post('/auth/register')
+			.post(prefix + '/auth/register')
 			.send({
 				username: name,
 				email: `${name}@example.com`,

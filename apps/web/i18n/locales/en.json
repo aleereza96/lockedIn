@@ -36,7 +36,7 @@
   },
   "auth": {
     "loginTitle": "Welcome back",
-    "localAccount": "Accounts and sessions stay on this computer. Web accounts are separate. Email password resets are unavailable.",
+    "localAccount": "Your account and work stay in an unencrypted database on this computer. Use a private device account and back up your data. Web accounts are separate, even with the same email. Local passwords cannot be reset by email.",
     "loginSubtitle": "Pick up where you left off. A little focus goes a long way.",
     "registerTitle": "Make room for focus",
     "registerSubtitle": "Create an account, choose how you want to work, and start with one topic.",

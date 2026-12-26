@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { cpSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -27,8 +27,8 @@ if (process.platform === 'win32') {
   }
 }
 const dir = mkdtempSync(join(tmpdir(), 'lockedIn test-'))
-async function launch(test) {
-  const child = spawn(executable, ['sidecar.cjs', dir], {
+async function launch(test, dataDir = dir) {
+  const child = spawn(executable, ['--require', join(root, 'smoke-offline.cjs'), 'sidecar.cjs', dataDir], {
     cwd,
     env,
     windowsHide: true,
@@ -62,6 +62,16 @@ async function launch(test) {
     assert.equal((await exit)[0], 0)
   }
 }
+// Read only after shutdown. Use the same binary and SQLite addon as the package.
+function identities(dataDir = dir) {
+  return JSON.parse(execFileSync(executable, ['-e', `
+    const Database = require('better-sqlite3')
+    const db = new Database(process.argv[1], { readonly: true })
+    const rows = db.prepare("SELECT sync_id, owner_id, entry_id FROM library_bookmarks WHERE deleted_at IS NULL UNION ALL SELECT sync_id, owner_id, entry_id FROM library_sources WHERE deleted_at IS NULL").all()
+    db.close()
+    console.log(JSON.stringify(rows))
+  `, join(dataDir, 'lockedIn.db')], { cwd, env, encoding: 'utf8' }))
+}
 let note, linked
 const login = { username: 'demo', password: 'Testing!123' }
 try {
@@ -91,6 +101,16 @@ try {
     await api('/auth/logout', {})
     await api('/auth/me', undefined, undefined, 401)
   })
+  const before = identities()
+  assert.equal(before.length, 2)
+  assert.equal(new Set(before.map(row => row.sync_id)).size, 2)
+  for (const row of before) {
+    assert.match(row.sync_id, /^[0-9a-f-]{36}$/)
+    assert.equal(row.owner_id, 1)
+  }
+  assert.equal(before[0].entry_id, note.id)
+  assert.equal(before[1].entry_id, linked.id)
+  assert.equal(before[1].sync_id, linked.sources[0].id)
   await launch(async (api) => {
     await api('/auth/me', undefined, undefined, 401)
     await api('/auth/login', login)
@@ -104,7 +124,33 @@ try {
     assert.equal((await api('/sessions/1')).notes, 'Integral notes')
     assert.equal((await api('/reflections/session/1')).body, 'More practice')
     assert(JSON.stringify(await api('/dumps/1')).includes('Review limits'))
+    for (const saved of [false, true]) {
+      await api('/library/' + note.id + '/bookmark', { saved }, undefined, undefined, 'PUT')
+    }
+    await api('/auth/logout', {})
+    await api('/auth/register', { ...login, username: 'other', email: 'other@example.com', confirmPassword: login.password })
+    assert.equal((await api('/library', undefined, { saved: '1' })).total, 0)
+    for (const id of [note.id, linked.id]) await api('/library/' + id, undefined, undefined, 404)
   })
+  assert.deepEqual(identities(), before)
+  // Rehearse a cold backup and restore into a new profile, never over live data.
+  const recovery = mkdtempSync(join(tmpdir(), 'intenti-recovery-'))
+  try {
+    const backup = join(recovery, 'backup')
+    const restored = join(recovery, 'restored')
+    cpSync(dir, backup, { recursive: true })
+    cpSync(backup, restored, { recursive: true })
+    await launch(async (api) => {
+      await api('/auth/login', login)
+      assert.equal((await api('/sessions/1')).notes, 'Integral notes')
+      assert.equal((await api('/library/' + note.id)).body, 'Independent idea')
+      assert.equal((await api('/library/' + linked.id)).sources[0].url, 'https://example.org/math')
+      assert.equal((await api('/library', undefined, { saved: '1' })).items[0].id, note.id)
+    }, restored)
+    assert.deepEqual(identities(restored), before)
+  } finally {
+    rmSync(recovery, { recursive: true, force: true })
+  }
   console.log('Desktop smoke test passed')
 } finally {
   rmSync(dir, { recursive: true, force: true })

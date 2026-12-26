@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { displayTitle, exportText, fileStem, readerText, renderBody, webLink } from '../app/utils/library/content'
+import { describe, expect, it, vi } from 'vitest'
+import { downloadNote, displayTitle, exportText, fileStem, readerText, renderBody, webLink } from '../app/utils/library/content'
 import type { Detail } from '../app/types/library/models'
 
 const note: Detail = {
@@ -28,4 +28,16 @@ describe('Library reader', () => {
     expect(webLink('https://me:pass@example.org')).toBe(false)
     expect(webLink('file:///tmp/test')).toBe(false)
   })
+})
+
+it('exports locally through the native bridge without calling hosted services', async () => {
+  const invoke = vi.fn().mockResolvedValue('intenti - Étude  α.md')
+  const fetch = vi.fn().mockRejectedValue(new Error('Offline'))
+  vi.stubGlobal('window', { __TAURI__: { core: { invoke } } })
+  vi.stubGlobal('fetch', fetch)
+  try {
+    expect(await downloadNote(note, true)).toBe('intenti - Étude  α.md')
+    expect(invoke).toHaveBeenCalledWith('export_note', { stem: fileStem(note), content: exportText(note) })
+    expect(fetch).not.toHaveBeenCalled()
+  } finally { vi.unstubAllGlobals() }
 })

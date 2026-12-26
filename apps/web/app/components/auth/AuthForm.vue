@@ -17,7 +17,7 @@ async function onSubmit() {
     <div class="mb-6">
       <BrandLogo />
       <h1 :id="`${mode}-title`" class="mt-5 text-2xl font-semibold text-white">{{ $t(registration ? 'auth.registerTitle' : 'auth.loginTitle') }}</h1>
-      <p class="mt-3 text-sm leading-6 text-slate-400">{{ $t(desktop ? 'auth.localAccount' : registration ? 'auth.registerSubtitle' : 'auth.loginSubtitle') }}</p>
+      <p class="mt-3 text-sm leading-6 text-slate-400">{{ $t(desktop ? 'auth.localAccount' : 'auth.webAccount') }}</p>
     </div>
     <div>
       <UiAlert v-if="expired && !registration" class="mb-5">{{ $t('auth.expired') }}</UiAlert>

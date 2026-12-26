@@ -36,8 +36,8 @@
   },
   "auth": {
     "loginTitle": "Welcome back",
-    "localAccount": "Your account and work stay in an unencrypted database on this computer. Use a private device account and back up your data. Web accounts are separate, even with the same email. Local passwords cannot be reset by email.",
-    "webAccount": "This web app saves your work on the server and needs an internet connection. Your desktop account stays separate, even if you use the same email.",
+    "localAccount": "Desktop works offline. Your work stays in an unencrypted database on this computer. Protect your device and keep backups. Using the same email won’t link your web account. Local passwords can’t be reset by email.",
+    "webAccount": "The web app needs an internet connection and saves your work on the server, even when installed. Desktop accounts stay separate, even with the same email.",
     "registerTitle": "Make room for focus",
     "username": "Username",
     "identifier": "Username or email",

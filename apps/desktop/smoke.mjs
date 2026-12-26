@@ -73,11 +73,13 @@ function identities(dataDir = dir) {
   `, join(dataDir, 'lockedIn.db')], { cwd, env, encoding: 'utf8' }))
 }
 let note, linked
+// Match the hosted accounts test email but use a different local password.
+const email = 'learner@example.com'
 const login = { username: 'demo', password: 'Testing!123' }
 try {
   await launch(async (api) => {
     await api('/health')
-    await api('/auth/register', { ...login, email: 'demo@example.com', confirmPassword: login.password })
+    await api('/auth/register', { ...login, email, confirmPassword: login.password })
     await api('/auth/me')
     assert.deepEqual(await api('/features'), {})
     await api('/features/reflection-count', undefined, undefined, 403)
@@ -113,7 +115,8 @@ try {
   assert.equal(before[1].sync_id, linked.sources[0].id)
   await launch(async (api) => {
     await api('/auth/me', undefined, undefined, 401)
-    await api('/auth/login', login)
+    await api('/auth/login', { username: email, password: 'StudyPass123!' }, undefined, 401)
+    await api('/auth/login', { username: email, password: login.password })
     const saved = await api('/library', undefined, { saved: '1' })
     assert.equal(saved.items[0].id, note.id)
     assert.equal(saved.items[0].sessionId, null)

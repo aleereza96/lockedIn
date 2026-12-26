@@ -4,6 +4,14 @@ Focus and learning tracker: Nuxt/Vue frontend, NestJS/TypeORM API, PostgreSQL, R
 
 For the standalone macOS, Windows and Linux apps with local NestJS and SQLite, see the [desktop build guide](apps/desktop/README.md).
 
+## Where your work lives in the private beta
+
+**Desktop.** Create a local account on each computer. Sign in with your local username or email and password, even offline. The SQLite database is unencrypted. Anyone who can read the file can read your notes. Protect your operating system account, use disk encryption and [back up the database while intenti is closed](apps/desktop/README.md#local-accounts-and-data). There is no email password reset for local accounts.
+
+**Web and installed PWA.** Register with your invitation, then sign in with your hosted username or email and password. Both use the same server account. Installing the PWA does not create an offline copy of your work. Stay connected to save changes. If you lose your connection, keep a copy of unsaved text and check that the save succeeds after reconnecting.
+
+Using the same email on desktop and web does not link accounts, share passwords or sync notes. Resetting a web password leaves your desktop password unchanged. Downloading a note gives you a Markdown copy of that note, not a full account backup.
+
 ## Run the whole project with Docker
 
 Requires Docker with Compose v2. No local Node.js, Java, or Liquibase installation is needed for the containers.

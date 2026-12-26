@@ -127,6 +127,11 @@ describe('Accounts and plans API', () => {
 		)
 	})
 	it('supports username/email login and gives the same failure for unknown users and bad passwords', async () => {
+		// The separate desktop smoke profile uses this email and a different password.
+		await api()
+			.post('/auth/login')
+			.send({ username: credentials.email, password: 'Testing!123' })
+			.expect(401)
 		const missing = await api()
 			.post('/auth/login')
 			.send({ username: 'missing', password: 'wrong' })
